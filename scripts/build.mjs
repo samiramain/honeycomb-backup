@@ -98,8 +98,8 @@ export async function collect() {
     const src = `media/shots/${name}.webp`; if (!existsSync(at(src))) { warn(`missing file: ${src}`); return [name, { src, w: 1, h: 1 }]; }
     media.push(src); const [w, h] = sizeOfWebp(at(src)); return [name, { src, w, h, marks: s.marks || [] }];
   }));
-  /* The notice brings its pictures along only while it is on. */
-  site.notice.pictures = (site.notice.on ? site.notice.pictures : []).map((name) => { const src = `media/notice/${name}.webp`; if (!existsSync(at(src))) { warn(`missing file: ${src}`); return { src, w: 1, h: 1 }; } media.push(src); const [w, h] = sizeOfWebp(at(src)); return { src, w, h }; });
+  /* A message brings its pictures along only while it is on. */
+  for (const x of site.notice.items) if (x.pictures) x.pictures = (x.on ? x.pictures : []).map((name) => { const src = `media/notice/${name}.webp`; if (!existsSync(at(src))) { warn(`missing file: ${src}`); return { src, w: 1, h: 1 }; } media.push(src); const [w, h] = sizeOfWebp(at(src)); return { src, w, h }; });
   for (const name of [...TEXTS, 'faq']) en[name] = await load('en', name);
 
   for (const [k, l] of LANGS.entries()) {
@@ -143,6 +143,13 @@ function check(site, lang) {
   }
   for (const [from, r] of links) { const [p, a] = r.split('/'); if (!ids.has(p)) warn(`${from}: no page ${r}`); else if (a && !ids.get(p).has(a)) warn(`${from}: no part ${r}`); }
   for (const t of ['two', 'three']) for (const s of E.task[t]) if (!E.task.steps[s]) warn(`task ${t}: no step ${s}`);
+  /* The pop-up's messages: each has its words, and its places and answers are there. */
+  for (const x of site.notice.items) {
+    if (!E.notice.items[x.id]) warn(`notice ${x.id}: no words in content/en/notice.mjs`);
+    for (const r of x.pages) { const [p, a] = r.split('/'); if (!ids.has(p) || (a && !ids.get(p).has(a) && !(p === 'task' && E.task[a]))) warn(`notice ${x.id}: no place ${r}`); }
+    for (const id of [...x.answers, ...(x.own ? [x.own] : [])]) if (!E.faq.entries.some((e) => e.id === id)) warn(`notice ${x.id}: no answer ${id}`);
+  }
+  for (const id of Object.keys(E.notice.items)) if (!site.notice.items.some((x) => x.id === id)) warn(`notice ${id}: not in site.json`);
   for (const k of E.faq.popular) if (!E.faq.entries.some((e) => e.id === k)) warn(`faq popular: no answer ${k}`);
 }
 
@@ -150,8 +157,8 @@ function check(site, lang) {
 const SCRIPTS = ['core', 'art', 'mocks', 'blocks', 'search', 'faq', 'check', 'track', 'hours', 'qm', 'mp4', 'splitter', 'pages', 'tour', 'notice', 'main'];
 const safe = (s) => s.replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--');
 export function page(variant, { data, media }) {
-  /* One file, sent around: it can't be told when the problem is fixed, so the notice stays out of it. */
-  if (variant === 'file') { data = { ...data, site: { ...data.site, notice: { on: false } } }; media = media.filter((f) => !f.startsWith('media/notice/')); }
+  /* One file, sent around: it can't be told when a problem is fixed, so every message stays out of it. */
+  if (variant === 'file') { data = { ...data, site: { ...data.site, notice: { ...data.site.notice, items: data.site.notice.items.map((x) => ({ ...x, on: false, pictures: [] })) } } }; media = media.filter((f) => !f.startsWith('media/notice/')); }
   const json = JSON.stringify(data).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
   let html = read('src/index.html'); const put = (k, v) => { if (html.indexOf(k) < 0) throw new Error('src/index.html: no ' + k); html = html.split(k).join('\u0000'); const n = html.split('\u0000').length - 1; if (n !== 1) throw new Error(`src/index.html: ${k} appears ${n} times`); html = html.split('\u0000').join(v); };
   let dataText = json, videos = '';

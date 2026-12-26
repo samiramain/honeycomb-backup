@@ -1,40 +1,63 @@
-/* Honeycomb Hub · the notice: one message for everyone that pops up every time the hub is opened, until the problem is fixed.
-   content/site.json → notice switches it on and off (and with it every reminder below), the words are in
-   content/<lang>/notice.mjs. It never comes up while someone moves around in the hub, only when they open it. */
+/* Honeycomb Hub · the notice: messages for everyone that pop up together every time the hub is opened, until the problems are
+   fixed. content/site.json → notice switches each one on and off (and with it its reminders below and its own answer), the
+   words are in content/<lang>/notice.mjs. It never comes up while someone moves around in the hub, only when they open it. */
 (function (root) {
   'use strict';
-  const HC = root.HC, esc = HC.esc, I = HC.icon, rich = HC.rich, doc = root.document, N = HC.site.notice || {}, on = N.on === true;
-  const W = () => HC.D.notice; let d = null, back = null;
+  const HC = root.HC, esc = HC.esc, I = HC.icon, rich = HC.rich, doc = root.document, N = HC.site.notice, ON = N.items.filter((x) => x.on), on = ON.length > 0;
+  const W = () => HC.D.notice, words = (x) => W().items[x.id]; let d = null, back = null, going = false;
 
   const line = (c, ic, t) => `<p class="${c}">${I(ic, 18)}<span>${rich(t)}</span></p>`;
-  const card = (x) => `<section class="nt-c"><h3>${rich(x.t)}</h3><p>${rich(x.d)}</p>${line('nt-no', 'no', x.no)}${line('nt-ok', 'ok', x.yes)}</section>`;
-  const shot = (s, i) => `<button type="button" class="shot" data-zoom aria-label="${HC.te('enlarge')}: ${esc(HC.fmt(W().alt, { n: i + 1 }))}"><img src="${esc(s.src)}" width="${s.w}" height="${s.h}" alt="${esc(HC.fmt(W().alt, { n: i + 1 }))}" decoding="async"></button>`;
+  const shot = (m) => (s, i) => `<button type="button" class="shot" data-zoom aria-label="${HC.te('enlarge')}: ${esc(HC.fmt(m.alt, { n: i + 1 }))}"><img src="${esc(s.src)}" width="${s.w}" height="${s.h}" alt="${esc(HC.fmt(m.alt, { n: i + 1 }))}" decoding="async"></button>`;
   /* What it looks like when it works, drawn: a question from GPT with choices to click. The picture in the thread shows part of a task. */
   const choices = () => { const row = (w, me) => `<i class="${me ? 'me' : ''}"><u></u><s style="width:${w}%"></s></i>`; return `<div class="nt-d" aria-hidden="true"><b></b>${row(46)}${row(62, true)}<b class="b2"></b>${row(54, true)}${row(40)}</div>`; };
+  /* What the task says, word for word. It stays in English, so people can compare it with their screen. */
+  const says = (list) => `<blockquote lang="en">${list.map((t, i) => (i ? `<span>${esc(HC.plain(t))}</span>` : `<b>${esc(HC.plain(t))}</b>`)).join('')}</blockquote>`;
+  /* Folded away: how to find out whether it works, with the team's pictures. */
+  const more = (m, x) => `<details class="fold"><summary><span>${rich(m.t)}</span>${I('chev', 16)}</summary><div><p>${rich(m.d)}</p>
+      <div class="nt-g">${m.items.map((y) => `<section><h4>${rich(y.t)}</h4><p>${rich(y.d)}</p>${line('nt-no', 'no', y.no)}${line('nt-ok', 'ok', y.yes)}</section>`).join('')}</div>
+      <div class="nt-p"><figure><div class="nt-s3">${(x.pictures || []).map(shot(m)).join('')}</div><figcaption class="nt-no">${I('no', 18)}<span>${rich(m.bad)}</span></figcaption></figure><figure>${choices()}<figcaption class="nt-ok">${I('ok', 18)}<span>${rich(m.good)}</span></figcaption></figure>
+        <div class="nt-w"><p>${rich(m.where)}</p><p>${rich(m.six)}</p></div></div>
+      <p>${HC.ext(x.thread, `${esc(m.go)} ${I('ext', 14)}`, 'lk')}</p></div></details>`;
+  /* One message: what it is, on the left; what to do, on the right. */
+  const card = (x) => {
+    const w = words(x), what = `<p>${rich(w.d)}</p>${w.say ? says(w.say) : ''}`, todo = (w.do || []).map((y) => line('nt-ok', y.icon, y.t)).join('');
+    return `<section class="nt-c" data-nt="${esc(x.id)}"><h3>${rich(w.t)}</h3>${todo ? `<div class="nt-g"><div>${what}</div><div>${w.known ? `<p>${rich(w.known)}</p>` : ''}${todo}</div></div>` : what}${w.more ? more(w.more, x) : ''}</section>`;
+  };
 
-  const open = () => {
+  /* id: the message a reminder belongs to. It comes into view, unfolded. */
+  const open = (id) => {
     if (!on || (d && d.open)) return;
     if (!d) {
-      d = HC.h('<dialog class="nt" aria-labelledby="nt-t" aria-describedby="nt-d"></dialog>'); doc.body.appendChild(d);
-      d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-x]')) d.close(); });
-      d.addEventListener('close', () => { if (back && back !== doc.body && back.isConnected) back.focus({ preventScroll: true }); back = null; if (HC.$('#view .page.p-home')) HC.tour.offer(); /* newcomers: first this, then the tour */ });
+      d = HC.h('<dialog class="nt" aria-labelledby="nt-t"></dialog>'); doc.body.appendChild(d);
+      d.addEventListener('click', (e) => { const a = e.target.closest('a[href^="#"]'); if (a && (e.ctrlKey || e.metaKey || e.shiftKey)) return; if (a || e.target === d || e.target.closest('[data-x]')) { going = !!a; d.close(); } });
+      d.addEventListener('close', () => {
+        const left = going, b = back; going = false; back = null; if (left) return; /* a link inside it: the page it opens takes over */
+        if (b && b !== doc.body && b.isConnected) b.focus({ preventScroll: true });
+        if (HC.$('#view .page.p-home')) HC.tour.offer(); /* newcomers: first this, then the tour */
+      });
     }
     const w = W();
-    d.innerHTML = `<header role="presentation"><span class="nt-i">${HC.art.hex(I('alert', 24))}</span><div><p class="nt-tag">${rich(w.tag)}</p><h2 id="nt-t" tabindex="-1">${rich(w.t)}</h2></div><button type="button" class="ib" data-x aria-label="${HC.te('close')}">${I('x', 20)}</button></header>
-      <div class="nt-b" tabindex="0" role="group" aria-labelledby="nt-t"><p id="nt-d">${rich(w.d)}</p><div class="nt-g">${w.items.map(card).join('')}</div>
-        <div class="nt-p"><figure><div class="nt-s3">${(N.pictures || []).map(shot).join('')}</div><figcaption class="nt-no">${I('no', 18)}<span>${rich(w.bad)}</span></figcaption></figure><figure>${choices()}<figcaption class="nt-ok">${I('ok', 18)}<span>${rich(w.good)}</span></figcaption></figure>
-          <div class="nt-w"><p>${rich(w.where)}</p><p>${rich(w.six)}</p></div></div></div>
+    d.innerHTML = `<header role="presentation"><span class="nt-i">${HC.art.hex(I('alert', 24))}</span><div><p class="nt-tag">${esc(HC.fmt(w.tag, { d: HC.date(N.date) }))}</p><h2 id="nt-t" tabindex="-1">${rich(w.t)}</h2></div><button type="button" class="ib" data-x aria-label="${HC.te('close')}">${I('x', 20)}</button></header>
+      <div class="nt-b" tabindex="0" role="group" aria-labelledby="nt-t">${ON.map(card).join('')}</div>
       <footer><div class="row">${HC.ext(N.thread, `${esc(w.go)} ${I('ext', 16)}`, 'btn pri big')}<button type="button" class="btn big" data-x>${esc(w.ok)}</button></div><p>${rich(w.foot)}</p></footer>`;
     back = doc.activeElement; d.showModal(); HC.$('h2', d).focus({ preventScroll: true });
+    const c = id && HC.$(`[data-nt="${id}"]`, d), f = c && HC.$('details', c); if (f) f.open = true; if (c && c.previousElementSibling) c.scrollIntoView({ block: 'start' });
   };
 
-  /* While it is on, a short reminder stays where people look for the same problem: on these pages and in these answers. */
-  const strip = () => `<aside class="note no nt-r" role="note">${I('alert', 20)}<div><b>${rich(W().now)}</b><p>${rich(W().nowD)} <button type="button" data-notice>${esc(W().what)}</button></p></div></aside>`;
+  /* While a message is on, a short reminder stays where people look for the same problem: on its pages, at its step of the
+     task, in its questions and answers. */
+  const strip = (x) => { const w = words(x); return `<aside class="note no nt-r" role="note">${I('alert', 20)}<div><b>${rich(w.now)}</b><p>${rich(w.nowD)} <button type="button" data-notice="${esc(x.id)}">${esc(w.what)}</button></p></div></aside>`; };
+  const at = (place) => ON.filter((x) => (x.pages || []).indexOf(place) >= 0);
   HC.notice = {
-    on, open,
+    on, open, off: ON.map((x) => x.off).filter(Boolean)[0] || '', /* the kind of task that is switched off right now */
     start: () => { if (on) root.setTimeout(open, 250); },
-    page: (host, id) => { if (!on || (N.pages || []).indexOf(id) < 0 || (id === 'task' && HC.type() !== 'two')) return; const h = HC.$('.ph', host); if (h) h.insertAdjacentHTML('afterend', strip()); },
-    answer: (id) => (on && (N.answers || []).indexOf(id) >= 0 ? strip() : '')
+    page: (host, id) => {
+      const top = HC.$('.ph', host), here = at(id).concat(id === 'task' ? at('task/' + HC.type()) : []);
+      if (top && here.length) top.insertAdjacentHTML('afterend', here.map(strip).join(''));
+      HC.$$('.qa details[id]', host).forEach((q) => { const l = at(`${id}/${q.id}`); if (l.length) HC.$('div', q).insertAdjacentHTML('afterbegin', l.map(strip).join('')); });
+    },
+    step: (id) => at('task/' + id).map(strip).join(''),
+    answer: (id) => ON.filter((x) => (x.answers || []).indexOf(id) >= 0).map(strip).join('')
   };
-  doc.addEventListener('click', (e) => { if (e.target.closest('[data-notice]')) open(); });
+  doc.addEventListener('click', (e) => { const b = e.target.closest('[data-notice]'); if (b) open(b.getAttribute('data-notice')); });
 })(window);

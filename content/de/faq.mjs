@@ -84,6 +84,9 @@ e('comment', 'Was schreibe ich in den Kommentar, und wie lang?', 'kommentar län
 e('rival-problems', 'Führe ich die Probleme der anderen Modelle auf?', 'fehler der konkurrenz | das andere modell bewerten | probleme von gpt', 'Nein. Erwähne sie im Vergleich, wenn sie deine Wahl erklären. Outcome und Driver drehen sich nur um `Task` oder Gemini Agent.');
 e('rubric-score', 'Vergebe ich Punkte für die Rubric?', 'rubric punkte | rubric bewerten | ja nein rubric', 'Nein. Nutze ihre Prüfpunkte, um das Ergebnis zu beurteilen. Eigene Punkte dafür gibt es nicht.');
 
+/* Nur solange die Nachricht dazu an ist: content/site.json → notice, critical-error. */
+e('critical-error', 'Schritt 9 zeigt einen „Critical“-Fehler. Was tun?', 'critical fehler | kritischer fehler | fehler in schritt 9 | critical error | gas fehler | gas fail | gas outcome and driver consistency | outcome driver consistency fehler | fehlermeldung comparative ratings | fehler blockiert meine bewertung | kann wegen fehler nicht abgeben | aufgabe wegen fehler abgelaufen | aufgabe pausiert lassen | aufgabe auf pause lassen', 'Ist es `GAS Outcome And Driver Consistency Both Task Types`? Das Team kennt den Fehler und hat ihn den Admins gemeldet.\n\n1. **Lass deine Aufgabe auf Pause**, auch wenn die geschützte Pausenzeit vorbei ist.\n2. Ist deine Aufgabe deswegen abgelaufen? Schreib **einem** QM im Chat und nenn deine **Aufgaben-ID**.');
+
 /* ---------- Plattform und Hilfe ---------- */
 e('traceability', 'Darf ich etwas unter Traceability ändern?', 'szenario bearbeiten | source row | cuj jtbd | nur lesen', 'Nein. Lass das Szenario und alles unter `Traceability`, wie es ist.');
 e('who-to-ask', 'Wen frage ich, wenn ich nicht weiterkomme?', 'kontakt | support | qm | projektteam | brauche hilfe', 'Das Projektteam, am besten live im War Room, oder in der Outlier Community. Schreib, welches Modell, welche Seite der Aufgabe und was passiert ist. Schick nie ein Passwort.');

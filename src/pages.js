@@ -47,6 +47,11 @@
   /* The card at the end: what comes next in the hub's own order. */
   const nextCard = (id) => { const n = ORDER[ORDER.indexOf(id) + 1]; return n ? `<a class="next" href="#${n}"><span><small>${HC.te('nextUp')}</small><b>${esc(HC.navName(n))}</b></span>${arrow(20)}</a>` : ''; };
 
+  /* The way to the Video splitter that is always in reach: in the top bar, in the phone's menu and on Home. full: also what it's for. */
+  HC.toSplitter = (cls, full) => {
+    const say = esc(HC.fmt(P('home').hero.video, { n: HC.site.splitter.max }));
+    return `<a class="btn vs-go glow ${cls}" href="#splitter"${full ? '' : ` title="${say}"`}>${A.sheen()}${I('scissors', 19)}<span class="vs-go-t"><b>${esc(HC.navName('splitter'))}</b>${full ? `<small>${say}</small>` : ''}</span></a>`;
+  };
   const tourButton = (cls) => `<button type="button" class="btn${cls ? ' ' + cls : ''}" data-tour>${I('eye', 18)} ${HC.te('tour.start')} <i>${HC.te('tour.time')}</i></button>`;
 
   const clips = () => HC.site.clipOrder;
@@ -58,7 +63,7 @@
   HC.isNew = () => { const r = readCount(); return r.n < r.list.length; };
   R.home = (p) => {
     const r = readCount();
-    return `${HC.season()}<div class="hero"><div class="hero-c"><h1 tabindex="-1">${rich(p.hero.h)}</h1><p>${rich(p.hero.p)}</p><div class="row"><a class="btn pri big" href="#start">${esc(p.hero.go)} ${arrow(18)}</a><span class="starry"><button type="button" class="btn big glow stuck" data-spot>${A.sheen()}${I('sparkle', 18)} <span>${esc(p.hero.help)}</span></button>${A.sparks()}</span></div></div>${A.hero()}</div>
+    return `${HC.season()}<div class="hero"><div class="hero-c"><h1 tabindex="-1">${rich(p.hero.h)}</h1><p>${rich(p.hero.p)}</p><div class="row"><a class="btn pri big" href="#start">${esc(p.hero.go)} ${arrow(18)}</a><span class="starry"><button type="button" class="btn big glow stuck" data-spot>${A.sheen()}${I('sparkle', 18)} <span>${esc(p.hero.help)}</span></button>${A.sparks()}</span>${HC.toSplitter('big', true)}</div></div>${A.hero()}</div>
       ${HC.isNew() ? `<section class="obh glow" aria-labelledby="obh-t">${A.sheen()}${A.bee()}<div><h2 id="obh-t">${rich(r.n ? p.ob.cont : p.ob.t)}</h2><p>${rich(r.n ? HC.fmt(P('onboarding').read, { a: r.n, n: r.list.length }) : p.ob.d)}</p></div><div class="row"><a class="btn pri" href="#${r.n ? r.list.filter((id) => !S.pos['read:' + id])[0] : 'onboarding'}">${esc(r.n ? P('onboarding').cont : p.ob.go)} ${arrow()}</a>${tourButton()}</div></section>` : ''}
       <section class="blk"><h2>${rich(p.pick.h)}</h2><div class="pick">${['two', 'three'].map((k) => `<a href="#task" data-pick="${k}">${cluster(k === 'two' ? 2 : 3)}<span><b>${rich(p.pick[k].t)}</b><span class="d">${rich(p.pick[k].d)}</span></span>${arrow(20)}</a>`).join('')}</div></section>
       <section class="blk"><h2>${rich(p.how.h)}</h2><ol class="flow5">${p.how.items.map((x, i) => `<li><a href="#${x.route}">${A.hex(i + 1)}<b>${rich(x.t)}</b><small>${rich(x.d)}</small></a></li>`).join('')}</ol></section>
@@ -118,7 +123,7 @@
   /* ---------- The task, step by step ---------- */
   /* A screenshot of a task page has small print: it gets the card's whole width. */
   const big = (v) => { const s = v && v.shot && HC.site.shots[v.shot]; return !!s && s.w >= 1300; };
-  const stepCard = (s) => `<div class="st-h"><h2>${rich(s.title)}</h2><p>${HC.te('where')}: <span class="ui">${esc(s.name)}</span></p></div>
+  const stepCard = (s) => `<div class="st-h"><h2>${rich(s.title)}</h2><p>${HC.te('where')}: <span class="ui">${esc(s.name)}</span></p></div>${HC.notice.step(s.id)}
     <div class="st-g${big(s.picture) ? ' wide' : ''}"><div class="st-l">${HC.nums(s.do)}<div class="st-m">${s.note ? HC.callout(s.note) : ''}${HC.links(s.links)}${s.more ? `<details class="fold"><summary><span>${HC.te('fullRule')}</span>${I('chev', 16)}</summary><div><ul class="ticks">${s.more.map((x) => `<li>${I('ok', 17)}<span>${rich(x)}</span></li>`).join('')}</ul></div></details>` : ''}</div></div>
     <div class="st-p">${HC.media(s.picture, [s.clip, s.clip2].filter(Boolean))}</div></div>`;
   const track = () => HC.D.task[HC.type()];

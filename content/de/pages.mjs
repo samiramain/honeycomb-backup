@@ -3,7 +3,7 @@
 export default {
   home: {
     title: 'Start',
-    hero: { h: 'Deine Honeycomb-Aufgabe, Schritt für Schritt.', p: 'Du schickst zwei oder drei KI-Modellen denselben Prompt, sicherst Nachweise für jede Unterhaltung und sagst, welches Modell am meisten geholfen hat.', go: 'Loslegen', help: 'Ich komme nicht weiter' },
+    hero: { h: 'Deine Honeycomb-Aufgabe, Schritt für Schritt.', p: 'Du schickst zwei oder drei KI-Modellen denselben Prompt, sicherst Nachweise für jede Unterhaltung und sagst, welches Modell am meisten geholfen hat.', go: 'Loslegen', help: 'Ich komme nicht weiter', video: 'Aufnahme zu groß? Teile von {n} MB' },
     pick: { h: 'Was vergleicht deine Aufgabe?', two: { t: 'Zwei Modelle', d: '`Task` und `GPT_ShoppingResearch`. Unentschieden ist erlaubt.' }, three: { t: 'Drei Modelle', d: '`Gemini Agent`, `Dots` und `Muse`. Rangfolge, kein Unentschieden.' } },
     ob: { t: 'Neu hier? Beginn mit dem Onboarding', d: 'Sieben kurze Schritte: die Plattform, wo du Hilfe bekommst, deine Konten und deine erste Aufgabe.', cont: 'Onboarding fortsetzen', go: 'Onboarding starten' },
     how: { h: 'So läuft eine Aufgabe ab', items: [
@@ -117,7 +117,8 @@ export default {
   updates: {
     title: 'Was ist neu', summary: 'Änderungen am Projekt und an diesem Hub, das Neueste zuerst.',
     items: [
-      { t: 'Ein besserer Video-Teiler', d: 'Leg deine Aufnahme ab, und der [Video-Teiler](splitter) schneidet sie in Teile von höchstens 10 MB, jeder mit einem klaren Namen. Die Qualität bleibt gleich.' },
+      { t: 'Ein „Critical“-Fehler in Schritt 9, und vorerst keine Aufgaben mit Neon', d: 'Das Team kennt den Fehler: Lass deine Aufgabe auf Pause, wenn du ihn bekommst. Und die Aufgaben mit Neon und Shopping Research sind für eine Weile abgeschaltet. Bei jedem Öffnen des Hubs sagt dir eine Nachricht, was du tun kannst, bis alles behoben ist.' },
+      { t: 'Ein besserer Video-Teiler', d: 'Leg deine Aufnahme ab, und der [Video-Teiler](splitter) schneidet sie in Teile von höchstens 10 MB, jeder mit einem klaren Namen. Die Qualität bleibt gleich. Der leuchtende Knopf bringt dich von jeder Seite dorthin.' },
       { t: 'Neon und Shopping Research: ein bekanntes Problem', d: 'Manche Konten können eines davon noch nicht nutzen. Bei jedem Öffnen des Hubs sagt dir eine Nachricht, was du tun kannst, bis das Problem behoben ist.' },
       { t: 'Ein Rundgang, der War Room und ein Feedback-Knopf', d: 'Mach den Rundgang von einer Minute: Er startet beim [Onboarding](onboarding). In den [War Room](war-room) kommst du mit einem Klick. Und Feedback geht jetzt von jeder Seite aus.' },
       { t: 'Gemini Agent hat eine eigene Seite', d: 'Neu: [So öffnest du Gemini Agent](gemini-agent), Schritt für Schritt.' },
@@ -356,7 +357,7 @@ export default {
     blocks: [
       { title: 'So nimmst du auf', items: ['Prüfe **vor dem Start**, ob die App einen Share-Button hat.', 'Nein? Starte zuerst die Bildschirmaufnahme und öffne dann den neuen Chat.', 'Zeig das ausgewählte Modell und den Modus, den ersten Prompt, jede Nachricht und Antwort und das Ende.', 'Wähle unter `Conversation Evidence` die Option `No shareable link — upload screen recording`.', 'Lade die Videodatei hoch: MP4, WebM oder QuickTime (MOV).'] },
       { do: ['Die Schrift muss lesbar sein, Modell und Modus müssen im Bild sein.', 'Lade trotzdem beide Screenshots hoch. Ein Video ersetzt sie nicht.'], dont: ['Die Adresse oben aus dem Browser, eine Startseite oder den Link zu einer Videoseite einfügen.', 'Nur die letzte Antwort hochladen.'] },
-      { title: 'Die Datei ist zu groß?', text: 'Der [Video-Teiler](splitter) macht kleine Teile daraus, auf deinem eigenen Gerät.' },
+      { title: 'Die Datei ist zu groß?', text: 'Der Video-Teiler macht kleine Teile daraus, auf deinem eigenen Gerät.', links: [{ label: 'Video-Teiler öffnen' }] },
       { title: 'Du hast nicht von Anfang an aufgenommen?', text: 'Dann ist der Nachweis nicht vollständig. Melde dich beim Projektteam, bevor du abschickst. Nimm stattdessen keinen privaten Link.' }
     ]
   },

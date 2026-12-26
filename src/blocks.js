@@ -90,7 +90,7 @@
   });
 
   /* ---------- small pieces ---------- */
-  const go = (l, cls) => { if (!l) return ''; const url = l.link ? HC.link(l.link) : ''; if (l.link) return url ? HC.ext(url, `${esc(l.label)} ${I('ext', 14)}`, cls) : `<span class="soon${cls ? ' ' + cls : ''}">${esc(l.label)} <small>${HC.te('soon')}</small></span>`; return `<a${cls ? ` class="${cls}"` : ''} href="#${esc(l.route)}">${esc(l.label)} ${I('arrow', 14)}</a>`; };
+  const go = (l, cls) => { if (!l) return ''; const url = l.link ? HC.link(l.link) : ''; if (l.link) return url ? HC.ext(url, `${esc(l.label)} ${I('ext', 14)}`, cls) : `<span class="soon${cls ? ' ' + cls : ''}">${esc(l.label)} <small>${HC.te('soon')}</small></span>`; if (l.route === 'splitter') cls = 'btn sm vs-go glow'; /* where a recording is uploaded, the way there catches the eye */ return `<a${cls ? ` class="${cls}"` : ''} href="#${esc(l.route)}">${l.route === 'splitter' ? HC.art.sheen() + I('scissors', 17) : ''}${esc(l.label)} ${I('arrow', 14)}</a>`; };
   HC.go = go;
   HC.links = (list) => (list && list.length ? `<p class="links">${list.map((l) => go(l, 'lk')).join('')}</p>` : '');
   HC.callout = (c) => `<div class="note ${esc(c.tone || 'tip')}" role="note">${I({ warn: 'alert', no: 'no', ok: 'ok' }[c.tone] || 'bulb', 20)}<div>${c.title ? `<b>${rich(c.title)}</b>` : ''}<p>${rich(c.text)}</p>${c.links ? HC.links(c.links) : ''}</div></div>`;
@@ -119,8 +119,9 @@
     const c = e.target.closest('[data-copy]'); if (c) HC.copy(c.getAttribute('data-copy'), c);
   });
 
-  /* Two models or three: chosen once, remembered, and used by every page where the answer differs. */
-  HC.type = () => (S.pref.type === 'three' ? 'three' : 'two');
+  /* Two models or three: chosen once, remembered, and used by every page where the answer differs. Nobody chose yet: two,
+     unless those tasks are switched off right now. */
+  HC.type = () => (S.pref.type === 'two' || S.pref.type === 'three' ? S.pref.type : HC.notice.off === 'two' ? 'three' : 'two');
   HC.typeSeg = (label) => `<div class="seg" role="group" aria-label="${esc(label || HC.t('type.label'))}">${['two', 'three'].map((k) => `<button type="button" data-type="${k}" aria-pressed="${HC.type() === k}">${HC.art.hex(k === 'two' ? 2 : 3)}<span>${HC.te('type.' + k)}</span></button>`).join('')}</div>`;
   doc.addEventListener('click', (e) => { const b = e.target.closest('[data-type]'); if (!b || b.getAttribute('aria-pressed') === 'true') return; S.pref.type = b.getAttribute('data-type'); HC.save(); doc.dispatchEvent(new root.CustomEvent('hc:type')); });
 

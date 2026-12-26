@@ -86,6 +86,9 @@ e('comment', 'rate', 'What do I write in the comment, and how long?', 'comment l
 e('rival-problems', 'rate', 'Do I list the other models’ problems?', 'competitor issues | rate the other model | problems of gpt', 'No. Mention them in the comparison if they explain your choice. The outcome and the drivers are only about `Task` or Gemini Agent.', ['comment']);
 e('rubric-score', 'rate', 'Do I score the rubric?', 'rubric points | rate rubric | yes no rubric', 'No. Use its checks to judge the result, but there’s no separate score.', ['glossary']);
 
+/* Only while its message is on: content/site.json → notice, critical-error. */
+e('critical-error', 'rate', 'Step 9 shows a “Critical” error. What do I do?', 'critical error | error in step 9 | gas outcome and driver consistency both task types | gas fail | gas error | outcome and driver consistency | fail provide the applicable variant and focal model | comparison or rank context | comparative ratings error | error blocks my rating | cant submit because of an error | task expired because of the error | leave the task on pause', 'Is it `GAS Outcome And Driver Consistency Both Task Types`? The team knows about it and has reported it to the admins.\n\n1. **Leave your task on pause**, even if the protected pause time is over.\n2. Did your task expire because of it? Message **one** QM in chat with your **task ID**.', ['qm-team']);
+
 /* ---------- platform and help ---------- */
 e('traceability', 'help', 'Can I change anything under Traceability?', 'edit scenario | source row | cuj jtbd | read only', 'No. Leave the scenario and everything under `Traceability` as it is.', ['task/scenario']);
 e('who-to-ask', 'help', 'Who do I ask when I’m stuck?', 'contact | support | qm | project team | need help', 'The project team, best live in the War Room, or on the Outlier Community. Say which model, which page of the task, and what happened. Never send a password.', ['war-room', 'qm-team']);
@@ -99,7 +102,7 @@ export default {
     { id: 'setup', label: 'Models & modes', icon: 'window' }, { id: 'accounts', label: 'Accounts & money', icon: 'lock' }, { id: 'chat', label: 'The conversation', icon: 'chat' },
     { id: 'proof', label: 'Proof & files', icon: 'camera' }, { id: 'rate', label: 'Rating', icon: 'star' }, { id: 'help', label: 'Platform & help', icon: 'help' }
   ],
-  popular: ['neon-missing', 'share-link', 'stuck', 'which-account', 'none', 'no-share', 'too-big'],
+  popular: ['critical-error', 'neon-missing', 'share-link', 'stuck', 'which-account', 'none', 'no-share', 'too-big'],
   examples: ['neon locked', 'no share button', 'stuck for 10 minutes', 'which driver'],
   /* Groups of words that find each other. */
   synonyms: [

@@ -84,6 +84,9 @@ e('comment', '코멘트에는 무엇을, 얼마나 쓰나요?', '코멘트 길�
 e('rival-problems', '다른 모델의 문제도 나열하나요?', '경쟁 모델 문제 | 다른 모델 평가 | gpt 문제', '아니요. 선택한 이유를 설명할 때만 비교 안에서 언급하세요. Outcome과 Driver는 `Task`나 Gemini Agent에 대한 것뿐입니다.');
 e('rubric-score', '채점 기준에 점수를 매기나요?', '루브릭 점수 | 기준 평가 | 예 아니요 루브릭', '아니요. 그 항목으로 결과를 판단하되, 따로 점수를 매기지는 않습니다.');
 
+/* 이 알림이 켜져 있는 동안만 나옵니다: content/site.json → notice, critical-error. */
+e('critical-error', '9단계에 “Critical” 오류가 나와요. 어떻게 하나요?', 'critical 오류 | 크리티컬 오류 | 치명적 오류 | 9단계 오류 | critical error | gas 오류 | gas fail | gas outcome and driver consistency | outcome driver consistency 오류 | comparative ratings 오류 | 오류 때문에 제출이 안 돼요 | 오류 때문에 작업이 만료됐어요 | 작업 일시 정지로 두기', '`GAS Outcome And Driver Consistency Both Task Types`인가요? 팀에서 이 오류를 알고 있으며, 관리자에게 이미 알렸습니다.\n\n1. 보호되는 일시 정지 시간이 끝났더라도 **작업을 일시 정지 상태로 두세요**.\n2. 이 오류 때문에 작업이 만료되었나요? QM **한 명**에게 채팅으로 **작업 ID**를 보내세요.');
+
 /* ---------- 플랫폼과 도움 ---------- */
 e('traceability', 'Traceability 아래의 내용을 바꿔도 되나요?', '시나리오 수정 | source row | cuj jtbd | 읽기 전용', '아니요. 시나리오와 `Traceability` 아래의 모든 내용을 그대로 두세요.');
 e('who-to-ask', '막히면 누구에게 물어보나요?', '연락처 | 지원 | qm | 프로젝트 팀 | 도움이 필요해요', '프로젝트 팀에 물어보세요. 실시간으로는 War Room이 가장 좋고, Outlier 커뮤니티도 됩니다. 어느 모델인지, 작업의 어느 페이지인지, 무슨 일이 있었는지 알려 주세요. 비밀번호는 절대 보내지 마세요.');

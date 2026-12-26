@@ -44,13 +44,13 @@ English holds the whole structure. German and Korean hold the same shape with on
 | Full guidelines | `content/<lang>/guidelines.md` |
 | Links, the order of pages, the feedback form | `content/site.json` |
 | The QM team's working hours | `qms` in `content/site.json`, once for all languages, in the time zone the team posts them in. The page shows them on each visitor's own clock (`src/hours.js`, `src/qm.js`). |
-| The message that pops up when the hub is opened | `notice` in `content/site.json`, words in `content/<lang>/notice.mjs`. **Problem fixed? Set `on` to `false`**: the message and every reminder go. |
+| The messages that pop up when the hub is opened | `notice` in `content/site.json`, words in `content/<lang>/notice.mjs`. Each message has its own switch. **Problem fixed? Set its `on` to `false`**: the message goes, and so do its reminders and its answer. All off: nothing pops up. |
 | The red holiday note | `season` in `content/site.json`: first and last day. It goes by itself. |
 | The War Room's address | `links.warRoom` in `content/site.json` |
 | The tour | its stops in `src/tour.js`, its words in `content/<lang>/ui.mjs` → `tour`, in the same order |
 | Words of buttons and menus | `content/<lang>/ui.mjs` |
 | Rating check | words in `content/<lang>/tools.mjs`, rules in `src/check.js` |
-| Video splitter | words in `content/<lang>/tools.mjs`. **The biggest a part may be: `splitter.max` in `content/site.json`**, in MB. The recording is only cut, so its quality stays the same. With more than `splitter.fewer` parts, the page also offers to make it smaller (`0`: never). The page is `src/splitter.js`, the work on the files `src/mp4.js`. |
+| Video splitter | words in `content/<lang>/tools.mjs`. **The biggest a part may be: `splitter.max` in `content/site.json`**, in MB. The recording is only cut, so its quality stays the same. With more than `splitter.fewer` parts, the page also offers to make it smaller (`0`: never). The page is `src/splitter.js`, the work on the files `src/mp4.js`. The glowing button that leads there is `HC.toSplitter` in `src/pages.js`. |
 | What's new | `updates.items` in `content/<lang>/pages.mjs`, and `updated` in `content/site.json` |
 | Colours and layout | `src/styles.css`, first lines |
 | Drawings | `src/art.js` (honeycomb, bee), `src/mocks.js` (drawn screens of Gemini, GPT and the task) |

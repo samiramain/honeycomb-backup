@@ -17,9 +17,9 @@ const mock = { form: 'https://docs.google.com/forms/d/e/honeycomb_test_placehold
 let browser, base; const fails = []; let passed = 0; const DEVICE = new AsyncLocalStorage();
 
 /* The page as it is served, with the test form instead of the real one, and with the notice on only in the checks about it: it
-   would lie over everything else. */
+   would lie over everything else. notice: true for every message, or the id of the only one that is on. */
 const PAGE = new Map(), served = (file, form, notice) => {
-  const k = [file, form, notice].join(); if (!PAGE.has(k)) PAGE.set(k, fs.readFileSync(path.join(DIST, file), 'utf8').replace(/(<script type="application\/json" id="hub-data">)(.*?)(<\/script>)/s, (_m, a, raw, b) => { const data = JSON.parse(raw); if (form) data.site.feedback = mock; data.site.notice.on = notice; return a + JSON.stringify(data).replace(/</g, '\\u003c') + b; }));
+  const k = [file, form, notice].join(); if (!PAGE.has(k)) PAGE.set(k, fs.readFileSync(path.join(DIST, file), 'utf8').replace(/(<script type="application\/json" id="hub-data">)(.*?)(<\/script>)/s, (_m, a, raw, b) => { const data = JSON.parse(raw); if (form) data.site.feedback = mock; data.site.notice.items.forEach((x) => { x.on = notice === true || x.id === notice; }); return a + JSON.stringify(data).replace(/</g, '\\u003c') + b; }));
   return PAGE.get(k);
 };
 /* A fresh visitor. o: { lang (?lang=), locale (the browser's), phone, dark, still, url, form (what the feedback form answers) }
@@ -33,7 +33,7 @@ async function visit(hash, o = {}) {
   p.on('request', (r) => { const u = r.url(); if (!u.startsWith(base) && !/^(data|blob|file):/.test(u)) p.out.push(u); });
   await ctx.route('**/*', (r) => {
     const u = r.request().url();
-    if (u.startsWith(base) && r.request().resourceType() === 'document') return r.fulfill({ contentType: 'text/html', body: served(u.includes('/claude/') ? 'claude/index.html' : 'index.html', !!o.form, !!o.notice) });
+    if (u.startsWith(base) && r.request().resourceType() === 'document') return r.fulfill({ contentType: 'text/html', body: served(u.includes('/claude/') ? 'claude/index.html' : 'index.html', !!o.form, o.notice || false) });
     if (u.startsWith(base) || /^(data|blob|file):/.test(u)) return r.continue();
     if (o.form && u === mock.form) { p.sent.push(r.request().postData()); return o.form === 'fail' ? r.abort() : r.fulfill({ status: 200, body: 'ok' }); }
     log.push('went to ' + u.slice(0, 90)); return r.abort();
@@ -235,31 +235,53 @@ check('QM team and War Room: one click from where help is needed', async () => {
 });
 
 /* ---------- the notice ---------- */
-const up = (p) => p.waitForSelector('.nt[open]'), gone = (p) => p.waitForFunction(() => !document.querySelector('.nt') || !document.querySelector('.nt').open), THREAD = 'https://community.outlier.ai/t/gemini-neon-shopping-research/2993681';
+/* Each message has its own switch in content/site.json. These checks turn them on and off themselves, so they hold whatever is on right now. */
+const up = (p) => p.waitForSelector('.nt[open]'), gone = (p) => p.waitForFunction(() => !document.querySelector('.nt') || !document.querySelector('.nt').open), shutIt = async (p) => { await up(p); await p.click('.nt header [data-x]'); await gone(p); };
+const THREAD = 'https://community.outlier.ai/t/about-shopping-research-gas-fail/2993857', EARLIER = 'https://community.outlier.ai/t/gemini-neon-shopping-research/2993681', go = async (p, r) => { await p.evaluate((x) => HC.go2(x), r); await on(p, r.split('/')[0]); };
 check('notice: comes up every time the hub is opened, on any page, and leads to the thread', async () => {
-  const SAY = { en: [/Neon or Shopping Research/, 'Read the thread', 'Got it'], de: [/Neon oder Shopping Research/, 'Zum Beitrag', 'Verstanden'], ko: [/Neon이나 Shopping Research/, '커뮤니티 글 읽기', '확인했습니다'] };
+  const SAY = { en: ['Important right now', 'Read the thread', 'Got it', /^From the QM team, /], de: ['Gerade wichtig', 'Zum Beitrag', 'Verstanden', /^Vom QM-Team, /], ko: ['지금 꼭 알아 두세요', '커뮤니티 글 읽기', '확인했습니다', /^QM 팀 공지, /] };
   for (const [l, hash] of [['en', ''], ['de', 'proof/show'], ['ko', 'troubleshooting/neon-missing']]) {
-    const p = await visit(hash, { lang: l, notice: true }); await up(p); assert.match(await p.textContent('.nt h2'), SAY[l][0]); assert.equal(await p.locator('.nt-c').count(), 2); const a = await p.$eval('.nt footer a', (x) => [x.href, x.target, x.rel, x.firstChild.textContent.trim()]); assert.deepEqual(a, [THREAD, '_blank', 'noopener noreferrer', SAY[l][1]]); assert.equal((await p.textContent('.nt footer [data-x]')).trim(), SAY[l][2]);
-    await p.click('.nt footer [data-x]'); await gone(p); await p.evaluate(() => HC.go2('proof')); await on(p, 'proof'); await p.evaluate(() => HC.go2('home')); await on(p, 'home'); await p.waitForTimeout(500); assert.equal(await p.locator('.nt[open]').count(), 0, 'not while moving around');
+    const p = await visit(hash, { lang: l, notice: true }); await up(p); assert.equal(await p.textContent('.nt h2'), SAY[l][0]); assert.match(await p.textContent('.nt-tag'), SAY[l][3]); assert.deepEqual(await p.$$eval('.nt-c', (x) => x.map((c) => c.dataset.nt)), ['critical-error', 'two-models']); assert.equal(await p.textContent('.nt blockquote b'), 'GAS Outcome And Driver Consistency Both Task Types');
+    const a = await p.$eval('.nt footer a', (x) => [x.href, x.target, x.rel, x.firstChild.textContent.trim()]); assert.deepEqual(a, [THREAD, '_blank', 'noopener noreferrer', SAY[l][1]]); assert.equal(await p.getAttribute('.nt details .lk', 'href'), EARLIER); assert.equal((await p.textContent('.nt footer [data-x]')).trim(), SAY[l][2]);
+    await p.click('.nt footer [data-x]'); await gone(p); await go(p, 'proof'); await go(p, 'home'); await p.waitForTimeout(500); assert.equal(await p.locator('.nt[open]').count(), 0, 'not while moving around');
     await p.reload(); await up(p); await p.keyboard.press('Escape'); await gone(p); await p.goto(base + '#run'); await p.reload(); await up(p); await p.done();
   }
 });
-check('notice: the way out is always in view, and its pictures open large', async () => {
-  for (const [lang, width, height] of [['en', 0, 0], ['de', 360, 640], ['ko', 320, 568], ['de', 740, 360]]) {
+check('notice: the way out is always in view, and so is the start of every message; the pictures open large', async () => {
+  for (const [lang, width, height] of [['en', 0, 0], ['de', 360, 640], ['ko', 320, 568], ['de', 740, 360], ['en', 390, 844], ['de', 390, 844], ['ko', 390, 844]]) {
     const p = await visit('', { lang, notice: true, still: true }); if (width) await p.setViewportSize({ width, height }); await up(p); const r = await p.evaluate(() => { const B = (s) => { const b = document.querySelector(s).getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight + 1 && b.left >= 0 && b.right <= innerWidth + 1; }; return [B('.nt h2'), B('.nt footer a'), B('.nt footer [data-x]'), B('.nt header [data-x]'), document.querySelector('.nt').scrollWidth <= document.querySelector('.nt').clientWidth + 1]; }); assert.deepEqual(r, [true, true, true, true, true], `${lang} ${width}x${height}`);
-    if (!width) { const n = await p.locator('.nt .shot').count(); assert.equal(n, site.notice.on ? 3 : 0); for (let i = 0; i < n; i++) { await p.click(`.nt .shot >> nth=${i}`); await p.waitForFunction(() => { const g = document.querySelector('#zoom[open] img'); return g && g.complete && g.naturalWidth > 700; }); await p.keyboard.press('Escape'); assert.equal(await p.locator('.nt[open]').count(), 1, 'the notice is still there'); } } await p.done();
+    if (height === 844) assert.ok(await p.evaluate(() => document.querySelector('.nt-c + .nt-c h3').getBoundingClientRect().bottom <= document.querySelector('.nt-b').getBoundingClientRect().bottom), `${lang}: the second message shows without scrolling`);
+    if (!width) { await p.click('.nt details summary'); const n = await p.locator('.nt .shot').count(); assert.equal(n, site.notice.items.find((x) => x.id === 'two-models').on ? 3 : 0); for (let i = 0; i < n; i++) { await p.click(`.nt .shot >> nth=${i}`); await p.waitForFunction(() => { const g = document.querySelector('#zoom[open] img'); return g && g.complete && g.naturalWidth > 700; }); await p.keyboard.press('Escape'); assert.equal(await p.locator('.nt[open]').count(), 1, 'the notice is still there'); } } await p.done();
   }
 });
-check('notice: a reminder stays where people look for Neon and Shopping Research', async () => {
-  const p = await visit('not-available', { lang: 'de', notice: true }); await up(p); await p.click('.nt header [data-x]'); await gone(p); assert.match(await p.textContent('.nt-r'), /Im Moment.*überspring die Aufgabe/s); await p.click('.nt-r [data-notice]'); await up(p); await p.keyboard.press('Escape'); await gone(p); assert.equal(await p.evaluate(() => document.activeElement.hasAttribute('data-notice')), true);
-  await p.evaluate(() => HC.go2('task')); await on(p, 'task'); assert.equal(await p.locator('.nt-r').count(), 1); await p.click('#view [data-type="three"]'); assert.equal(await p.locator('.nt-r').count(), 0, 'three models: neither Neon nor Shopping Research'); for (const id of ['neon-missing', 'shopping-on', 'shopping-fails']) { await p.evaluate((x) => HC.go2('troubleshooting/' + x), id); await p.waitForSelector('.faq-a .nt-r'); } await p.evaluate(() => HC.go2('troubleshooting/share-link')).catch(() => {}); await p.evaluate(() => HC.go2('proof')); await on(p, 'proof'); assert.equal(await p.locator('.nt-r').count(), 0); await p.done();
+check('notice: the error in step 9 has its reminder in the Rating check, at that step and where a blocked task is explained', async () => {
+  const p = await visit('rating-check', { lang: 'de', notice: true }); await shutIt(p); assert.match(await p.textContent('.nt-r'), /Schritt 9.*Lass deine Aufgabe auf Pause/s); await p.click('.nt-r [data-notice]'); await up(p); await p.keyboard.press('Escape'); await gone(p); assert.equal(await p.evaluate(() => document.activeElement.hasAttribute('data-notice')), true);
+  for (const type of ['two', 'three']) { await go(p, 'task/rating'); await p.click(`#view [data-type="${type}"]`); assert.match(await p.textContent('.st-h .ui'), /Comparative Ratings/); assert.match(await p.textContent('.st-n'), /9/); assert.match(await p.textContent('.st-card .nt-r'), /„Critical“-Fehler in Schritt 9/); await p.click('.st-nav .btn'); await p.waitForFunction(() => /8/.test(document.querySelector('.st-n').textContent)); assert.equal(await p.locator('.st-card .nt-r').count(), 0, 'only at that step'); }
+  await go(p, 'questions/q-blocked'); await p.waitForSelector('#q-blocked[open] .nt-r'); assert.match(await p.textContent('#q-blocked .nt-r'), /Schritt 9/); await go(p, 'proof'); assert.equal(await p.locator('.nt-r').count(), 0); await p.done();
 });
-check('notice: newcomers see it first, then the tour', async () => {
+check('notice: the error in step 9 has an answer of its own, found in the words people use', async () => {
+  for (const [l, words, says] of [['en', ['critical', 'gas fail', 'error step 9'], /on pause.*even if the protected pause time is over.*Message one QM in chat with your task ID/s], ['de', ['critical fehler', 'fehler in schritt 9'], /auf Pause.*geschützte Pausenzeit.*Schreib einem QM im Chat und nenn deine Aufgaben-ID/s], ['ko', ['크리티컬 오류', '9단계 오류'], /일시 정지 상태로 두세요.*QM 한 명에게 채팅으로 작업 ID/s]]) {
+    const p = await visit('troubleshooting', { lang: l, notice: true }); await shutIt(p); assert.equal(await p.locator('.faq-m').isVisible(), false, 'the questions people ask most are all in view'); const first = await p.textContent('.faq-list li >> nth=0'); assert.match(first, /Critical/);
+    for (const w of words) { await p.fill('#faq-p', w); assert.match(await p.textContent('.faq-a h3'), /Critical/, w); assert.match(await p.textContent('.faq-a .md'), says, w); } assert.equal(await p.getAttribute('.faq-a .btn.pri', 'href'), '#qm-team'); await p.done();
+  }
+});
+check('notice: tasks with two models are off: the reminders say so, and the hub shows the other kind first', async () => {
+  const p = await visit('task', { lang: 'de', notice: true }); await shutIt(p); assert.equal(await p.evaluate(() => HC.type()), 'three', 'nobody chose yet'); assert.equal(await p.locator('.nt-r').count(), 0); await p.click('#view [data-type="two"]'); assert.match(await p.textContent('.nt-r'), /Im Moment: keine Aufgaben mit Neon.*Überspring die Aufgabe/s); await p.reload(); await shutIt(p); assert.equal(await p.evaluate(() => HC.type()), 'two', 'a choice stays');
+  for (const id of ['neon-missing', 'shopping-on', 'shopping-fails', 'no-tasks']) { await go(p, 'troubleshooting/' + id); await p.waitForSelector('.faq-a .nt-r'); } await go(p, 'questions/q-no-tasks'); await p.waitForSelector('#q-no-tasks[open] .nt-r');
+  await go(p, 'not-available'); await p.click('.nt-r [data-notice]'); await up(p); assert.ok(await p.isVisible('[data-nt="two-models"] details[open] .nt-p'), 'its message is unfolded'); assert.ok(await p.evaluate(() => { const c = document.querySelector('[data-nt="two-models"] h3').getBoundingClientRect(), b = document.querySelector('.nt-b').getBoundingClientRect(); return c.top >= b.top - 1 && c.bottom <= b.bottom; }), 'and in view'); await p.done();
+});
+check('notice: newcomers see it first, then the tour; its link to the QM team goes there, and nothing covers that page', async () => {
   const p = await visit('home', { notice: true, tour: true }); await up(p); await p.waitForTimeout(1300); assert.equal(await p.locator('.tour[open]').count(), 0, 'one thing at a time'); await p.click('.nt footer [data-x]'); await p.waitForSelector('.tour[open].mid'); await p.done();
+  const q = await visit('home', { notice: true, tour: true }); await up(q); await q.click('.nt a[href="#qm-team"]'); await gone(q); await on(q, 'qm-team'); await q.waitForTimeout(1300); assert.equal(await q.locator('dialog[open]').count(), 0); assert.equal(await q.evaluate(() => document.activeElement.tagName), 'H1'); await q.done();
 });
-check('notice: switched off, nothing is left of it; and it is never in the one-file version', async () => {
-  const p = await visit('not-available'); await p.waitForTimeout(500); assert.equal(await p.locator('.nt, .nt-r').count(), 0); await p.evaluate(() => HC.go2('troubleshooting/neon-missing')); await p.waitForSelector('.faq-a:not([hidden])'); assert.equal(await p.locator('.nt-r').count(), 0); await p.done();
-  const q = await visit('', { url: 'file://' + path.join(DIST, 'honeycomb-hub.html') + '#not-available' }); await q.waitForTimeout(500); assert.equal(await q.locator('.nt, .nt-r').count(), 0); await q.done();
+check('notice: each message has its own switch, and nothing is left of one that is off', async () => {
+  const seen = (p) => p.$$eval('.nt-c', (x) => x.map((c) => c.dataset.nt)), own = async (p) => { await go(p, 'troubleshooting/critical-error'); const there = await p.evaluate(() => { const a = document.querySelector('.faq-a'); return !a.hidden && /Critical/.test(a.textContent); }); await p.fill('#faq-p', 'critical error'); return [there, (await p.$$eval('.faq-list li', (x) => x.map((y) => y.textContent))).some((t) => /Critical/.test(t))]; };
+  const p = await visit('not-available', { notice: 'critical-error' }); await up(p); assert.deepEqual(await seen(p), ['critical-error']); await p.keyboard.press('Escape'); await gone(p); assert.equal(await p.locator('.nt-r').count(), 0); assert.equal(await p.evaluate(() => HC.type()), 'two'); await go(p, 'rating-check'); assert.equal(await p.locator('.nt-r').count(), 1); assert.deepEqual(await own(p), [true, true]); await p.done();
+  const q = await visit('rating-check', { notice: 'two-models' }); await up(q); assert.deepEqual(await seen(q), ['two-models']); await q.keyboard.press('Escape'); await gone(q); assert.equal(await q.locator('.nt-r').count(), 0); assert.deepEqual(await own(q), [false, false]); await go(q, 'not-available'); assert.equal(await q.locator('.nt-r').count(), 1); await q.done();
+  const r = await visit('not-available'); await r.waitForTimeout(500); assert.equal(await r.locator('.nt, .nt-r').count(), 0); assert.equal(await r.evaluate(() => HC.type()), 'two'); await go(r, 'troubleshooting/neon-missing'); await r.waitForSelector('.faq-a:not([hidden])'); assert.equal(await r.locator('.nt-r').count(), 0); assert.deepEqual(await own(r), [false, false]); await r.done();
+});
+check('notice: it is never in the one-file version, which could not take it back', async () => {
+  const q = await visit('', { url: 'file://' + path.join(DIST, 'honeycomb-hub.html') + '#not-available' }); await q.waitForTimeout(500); assert.equal(await q.locator('.nt, .nt-r').count(), 0); await go(q, 'troubleshooting'); await q.fill('#faq-p', 'critical error'); assert.ok(!(await q.$$eval('.faq-list li', (x) => x.map((y) => y.textContent))).some((t) => /Critical/.test(t))); await q.done();
 });
 
 /* ---------- the holiday season ---------- */
@@ -285,6 +307,19 @@ check('glow: "I’m stuck" and Onboarding catch the eye, and stand still for peo
   const p = await visit('home'); assert.equal(await p.locator('.stuck.glow .sheen').count(), 1); assert.equal(await p.locator('.starry .sparks i').count(), 6); assert.deepEqual(await run(p), p.phone ? ['glow', 'ping-h', 'sheen', 'twinkle'] : ['glow', 'sheen', 'twinkle']); await p.click('.stuck'); await p.waitForSelector('.spot[open]'); await p.keyboard.press('Escape'); await p.evaluate(() => HC.go2('onboarding')); await on(p, 'onboarding'); assert.ok((await run(p)).includes('pulse')); await p.done();
   const q = await visit('home', { still: true }); assert.deepEqual(await run(q), []); assert.ok(await q.isVisible('.starry .sparks i')); await q.done();
 });
+check('glow: the Video splitter is one click away on every page, says what it is for, and rests once you are there', async () => {
+  const W = { en: ['Video splitter', /too big\?.*10\sMB/], de: ['Video-Teiler', /zu groß\?.*10\sMB/], ko: ['영상 나누기', /너무 큰가요\?.*10\sMB/] };
+  for (const l of LANGS) {
+    const p = await visit('home', { lang: l }), [name, why] = W[l]; assert.equal(await p.textContent('.hero .vs-go.glow b'), name); assert.match(await p.textContent('.hero .vs-go small'), why);
+    if (p.phone) { await p.click('.tabs [data-tab="menu"]'); const b = p.locator('.sheet nav > :first-child'); assert.match(await b.getAttribute('class'), /vs-go glow/); assert.match(await b.textContent(), why); await b.click(); await p.waitForFunction(() => !document.querySelector('.sheet').open); }
+    else { for (const id of ['proof', 'help', 'questions']) { await p.evaluate((x) => HC.go2(x), id); await on(p, id); assert.ok(await p.isVisible('.top .vs-go.glow'), id); assert.match(await p.getAttribute('.top .vs-go', 'title'), why); } await p.click('.top .vs-go'); }
+    await on(p, 'splitter'); assert.equal(await p.textContent('#view h1'), name); assert.deepEqual(await p.$eval('.top-vs', (x) => [x.classList.contains('glow'), x.getAttribute('aria-current')]), [false, 'page']); await p.evaluate(() => HC.go2('home')); await on(p, 'home'); assert.deepEqual(await p.$eval('.top-vs', (x) => [x.classList.contains('glow'), x.getAttribute('aria-current')]), [true, null]); if (!p.phone) assert.ok(await p.evaluate(() => { const a = document.getAnimations().filter((x) => x.effect.target.closest('.top-vs')); return a.length > 1 && a.every((x) => x.effect.getTiming().iterations < 5); }), 'in the top bar it comes to rest'); await p.click('.hero .vs-go'); await on(p, 'splitter');
+    for (const r of ['task/evidence', 'no-share-link']) { await p.evaluate((x) => HC.go2(x), r); await on(p, r.split('/')[0]); assert.equal(await p.locator('#view .vs-go.glow[href="#splitter"]').count(), 1, r); } await p.done();
+  }
+});
+check('top bar: everything fits at every width, and a button without words still has its name', async () => {
+  for (const l of LANGS) { const p = await visit('home', { lang: l, still: true, phone: false }); for (const width of [921, 1080, 1081, 1240, 1241, 1366, 1920]) { await p.setViewportSize({ width, height: 800 }); const r = await p.evaluate(() => { const t = document.querySelector('.top-in'), k = [...t.children].filter((x) => x.getClientRects().length).map((x) => x.getBoundingClientRect()); return { over: t.scrollWidth - t.clientWidth, overlap: k.some((b, i) => i && b.left < k[i - 1].right - 1), search: document.querySelector('.find').offsetWidth, name: document.querySelector('.top-vs').textContent.trim() }; }); assert.ok(r.over <= 0 && !r.overlap && r.search >= 200 && r.name.length > 4, `${l} ${width}: ${JSON.stringify(r)}`); } await p.done(); }
+}, 'computer');
 
 /* ---------- the tour ---------- */
 const lit = (p) => p.evaluate(() => { /* where the light and the card end up, once they have stopped moving */

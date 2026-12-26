@@ -5,6 +5,9 @@
   const HC = root.HC = {};
   const ALL = JSON.parse(doc.getElementById('hub-data').textContent);
   HC.site = ALL.site;
+  /* A message in the pop-up can bring an answer of its own (content/site.json → notice, own). It goes when the message goes. */
+  const over = HC.site.notice.items.filter((x) => !x.on && x.own).map((x) => x.own);
+  if (over.length) Object.keys(ALL.lang).forEach((l) => { const F = ALL.lang[l].faq; F.entries = F.entries.filter((e) => over.indexOf(e.id) < 0); F.popular = F.popular.filter((id) => over.indexOf(id) < 0); });
   HC.variant = doc.documentElement.getAttribute('data-variant') || 'web';
 
   HC.$ = (s, el) => (el || doc).querySelector(s);

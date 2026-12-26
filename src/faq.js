@@ -28,7 +28,7 @@
     const $ = (s) => HC.$(s, host), input = $('input'), list = $('.faq-list'), ans = $('.faq-a'), st = $('.faq-st'), more = $('.faq-m'), none = $('.faq-none'), pages = $('.faq-p'), x = $('.faq-x'), bee = $('.faq-bee');
     let items = [], on = -1, all = false, r = null, shown = '';
     const topicName = (k) => (F.topics.filter((t) => t.id === k)[0] || {}).label || '';
-    const LIMIT = () => (r ? (win ? 4 : 5) : 7);
+    const LIMIT = () => (r ? (win ? 4 : 5) : m.topic ? 7 : F.popular.length);
     const answer = (e) => {
       ans.hidden = !e; if (!e) { shown = ''; return; } if (shown === e.id) return; shown = e.id;
       ans.innerHTML = `<h3>${esc(e.q)}</h3>${HC.notice.answer(e.id)}<div class="md">${e.html}</div><div class="row">${e.links.map((l, i) => `<a class="btn sm${i ? '' : ' pri'}" href="#${esc(l)}">${esc(HC.placeName(l))} ${I('arrow', 16)}</a>`).join('')}${win || !HC.site.url ? '' : `<button type="button" class="btn sm ghost" data-copy="${esc(`${HC.site.url}?lang=${HC.lang}#troubleshooting/${e.id}`)}">${I('link', 15)} ${HC.te('faq.copyLink')}</button>`}</div>`;
