@@ -43,12 +43,20 @@
     "from": "2026-12-20", "to": "2027-01-03"
   },
   "notice": {
-    "about": "One message for everyone that pops up every time the hub is opened. Problem fixed? Set on to false: the message goes, and so does every reminder on the pages and in the answers below. Its words: content/<lang>/notice.mjs. It is never in the one-file version, because copies that were sent around could not take it back.",
-    "on": true,
-    "thread": "https://community.outlier.ai/t/gemini-neon-shopping-research/2993681",
-    "pictures": ["gpt-text-1", "gpt-text-2", "gpt-text-3"],
-    "pages": ["not-available", "task"],
-    "answers": ["neon-missing", "shopping-on", "shopping-fails"]
+    "about": "Messages for everyone. They pop up together, every time the hub is opened. Each one has its own switch. Problem fixed? Set its on to false: the message goes, and so does every reminder on the pages and in the answers below. When all are off, nothing pops up. date: the day of the last change. thread: where the button leads. pages: a page, a step of the task (task/rating) or a question (questions/q-blocked); task/two is the task guide for two models. own: an answer that is there only while the message is on. off: this kind of task is switched off, so the hub shows the other kind to everyone who has not chosen one. Their words: content/<lang>/notice.mjs, under the same id. They are never in the one-file version, because copies that were sent around could not take them back.",
+    "date": "2026-12-26",
+    "thread": "https://community.outlier.ai/t/about-shopping-research-gas-fail/2993857",
+    "items": [
+      {
+        "id": "critical-error", "on": true, "own": "critical-error",
+        "pages": ["rating-check", "task/rating", "questions/q-blocked"], "answers": []
+      },
+      {
+        "id": "two-models", "on": true, "off": "two", "thread": "https://community.outlier.ai/t/gemini-neon-shopping-research/2993681",
+        "pictures": ["gpt-text-1", "gpt-text-2", "gpt-text-3"],
+        "pages": ["not-available", "task/two", "questions/q-no-tasks"], "answers": ["neon-missing", "shopping-on", "shopping-fails", "no-tasks"]
+      }
+    ]
   },
   "splitter": {
     "about": "The Video splitter. max: how big a part may be at most, in MB; the page and its words follow this number. The recording is only cut, so its quality stays the same. fewer: with more parts than this, the page also offers to make the recording smaller, for fewer parts. 0: it never does.",

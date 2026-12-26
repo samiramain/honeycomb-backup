@@ -83,14 +83,32 @@ test('QM team: the hours as posted, once for every language, with nothing made u
   for (const q of site.qms.team) { assert.match(q.name, /^[\w.-]+$/); for (const t of q.hours.flat()) assert.match(t, /^([01]\d|2[0-3]):[0-5]\d$/); } assert.equal(site.qms.profiles, 'https://community.outlier.ai/u/'); assert.equal(site.qms.zone, 'America/Los_Angeles');
   for (const l of LANGS) { const w = lang[l].pages['qm-team'].w; assert.match(w.note, /PST/, l); assert.match(w.note, { en: /Not all QMs.*weekends/, de: /Wochenende sind nicht alle/, ko: /주말에는 모든 QM이/ }[l], l); for (const [k, need] of [['next', ['{q}', '{t}']], ['many', ['{n}']], ['range', ['{a}', '{b}']], ['rangeOver', ['{a}', '{b}']], ['days', ['{a}', '{b}']], ['day', ['{d}', '{t}']], ['mine', ['{z}']]]) for (const x of need) assert.ok(w[k].includes(x), `${l} ${k} ${x}`); }
 });
-test('the notice: what the QM team announced, in every language, with one switch for all of it', () => {
-  const N = site.notice; assert.equal(typeof N.on, 'boolean'); assert.equal(N.thread, 'https://community.outlier.ai/t/gemini-neon-shopping-research/2993681');
-  const SAYS = { en: [/skip the task/i, /missing or locked.*both Google accounts/, /Don’t buy it/, /reason for skipping/, /works in Germany and Canada.*doesn’t work in the US and Korea/, /6 messages instead of 5/, /every time you open the hub/], de: [/überspring die Aufgabe/i, /fehlt oder ist gesperrt.*beiden Google-Konten/, /Kauf es nicht/, /Grund für das Überspringen/, /geht in Deutschland und Kanada.*USA und in Korea geht es nicht/, /6 statt 5 Nachrichten/, /bei jedem Öffnen des Hubs/], ko: [/작업을 건너뛰/, /없거나 잠겨 있음.*두 Google 계정/, /구매하지 마세요/, /건너뛰는 이유/, /독일과 캐나다에서 됩니다.*미국과 한국에서는 안 됩니다/, /5개가 아니라 6개/, /허브를 열 때마다/] };
-  for (const l of LANGS) { const t = texts(lang[l].notice).map((x) => x[1]).join(' '); for (const r of SAYS[l]) assert.match(t, r, l); }
-  for (const id of N.pages) assert.ok(site.sections.some((s) => s.pages.includes(id)), id); for (const id of N.answers) assert.ok(lang.en.faq.entries.some((e) => e.id === id), id);
-  if (N.on) { assert.equal(N.pictures.length, 3); for (const p of N.pictures) { assert.ok(all.media.includes(p.src), p.src); assert.ok(p.w > 700, p.src); } } else assert.deepEqual(N.pictures, []);
-  /* a copy that was sent around could never be told that the problem is fixed */
-  const file = page('file', all); assert.match(file, /"notice":\{"on":false\}/); assert.ok(!file.includes('media/notice/')); assert.match(page('web', all), new RegExp(`"notice":\\{"on":${N.on}`));
+test('the notice: what the QM team announced, in every language, each message with its own switch', () => {
+  const N = site.notice, T = 'https://community.outlier.ai/t/', by = Object.fromEntries(N.items.map((x) => [x.id, x])), W = (l, id) => lang[l].notice.items[id];
+  assert.match(N.date, /^20\d\d-\d\d-\d\d$/); assert.equal(N.thread, T + 'about-shopping-research-gas-fail/2993857'); assert.equal(by['two-models'].thread, T + 'gemini-neon-shopping-research/2993681'); for (const x of N.items) assert.equal(typeof x.on, 'boolean', x.id);
+  const SAYS = {
+    'critical-error': {
+      en: [/step 9/, /Comparative Ratings/, /reported it to the admins/, /Leave your task on pause\*\*, even if the protected pause time is over/, /expire because of it\?\*\* Message \*\*one\*\* QM in chat with your \*\*task ID/],
+      de: [/Schritt 9/, /Comparative Ratings/, /den Admins gemeldet/, /Lass deine Aufgabe auf Pause\*\*, auch wenn die geschützte Pausenzeit vorbei ist/, /deswegen abgelaufen\?\*\* Schreib \*\*einem\*\* QM im Chat und nenn deine \*\*Aufgaben-ID/],
+      ko: [/9단계/, /Comparative Ratings/, /관리자에게 이미 알렸습니다/, /보호되는 일시 정지 시간이 끝났더라도 \*\*작업을 일시 정지 상태로 두세요/, /작업이 만료되었나요\?\*\* QM \*\*한 명\*\*에게 채팅으로 \*\*작업 ID/]
+    },
+    'two-models': {
+      en: [/off for now/, /two models.*no longer in the queue/, /skip the task/i, /missing or locked.*both Google accounts/, /Don’t buy it/, /reason for skipping/, /works in Germany and Canada.*doesn’t work in the US and Korea/, /6 messages instead of 5/],
+      de: [/Vorerst keine Aufgaben mit Neon/, /zwei Modellen.*nicht mehr in der Warteschlange/, /überspring die Aufgabe/i, /fehlt oder ist gesperrt.*beiden Google-Konten/, /Kauf es nicht/, /Grund für das Überspringen/, /geht in Deutschland und Kanada.*USA und in Korea geht es nicht/, /6 statt 5 Nachrichten/],
+      ko: [/당분간 중단되었습니다/, /두 모델.*대기열에 없습니다/, /작업을 건너뛰/, /없거나 잠겨 있음.*두 Google 계정/, /구매하지 마세요/, /건너뛰는 이유/, /독일과 캐나다에서 됩니다.*미국과 한국에서는 안 됩니다/, /5개가 아니라 6개/]
+    }
+  };
+  for (const l of LANGS) for (const id of Object.keys(by)) { const t = texts(W(l, id)).map((x) => x[1]).join(' '); for (const r of SAYS[id][l]) assert.match(t, r, `${l} ${id}`); for (const k of ['t', 'd', 'now', 'nowD', 'what']) assert.ok(W(l, id)[k], `${l} ${id} ${k}`); }
+  for (const [l, r] of Object.entries({ en: /every time you open the hub/, de: /bei jedem Öffnen des Hubs/, ko: /허브를 열 때마다/ })) assert.match(lang[l].notice.foot, r);
+  /* The error, word for word as the task shows it and the team quoted it: people compare it with their screen. Its answer says the same as the message. */
+  const NAME = 'GAS Outcome And Driver Consistency Both Task Types', TASK = { en: /on pause<\/strong>, even if the protected pause time is over.*<strong>one<\/strong> QM in chat with your <strong>task ID/s, de: /auf Pause<\/strong>, auch wenn die geschützte Pausenzeit vorbei ist.*<strong>einem<\/strong> QM im Chat und nenn deine <strong>Aufgaben-ID/s, ko: /보호되는 일시 정지 시간이 끝났더라도 <strong>작업을 일시 정지 상태로 두세요.*<strong>한 명<\/strong>에게 채팅으로 <strong>작업 ID/s };
+  for (const l of LANGS) { assert.deepEqual(W(l, 'critical-error').say, ['`' + NAME + '`', '`FAIL: Provide the applicable variant and focal model, comparison or rank context, applicable outcome, primary driver…`'], l); assert.ok(answer(l, 'critical-error').includes(NAME), l); assert.match(answer(l, 'critical-error'), TASK[l], l); }
+  assert.equal(by['critical-error'].own, 'critical-error'); assert.equal(lang.en.faq.popular[0], 'critical-error');
+  /* Step 9 is the same page for two models and for three. */
+  for (const t of ['two', 'three']) assert.equal(lang.en.task[t].indexOf('rating'), 8, t); assert.equal(lang.en.task.steps.rating.name, 'Comparative Ratings');
+  const pics = by['two-models'].pictures; if (by['two-models'].on) { assert.equal(pics.length, 3); for (const p of pics) { assert.ok(all.media.includes(p.src), p.src); assert.ok(p.w > 700, p.src); } } else assert.deepEqual(pics, []);
+  /* a copy that was sent around could never be told that a problem is fixed */
+  const inside = (v) => JSON.parse(/<script type="application\/json" id="hub-data">(.*?)<\/script>/s.exec(page(v, all))[1]).site.notice.items; assert.ok(inside('file').every((x) => x.on === false && !(x.pictures || []).length)); assert.ok(!page('file', all).includes('media/notice/')); assert.deepEqual(inside('web').map((x) => x.on), N.items.map((x) => x.on));
 });
 test('the holiday note has a first and a last day, and words in every language', () => {
   const S = site.season; for (const d of [S.from, S.to]) assert.match(d, /^20\d\d-\d\d-\d\d$/); assert.ok(S.from < S.to); assert.ok((Date.parse(S.to) - Date.parse(S.from)) / 864e5 < 60, 'a season, not forever');

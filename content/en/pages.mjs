@@ -5,7 +5,7 @@
 export default {
   home: {
     title: 'Home',
-    hero: { h: 'Your Honeycomb task, one clear step at a time.', p: 'You send the same prompt to two or three AI models, save proof of each chat, and say which one helped the user most.', go: 'Start now', help: 'I’m stuck' },
+    hero: { h: 'Your Honeycomb task, one clear step at a time.', p: 'You send the same prompt to two or three AI models, save proof of each chat, and say which one helped the user most.', go: 'Start now', help: 'I’m stuck', video: 'Recording too big? Get parts of {n} MB' },
     pick: { h: 'What does your task compare?', two: { t: 'Two models', d: '`Task` and `GPT_ShoppingResearch`. A tie is allowed.' }, three: { t: 'Three models', d: '`Gemini Agent`, `Dots` and `Muse`. Rank them, no ties.' } },
     ob: { t: 'New here? Start with Onboarding', d: 'Seven short steps: the platform, where to get help, your accounts, and your first task.', cont: 'Continue Onboarding', go: 'Start Onboarding' },
     how: { h: 'How a task works', items: [
@@ -119,7 +119,8 @@ export default {
   updates: {
     title: 'What’s new', icon: 'news', summary: 'Changes to the project and to this hub, newest first.',
     items: [
-      { date: '2026-12-26', t: 'A better Video splitter', d: 'Drop your recording in, and the [Video splitter](splitter) cuts it into parts of 10 MB at most, each with a clear name. The quality stays the same.' },
+      { date: '2026-12-26', t: 'A “Critical” error in step 9, and no tasks with Neon for now', d: 'The team knows about the error: leave your task on pause if you get it. And the tasks with Neon and Shopping Research are switched off for a while. A message says what to do each time you open the hub, until everything is fixed.' },
+      { date: '2026-12-26', t: 'A better Video splitter', d: 'Drop your recording in, and the [Video splitter](splitter) cuts it into parts of 10 MB at most, each with a clear name. The quality stays the same. The glowing button takes you there from every page.' },
       { date: '2026-12-25', t: 'Neon and Shopping Research: a known problem', d: 'Some accounts can’t use one of them yet. A message tells you what to do each time you open the hub, until the problem is fixed.' },
       { date: '2026-12-24', t: 'A tour, the War Room and a Feedback button', d: 'Take the one-minute tour: it starts from [Onboarding](onboarding). The [War Room](war-room) is one click away. And you can send feedback from every page.' },
       { date: '2026-12-24', t: 'Gemini Agent has its own page', d: 'New: [How to open Gemini Agent](gemini-agent), step by step.' },
@@ -359,7 +360,7 @@ export default {
     blocks: [
       { kind: 'nums', id: 'steps', title: 'Record it', items: ['Check **before you start** whether the app has a Share button.', 'No? Start the screen recording first, then open the new chat.', 'Show the selected model and mode, the first prompt, every message and reply, and the end.', 'In `Conversation Evidence`, choose `No shareable link — upload screen recording`.', 'Upload the video file: MP4, WebM or QuickTime (MOV).'] },
       { kind: 'dd', do: ['Keep the text readable, and the model and mode in the picture.', 'Keep both screenshots. A video doesn’t replace them.'], dont: ['Paste the address from the top of the browser, a homepage or a link to a video site.', 'Upload only the final answer.'] },
-      { kind: 'callout', title: 'The file is too big?', text: 'The [Video splitter](splitter) turns it into small parts, on your own device.' },
+      { kind: 'callout', title: 'The file is too big?', text: 'The Video splitter turns it into small parts, on your own device.', links: [{ label: 'Open the Video splitter', route: 'splitter' }] },
       { kind: 'callout', tone: 'warn', title: 'You didn’t record from the start?', text: 'Then the proof isn’t complete. Contact the project team before you submit. Don’t use a private link instead.' }
     ]
   },
