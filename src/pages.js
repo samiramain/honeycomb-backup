@@ -49,7 +49,7 @@
 
   /* The way to the Video splitter that is always in reach: in the top bar, in the phone's menu and on Home. full: also what it's for. */
   HC.toSplitter = (cls, full) => {
-    const say = esc(HC.fmt(P('home').hero.video, { n: HC.site.splitter.max }));
+    const { sizes } = HC.site.splitter, say = esc(HC.fmt(P('home').hero.video, { a: HC.partSize(sizes[0]), b: HC.partSize(sizes[sizes.length - 1]) }));
     return `<a class="btn vs-go glow ${cls}" href="#splitter"${full ? '' : ` title="${say}"`}>${A.sheen()}${I('scissors', 19)}<span class="vs-go-t"><b>${esc(HC.navName('splitter'))}</b>${full ? `<small>${say}</small>` : ''}</span></a>`;
   };
   const tourButton = (cls) => `<button type="button" class="btn${cls ? ' ' + cls : ''}" data-tour>${I('eye', 18)} ${HC.te('tour.start')} <i>${HC.te('tour.time')}</i></button>`;

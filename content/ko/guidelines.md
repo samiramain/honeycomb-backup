@@ -76,6 +76,7 @@
 - 첫 프롬프트 전에 선택된 Agent를, 대화 뒤에 대화 화면을 스크린샷으로 찍으세요. NEW 표시는 없어도 됩니다. 별 모양이나 “Working on it”은 증거가 되지 않습니다.
 - 화면이 다르게 보이나요? 실제로 보이는 버튼을 보여 주세요. 가이드라인의 휴대폰 그림은 예시일 뿐입니다.
 - `Dots`와 `Muse`는 작업에 적힌 대로 따로 설정하세요. Shopping Research 규칙은 GPT에만 해당하고 Dots에는 해당하지 않습니다.
+- 프로젝트 팀 안내: Dots가 작동하지 않나요? ChatGPT에서 아직 나이 인증이 안 되었을 수 있습니다. [나이 인증 방법](not-available/q-dots)
 
 ### 5. Conversation Links and Screen Recordings
 

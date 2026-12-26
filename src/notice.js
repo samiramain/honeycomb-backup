@@ -38,7 +38,7 @@
     }
     const w = W();
     d.innerHTML = `<header role="presentation"><span class="nt-i">${HC.art.hex(I('alert', 24))}</span><div><p class="nt-tag">${esc(HC.fmt(w.tag, { d: HC.date(N.date) }))}</p><h2 id="nt-t" tabindex="-1">${rich(w.t)}</h2></div><button type="button" class="ib" data-x aria-label="${HC.te('close')}">${I('x', 20)}</button></header>
-      <div class="nt-b" tabindex="0" role="group" aria-labelledby="nt-t">${ON.map(card).join('')}</div>
+      <div class="nt-b" tabindex="0" role="group" aria-labelledby="nt-t">${ON.map(card).join('')}${line('nt-l', 'book', w.last)}</div>
       <footer><div class="row">${HC.ext(N.thread, `${esc(w.go)} ${I('ext', 16)}`, 'btn pri big')}<button type="button" class="btn big" data-x>${esc(w.ok)}</button></div><p>${rich(w.foot)}</p></footer>`;
     back = doc.activeElement; d.showModal(); HC.$('h2', d).focus({ preventScroll: true });
     const c = id && HC.$(`[data-nt="${id}"]`, d), f = c && HC.$('details', c); if (f) f.open = true; if (c && c.previousElementSibling) c.scrollIntoView({ block: 'start' });

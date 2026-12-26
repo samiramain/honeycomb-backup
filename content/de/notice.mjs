@@ -1,6 +1,6 @@
 // Die Nachrichten, die bei jedem Öffnen des Hubs zusammen erscheinen. Gleiche Form wie content/en/notice.mjs.
 export default {
-  tag: 'Vom QM-Team, {d}', t: 'Gerade wichtig', go: 'Zum Beitrag', ok: 'Verstanden', foot: 'Diese Nachricht erscheint bei jedem Öffnen des Hubs, bis alles behoben ist.',
+  tag: 'Vom QM-Team, {d}', t: 'Gerade wichtig', go: 'Zum Beitrag', ok: 'Verstanden', last: '**Sieh dir bitte alle Bereiche dieses Hubs an**, vor der Arbeit und währenddessen.', foot: 'Diese Nachricht erscheint bei jedem Öffnen des Hubs, bis alles behoben ist.',
   items: {
     'critical-error': {
       t: '„Critical“-Fehler in Schritt 9', d: 'Die Seite `Comparative Ratings` kann diesen Fehler zeigen:',

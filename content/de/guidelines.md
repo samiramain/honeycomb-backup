@@ -76,6 +76,7 @@ Alles andere ist gleich: der genaue erste Prompt, neue Chats, sichere und gleich
 - Mach einen Screenshot vom ausgewählten Agent vor dem ersten Prompt und einen von der Unterhaltung danach. Das NEW-Schild darf fehlen. Ein Stern oder „Working on it“ beweist nichts.
 - Dein Bildschirm sieht anders aus? Zeig die echten Bedienelemente, die du siehst. Die Handybilder in den Richtlinien sind nur Beispiele.
 - Richte `Dots` und `Muse` einzeln so ein, wie es in deiner Aufgabe steht. Die Regel mit Shopping Research gilt nur für GPT, nicht für Dots.
+- Vom Projektteam: Dots geht nicht? Vielleicht ist dein Alter in ChatGPT noch nicht bestätigt. [So bestätigst du es](not-available/q-dots)
 
 ### 5. Conversation Links and Screen Recordings
 

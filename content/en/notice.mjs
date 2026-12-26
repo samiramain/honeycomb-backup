@@ -3,7 +3,7 @@
 // pages and in the answers.
 // Sources: the QM team's posts on the Outlier Community, 26 December 2026 (Project Help) and 25 December 2026 (Announcements).
 export default {
-  tag: 'From the QM team, {d}', t: 'Important right now', go: 'Read the thread', ok: 'Got it', foot: 'This message comes up every time you open the hub, until everything is fixed.',
+  tag: 'From the QM team, {d}', t: 'Important right now', go: 'Read the thread', ok: 'Got it', last: '**Please check all sections of this hub** before and while you work.', foot: 'This message comes up every time you open the hub, until everything is fixed.',
   items: {
     'critical-error': {
       t: '“Critical” error in step 9', d: 'On the page `Comparative Ratings`, your task may show this error:',

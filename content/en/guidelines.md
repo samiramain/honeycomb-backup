@@ -76,6 +76,7 @@ Everything else is the same: the exact first prompt, new chats, safe and matchin
 - Take a screenshot of the selected Agent before the first prompt, and one of the conversation after it. The NEW badge may be missing. A star or “Working on it” proves nothing.
 - Your screen looks different? Show the real controls you see. The phone pictures in the guidelines are only examples.
 - Set up `Dots` and `Muse` separately, as your task says. GPT’s Shopping Research rule is not for Dots.
+- From the project team: Dots doesn’t work? Your age may not be confirmed in ChatGPT yet. [How to confirm it](not-available/q-dots)
 
 ### 5. Conversation Links and Screen Recordings
 

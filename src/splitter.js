@@ -1,27 +1,33 @@
-/* Honeycomb Hub · Video splitter. One big screen recording goes in, small parts with clear names come out. It's cut, not
-   changed: every part has the picture and the sound of the recording, and none is bigger than content/site.json → splitter
-   says. That happens by itself. Only if someone asks for fewer parts, a smaller copy is made and cut instead.
+/* Honeycomb Hub · Video splitter. One big screen recording goes in, parts with clear names come out. It's cut, not changed:
+   every part has the picture and the sound of the recording, and none is bigger than the size that was chosen (the sizes are
+   in content/site.json → splitter). That happens by itself, and again at once for another size. Only if someone asks for
+   fewer parts, a smaller copy is made and cut instead.
    It never leaves the device. The work on the files themselves is in src/mp4.js. */
 (function (root) {
   'use strict';
-  const HC = root.HC, esc = HC.esc, I = HC.icon, rich = HC.rich, E = HC.mp4, doc = root.document, nav = root.navigator || {}, MAX = `${HC.site.splitter.max} MB`;
-  /* limit: the bytes a part may have, one percent under the maximum. fewer: with more parts than this, the page offers to make
-     the recording smaller (0: never). small: what the smaller copy keeps: its short side, its pictures a second, the most bits
-     a second for a picture of 1080 × 1920 (other sizes in step) and the least for any, so that words stay sharp; and below
-     how many bits a second a recording wouldn't get much smaller. */
-  const cfg = HC.splitter = { limit: HC.site.splitter.max * 0.99e6, fewer: HC.site.splitter.fewer, small: { side: 1080, fps: 15, bits: 9e5, least: 2e5, lean: 2.5e5 } };
-  const TT = () => HC.D.tools.splitter, T = (k, v) => HC.fmt(k.split('.').reduce((a, b) => a[b], TT()), Object.assign({ max: MAX }, v));
+  const HC = root.HC, esc = HC.esc, I = HC.icon, rich = HC.rich, E = HC.mp4, doc = root.document, nav = root.navigator || {}, SITE = HC.site.splitter;
+  /* sizes: what a part may have at most, in MB, to choose from. unit: the bytes for each of these MB, one percent under it.
+     limit: the bytes for the size that is chosen. fewer: with more parts than this, the page offers to make the recording
+     smaller (0: never). small: what the smaller copy keeps: its short side, its pictures a second, the most bits a second for
+     a picture of 1080 × 1920 (other sizes in step) and the least for any, so that words stay sharp; and below how many bits a
+     second a recording wouldn't get much smaller. */
+  const cfg = HC.splitter = { sizes: SITE.sizes, unit: 0.99e6, limit: 0, fewer: SITE.fewer, small: { side: 1080, fps: 15, bits: 9e5, least: 2e5, lean: 2.5e5 } };
+  /* The size of a part: the one chosen here before, or the usual one. */
+  let upTo = 0; const sizeTo = (mb) => { upTo = cfg.sizes.indexOf(mb) >= 0 ? mb : SITE.usual; cfg.limit = upTo * cfg.unit; }; sizeTo(HC.state.pref.part);
+  const comma = (t) => (HC.lang === 'de' ? t.replace('.', ',') : t), named = HC.partSize = (mb) => comma(mb < 1000 ? `${mb}\u00a0MB` : `${mb / 1000}\u00a0GB`);
+  const TT = () => HC.D.tools.splitter, T = (k, v) => HC.fmt(k.split('.').reduce((a, b) => a[b], TT()), Object.assign({ max: named(upTo) }, v));
   const MODELS = () => (HC.type() === 'three' ? [['gemini-agent', 'Gemini Agent'], ['dots', 'Dots'], ['muse', 'Muse']] : [['task', 'Task'], ['gpt', 'GPT_ShoppingResearch']]);
   const PREVIEW = HC.variant === 'artifact';
   /* The recording at hand. It lives here, not in the page: the rest of the hub can be used meanwhile.
      same: { end, parts, again }, the recording as it is; again: whether a stretch had to be saved again, because it had no
-     place to cut. small: the same for the smaller copy, if someone asked for one. how: which of the two is on screen.
-     can: whether a smaller copy is possible here and worth it. why: what went wrong, a key of the words under cant. */
-  const fresh = (model) => ({ file: null, url: '', movie: null, err: '', opening: false, fits: false, model: model || '', same: null, small: null, how: 'same', can: false, why: '', job: null, film: null, cheered: false });
+     place to cut. small: the same for the smaller copy, if someone asked for one. copy: that copy, not cut. how: which of the
+     two is on screen. can: whether a smaller copy is possible here and worth it. why: what went wrong, a key of the words
+     under cant. cutting: another size was chosen, and its parts aren't there yet. */
+  const fresh = (model) => ({ file: null, url: '', movie: null, err: '', opening: false, cutting: false, fits: false, model: model || '', same: null, small: null, copy: null, how: 'same', can: false, why: '', job: null, film: null, cheered: false });
   let S = fresh(), host = null, busy = false;
   const here = () => (host && host.isConnected ? host : null), shown = (s) => s[s.how], now = () => shown(S), modelName = () => (MODELS().filter((m) => m[0] === S.model)[0] || [])[1] || '';
 
-  const size = (b) => { const mb = b / 1e6, t = mb >= 999.5 ? `${(mb / 1000).toFixed(2)} GB` : `${mb < 99.5 ? Math.max(mb, 0.1).toFixed(1) : Math.round(mb)} MB`; return HC.lang === 'de' ? t.replace('.', ',') : t; };
+  const size = (b) => { const mb = b / 1e6, t = mb >= 999.5 ? `${(mb / 1000).toFixed(2)} GB` : `${mb < 99.5 ? Math.max(mb, 0.1).toFixed(1) : Math.round(mb)} MB`; return comma(t); };
   const time = (s) => { const x = Math.round(s), m = Math.floor(x / 60), p = (n) => String(n).padStart(2, '0'); return m < 60 ? `${m}:${p(x % 60)}` : `${Math.floor(m / 60)}:${p(m % 60)}:${p(x % 60)}`; };
   const all = (parts) => parts.reduce((n, p) => n + p.size, 0);
   /* task_recording_part2of4.mp4. From ten parts on it's part02of12: so they stay in order wherever files are sorted by name. */
@@ -94,12 +100,28 @@
   const shrink = (s) => run(s, 'small', async (job) => {
     const c = make(s.file, { ...cfg.small, dense: cfg.limit / 8, keys: E.rhythm(s.movie, cfg.limit) }, job.on); job.quit = c.quit; const m = await c.work; if (s.job !== job) return null; job.p = 1; gauge();
     const whole = Math.abs(m.end - s.movie.end) < 0.5, list = whole && E.fewest(m, cfg.limit); if (whole && s.same && (!list || list.length >= s.same.parts.length)) { s.can = false; throw Object.assign(new Error('lean'), { code: 'lean' }); }
-    return list && await E.check(m, list) ? offer(s, list.map((p) => ({ ...p, made: true })), m.end) : null;
+    if (whole) s.copy = m; return portion(s, m, list);
   });
+  const portion = async (s, m, list) => (list && await E.check(m, list) ? offer(s, list.map((p) => ({ ...p, made: true })), m.end) : null);
+  /* What the recording needs at this size. Nothing, if it fits as it is. */
+  async function fit(s) { s.fits = s.file.size <= cfg.limit && s.movie.kind !== 'matroska'; if (s.fits) return; s.can = (await E.able(s.movie, cfg.small)).ok; if (S === s) await cut(s); }
+  /* Another size: the same recording is cut again, and so is its smaller copy. S becomes another one, so whatever still works
+     on the old size sees that it isn't wanted any more. The old parts stay on screen, dimmed, until the new ones are there. */
+  async function recut() {
+    const old = S; if (old.job) old.job.end(); [old.same, old.small].forEach((x) => { if (x) forget(x.parts); });
+    const s = S = { ...old, same: null, small: null, fits: false, can: false, why: '', job: null, cheered: false, cutting: true }; calm(); const slow = root.setTimeout(() => { if (S === s) waits(); }, 500);
+    try { await fit(s); if (S === s && s.copy && !s.fits) s.small = await portion(s, s.copy, E.fewest(s.copy, cfg.limit)); } catch (e) { if (S === s) { S = Object.assign(fresh(), { err: reason(e) }); paint(); } return; } finally { root.clearTimeout(slow); }
+    if (S !== s) return; s.cutting = false; if (!s.small || (s.same && s.small.parts.length >= s.same.parts.length)) s.how = 'same';
+    calm(); steps(true); film(s); say(s.fits ? T('fits') : now() ? result() : s.why ? TT().cant[s.why][0] : '');
+  }
+  function calm() { if (!here()) return; host.classList.toggle('vs-calm', S.cutting); host.setAttribute('aria-busy', String(S.cutting)); }
+  /* It takes a while: then it says so, instead of the old parts. */
+  function waits() { const el = here() && HC.$('.vs-verdict', host); if (!el) return; host.classList.remove('vs-calm'); el.innerHTML = `<p class="muted">${esc(T('ready'))}</p>`; ['vs-model', 'vs-save', 'vs-upload'].forEach((id) => put(id, '')); }
+  const reason = (e) => (/^Not(Readable|Found)Error$/.test(e && e.name) ? 'gone' : TT().err[e && e.code] ? e.code : 'odd');
   async function take(file) {
     letGo(); const s = S = Object.assign(fresh(S.movie ? '' : S.model), { file, opening: true }); paint();
-    try { const m = await E.slim(await E.open(file)); if (S !== s) return; s.url = URL.createObjectURL(file); s.movie = m; s.fits = file.size <= cfg.limit && m.kind !== 'matroska'; if (!s.fits) { s.can = (await E.able(m, cfg.small)).ok; if (S === s) await cut(s); } }
-    catch (e) { if (S !== s) return; s.err = /^Not(Readable|Found)Error$/.test(e && e.name) ? 'gone' : TT().err[e && e.code] ? e.code : 'odd'; s.file = s.movie = null; }
+    try { const m = await E.slim(await E.open(file)); if (S !== s) return; s.url = URL.createObjectURL(file); s.movie = m; await fit(s); }
+    catch (e) { if (S !== s) return; s.err = reason(e); s.file = s.movie = null; }
     if (S !== s) return; s.opening = false; paint(true); if (s.err) return;
     const h = here() && HC.$('#vs-rec h2', host); if (h) h.focus({ preventScroll: true }); if (here()) { show(HC.$('#vs-rec', host)); if (s.same) say(result()); else if (s.why) say(TT().cant[s.why][0]); } film(s);
   }
@@ -110,12 +132,12 @@
 
   /* A strip of pictures from the recording. Only for looks: where the browser can't play it, the honeycomb stays. */
   async function film(s) {
-    const box = here() && HC.$('.vs-frames', host); if (!box || s.film) return;
-    const m = s.movie, wide = (m.turned ? m.h / m.w : m.w / m.h) || 1.6, n = Math.max(4, Math.min(20, Math.round(box.clientWidth / (box.clientHeight * wide)))); s.film = { n, list: [] }; slots(s);
+    const box = here() && HC.$('.vs-frames', host), mine = () => S.file === s.file; if (!box || s.film) return;
+    const m = s.movie, wide = (m.turned ? m.h / m.w : m.w / m.h) || 1.6, n = Math.max(4, Math.min(20, Math.round(box.clientWidth / (box.clientHeight * wide)))); s.film = { n, list: [] }; slots(S);
     const v = doc.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = s.url;
     const until = (type, ms) => new Promise((ok, no) => { const over = (f) => () => { root.clearTimeout(t); v.removeEventListener(type, good); v.removeEventListener('error', bad); f(); }, good = over(ok), bad = over(no), t = root.setTimeout(bad, ms); v.addEventListener(type, good); v.addEventListener('error', bad); });
     try { await until('loadeddata', 12000); const keys = E.starts(m).map((x) => x.t); let was = 0;
-      for (let k = 0; k < n && S === s; k++) { const want = m.end * (k + 0.5) / n; let at = 0; for (const t of keys) if (t <= want) at = t; if (at !== was) { was = at; v.currentTime = at + 0.01; await until('seeked', 5000); } const c = doc.createElement('canvas'); c.height = 150; c.width = Math.max(1, Math.round(150 * wide)); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); s.film.list[k] = c; slots(s); }
+      for (let k = 0; k < n && mine(); k++) { const want = m.end * (k + 0.5) / n; let at = 0; for (const t of keys) if (t <= want) at = t; if (at !== was) { was = at; v.currentTime = at + 0.01; await until('seeked', 5000); } const c = doc.createElement('canvas'); c.height = 150; c.width = Math.max(1, Math.round(150 * wide)); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); s.film.list[k] = c; if (mine()) slots(S); }
     } catch (e) { /* the honeycomb stays */ }
     v.removeAttribute('src'); v.load();
   }
@@ -130,9 +152,11 @@
   const show = (el) => { if (!el || el.hidden) return; const r = el.getBoundingClientRect(); if (r.top > root.innerHeight * 0.75 || r.top < 0) el.scrollIntoView({ block: 'start', behavior: HC.reduced() ? 'auto' : 'smooth' }); };
   const jar = (b, inner) => `<span class="vs-jar" style="--lv:${Math.min(1, Math.max(0.08, b / cfg.limit)).toFixed(3)}" aria-hidden="true"><i></i>${inner ? `<b>${inner}</b>` : ''}</span>`;
   const art = () => { const holes = [9, 18, 27, 36, 45, 54].map((y) => `<rect x="45" y="${y}" width="4" height="5" rx="1"/><rect x="71" y="${y}" width="4" height="5" rx="1"/>`).join(''); return `<span class="vs-art" aria-hidden="true"><svg viewBox="0 0 120 106" focusable="false"><g class="vs-strip"><rect fill="#3A2E14" x="42" y="4" width="36" height="64" rx="5"/><g fill="#FFF3D0">${holes}</g><rect fill="#FFF3D0" x="52" y="9" width="16" height="23" rx="2.5"/><rect fill="#FFC838" x="52" y="36" width="16" height="23" rx="2.5"/></g><path fill="#F5A800" d="M24 74c8-6 16 4 24 0s16-4 24 0 16 4 24 0v14a13 13 0 0 1-13 13H37a13 13 0 0 1-13-13z"/><path class="vs-glass" d="M31 51h58a7 7 0 0 1 7 7v30a13 13 0 0 1-13 13H37a13 13 0 0 1-13-13V58a7 7 0 0 1 7-7z"/><rect fill="#C77F00" x="27" y="43" width="66" height="10" rx="5"/></svg>${HC.art.bee()}</span>`; };
-  const empty = () => `${S.err ? note('no', TT().err[S.err]) : ''}<label class="vs-drop${S.opening ? ' busy' : ''}"><input class="sr-only" type="file" accept=".mp4,.mov,.m4v,.webm,.mkv,video/mp4,video/quicktime,video/webm,video/x-matroska" data-vs-file${S.opening ? ' disabled' : ''}>${art()}<b>${esc(S.opening ? T('opening') : S.model ? T('dropFor', { m: modelName() }) : T('drop'))}</b><span>${esc(T('sub'))}</span><span class="btn pri big">${I('record', 20)} ${esc(T('choose'))}</span><small>${esc(T('orDrop'))}</small></label>
-    <ul class="vs-why">${[['scissors', 0], ['ok', 1], ['file', 2], ['lock', 3]].map(([ic, k]) => `<li>${I(ic, 17)} ${esc(T('why.' + k))}</li>`).join('')}</ul>`;
-  const card = () => { const m = S.movie, up = m.turned ? [m.h, m.w] : [m.w, m.h]; return `${head(1, T('yours'))}<div class="vs-file"><div class="vs-fh"><div><b>${esc(S.file.name)}</b><small>${size(S.file.size)} · ${time(m.end)} · ${up[0]} × ${up[1]}</small></div><button type="button" class="btn sm" data-vs="other">${I('redo', 15)} ${esc(T('change'))}</button></div><div class="vs-film" aria-hidden="true"><div class="vs-frames"></div><div class="vs-cuts"></div></div><div class="vs-verdict"></div></div>`; };
+  /* How big a part may be. With a recording open, another size cuts it again. */
+  const sizes = (hint) => `<div class="vs-size"><b id="vs-sl">${esc(T('size'))}</b><div class="seg" role="group" aria-labelledby="vs-sl">${cfg.sizes.map((mb) => `<button type="button" data-vs="size:${mb}" aria-pressed="${mb === upTo}"${S.opening ? ' disabled' : ''}>${named(mb)}</button>`).join('')}</div>${hint ? `<small>${esc(T('sizeHint', { n: named(SITE.usual) }))}</small>` : ''}</div>`;
+  const empty = () => `${S.err ? note('no', TT().err[S.err]) : ''}${sizes(true)}<label class="vs-drop${S.opening ? ' busy' : ''}"><input class="sr-only" type="file" accept=".mp4,.mov,.m4v,.webm,.mkv,video/mp4,video/quicktime,video/webm,video/x-matroska" data-vs-file${S.opening ? ' disabled' : ''}>${art()}<b>${esc(S.opening ? T('opening') : S.model ? T('dropFor', { m: modelName() }) : T('drop'))}</b><span>${esc(T('sub'))}</span><span class="btn pri big">${I('record', 20)} ${esc(T('choose'))}</span><small>${esc(T('orDrop'))}</small></label>
+    <ul class="vs-why">${[['ok', 0], ['file', 1], ['lock', 2]].map(([ic, k]) => `<li>${I(ic, 17)} ${esc(T('why.' + k))}</li>`).join('')}</ul>`;
+  const card = () => { const m = S.movie, up = m.turned ? [m.h, m.w] : [m.w, m.h]; return `${head(1, T('yours'))}<div class="vs-file"><div class="vs-fh"><div><b>${esc(S.file.name)}</b><small>${size(S.file.size)} · ${time(m.end)} · ${up[0]} × ${up[1]}</small></div><button type="button" class="btn sm" data-vs="other">${I('redo', 15)} ${esc(T('change'))}</button></div><div class="vs-film" aria-hidden="true"><div class="vs-frames"></div><div class="vs-cuts"></div></div>${sizes()}<div class="vs-verdict"></div></div>`; };
   /* Under the strip of pictures: what came out, how far it is, or why nothing did. And the choice between the recording's own
      quality and fewer parts, where there are many. */
   function verdict(anim) {
@@ -169,12 +193,12 @@
   const upload = () => { const n = now().parts.length; return `${head(4, T('upload'))}<p>${rich(T('uploadText', { what: T(n > 1 ? 'theParts' : 'theFile') }))}</p>${n > 1 ? note('warn', ['', T('leaveNone')]) : ''}<div class="row"><b>${esc(T('next'))}</b>${MODELS().filter((m) => m[0] !== S.model).map(([id, nm]) => `<button type="button" class="btn sm" data-vs="next:${id}">${esc(nm)}</button>`).join('')}</div>`; };
   let listed = {};     /* what the list on screen was drawn for */
   function steps(anim) {
-    if (!here() || !S.movie) return; const x = now(), want = x && S.model, box = HC.$('.vs-parts', host); verdict(anim); put('vs-model', x || S.job ? which() : '');
+    if (!here() || !S.movie) return; if (S.cutting) { if (!HC.$('.vs-verdict', host).firstChild) waits(); return; } const x = now(), want = x && S.model, box = HC.$('.vs-parts', host); verdict(anim); put('vs-model', x || S.job ? which() : '');
     if (want && box && listed.box === box && listed.x === x && listed.model === S.model) marks(x);
     else { const el = put('vs-save', want ? save() : ''); if (el) el.classList.toggle('anim', !!anim); listed = { box: HC.$('.vs-parts', host), x, model: S.model }; }
     put('vs-upload', want ? upload() : ''); if (S.job) gauge();
   }
-  function paint(anim) { if (!here()) return; const on = S.movie && !S.opening; put('vs-rec', on ? card() : empty()); if (on) { slots(S); steps(anim); } else ['vs-model', 'vs-save', 'vs-upload'].forEach((id) => put(id, '')); }
+  function paint(anim) { if (!here()) return; calm(); const on = S.movie && !S.opening; put('vs-rec', on ? card() : empty()); if (on) { slots(S); steps(anim); } else ['vs-model', 'vs-save', 'vs-upload'].forEach((id) => put(id, '')); }
   function gauge() { const j = S.job, w = here() && j && HC.$('.vs-work', host); if (!w) return; const p = Math.min(99, Math.floor(j.p * 100)), b = HC.$('.vs-bar', w); b.setAttribute('aria-valuenow', p); b.style.setProperty('--p', p); HC.$('.vs-left', w).textContent = !j.left ? T('ready') : `${p}% · ${j.left < 50 ? T('soon') : T('left', { n: Math.round(j.left / 60) || 1 })}`; }
 
   /* ---------- pressing things ---------- */
@@ -203,12 +227,13 @@
     const v = doc.createElement('video'); v.controls = true; v.playsInline = true; v.src = now().parts[k].url; v.addEventListener('error', () => { if (v.isConnected) v.replaceWith(HC.h(`<p class="vs-noplay">${esc(T('noPlay'))}</p>`)); }); li.appendChild(v); btn.setAttribute('aria-expanded', 'true'); btn.innerHTML = `${I('x', 18)} ${esc(T('close'))}`; const p = v.play(); if (p && p.catch) p.catch(() => {});
   }
   const DO = {
+    size(mb) { if (+mb === upTo) return; sizeTo(+mb); HC.state.pref.part = upTo; HC.save(); HC.$$('[data-vs^="size:"]', host).forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-vs') === 'size:' + upTo))); if (S.movie) recut(); },
     other() { letGo(); S = fresh(); paint(); show(host); }, next(id) { letGo(); S = fresh(id); paint(); show(host); const i = HC.$('[data-vs-file]', host); if (i) i.click(); },
     model(id) { const first = !S.model; setModel(id); steps(first); if (first && now()) show(HC.$('#vs-save', host)); },
     stop() { if (S.job) S.job.end(); steps(); }, async cut() { const s = S; s.why = ''; await cut(s); if (S === s) steps(!s.job); }, shrink() { shrink(S); steps(); }, how(id) { S.how = id; S.cheered = false; steps(true); },
     play(k, b) { play(+k, b); }, save(k) { if (PREVIEW) return inPreview(+k); const w = ticket(); saved(w.x.parts[+k], w); }, all() { every(); }
   };
-  async function press(e) { const b = e.target.closest('[data-vs]'); if (!b || b.disabled) return; const [what, arg] = b.getAttribute('data-vs').split(':'); if (busy) { e.preventDefault(); return; } const r = DO[what] && DO[what](arg, b); if (r && r.then) { busy = true; try { await r; } catch (x) { S = Object.assign(fresh(), { err: 'gone' }); paint(); } finally { busy = false; } } }
+  async function press(e) { const b = e.target.closest('[data-vs]'); if (!b || b.disabled) return; const [what, arg] = b.getAttribute('data-vs').split(':'); if (busy || (S.cutting && !/^(size|other)$/.test(what))) { e.preventDefault(); return; } const r = DO[what] && DO[what](arg, b); if (r && r.then) { busy = true; try { await r; } catch (x) { S = Object.assign(fresh(), { err: 'gone' }); paint(); } finally { busy = false; } } }
   const files = (e) => here() && e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0, over = (on) => { const d = here() && HC.$('.vs-drop', host); if (d) d.classList.toggle('over', on); };
   doc.addEventListener('dragover', (e) => { if (files(e)) { e.preventDefault(); over(true); } }); doc.addEventListener('dragleave', (e) => { if (files(e) && !e.relatedTarget) over(false); });
   doc.addEventListener('drop', (e) => { if (!files(e)) return; e.preventDefault(); over(false); const f = e.dataTransfer.files; if (f.length && !S.opening && !S.job && !busy) take(f[0]); });
@@ -220,7 +245,7 @@
     host = el;
     /* Two models may have become three on another page: a model that isn't part of the task any more is asked for again. */
     if (S.model && !known(S.model)) setModel('');
-    el.innerHTML = `<p class="sr-only" id="vs-say" role="status"></p><section id="vs-rec"></section><section id="vs-model" hidden></section><section id="vs-save" hidden></section><section id="vs-upload" hidden></section><section class="blk"><h2>${esc(TT().good.h)}</h2><div class="qa">${TT().good.items.map(([q, a]) => `<details><summary><span>${esc(q)}</span>${I('chev', 16)}</summary><div><p>${esc(HC.fmt(a, { max: MAX }))}</p></div></details>`).join('')}</div></section>`;
+    el.innerHTML = `<p class="sr-only" id="vs-say" role="status"></p><section id="vs-rec"></section><section id="vs-model" hidden></section><section id="vs-save" hidden></section><section id="vs-upload" hidden></section><section class="blk"><h2>${esc(TT().good.h)}</h2><div class="qa">${TT().good.items.map(([q, a]) => `<details><summary><span>${esc(q)}</span>${I('chev', 16)}</summary><div><p>${esc(HC.fmt(a, { usual: named(SITE.usual) }))}</p></div></details>`).join('')}</div></section>`;
     paint(); if (S.movie && !S.film) root.requestAnimationFrame(() => film(S));
     el.addEventListener('click', press); el.addEventListener('change', (e) => { const f = e.target.matches('[data-vs-file]') && e.target.files[0]; if (f) take(f); });
   };
