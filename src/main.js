@@ -117,7 +117,7 @@
     S.pref.lang = l; HC.save(true); HC.setLang(l);
     if (/[?&]lang=/.test(root.location.search)) { try { root.history.replaceState(null, '', root.location.search.replace(/([?&]lang=)[\w-]+/, '$1' + l) + root.location.hash); } catch (e) { /* a sandboxed frame */ } }
     const y = root.scrollY, draw = () => { frame(); show({ still: true, y }); const b = $(focus); if (b) b.focus({ preventScroll: true }); };
-    if (doc.startViewTransition && !HC.reduced()) doc.startViewTransition(draw); else draw();
+    if (doc.startViewTransition && !HC.reduced()) doc.startViewTransition(draw).ready.catch(() => { /* another one came right after it */ }); else draw();
   };
 
   /* Two models or three: the page draws itself again for the other one. The task guide stays on the same step. */

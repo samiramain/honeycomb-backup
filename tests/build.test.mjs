@@ -129,7 +129,7 @@ test('the checklist and the splitter say what the task really asks for', () => {
   assert.match(shots('de'), /zwei eigene Screenshots.*Auswahl.*Unterhaltung/); assert.match(shots('en'), /selection screenshot, conversation screenshot/); assert.match(shots('ko'), /선택 화면 스크린샷, 대화 스크린샷/);
   /* No part may be left out, and the size of a part stands in one place only: the words follow it. */
   assert.equal(site.splitter.max, 10); const S = (l) => lang[l].tools.splitter; assert.match(S('en').leaveNone, /Leave none out/); assert.match(S('de').leaveNone, /Lass keinen Teil weg/); assert.match(S('ko').leaveNone, /하나도 빠뜨리지/);
-  for (const l of LANGS) { assert.doesNotMatch(JSON.stringify(S(l)), /\d+ ?[MG]B/, l); for (const k of ['fitsText', 'parts', 'one']) assert.match(S(l)[k], /\{max\}/, `${l} ${k}`); assert.match(S(l).why[0], /\{max\}/, l); }
+  for (const l of LANGS) { assert.doesNotMatch(JSON.stringify(S(l)), /\d+ ?[MG]B/, l); for (const k of ['fitsText', 'sameParts', 'parts', 'one']) assert.match(S(l)[k], /\{max\}/, `${l} ${k}`); assert.match(S(l).why[0], /\{max\}/, l); }
 });
 test('the walkthrough’s other model is only for the demo: said on the page and under each of its clips', () => {
   const DEMO = { en: /[Oo]nly for th(e|is) demo/, de: /[Nn]ur für (die|diese) Demo/, ko: /시연/ }, NEVER = { en: /never/, de: /nie/, ko: /대신할 수 없습니다|뜻이 아닙니다/ };

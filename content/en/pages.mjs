@@ -119,7 +119,7 @@ export default {
   updates: {
     title: 'What’s new', icon: 'news', summary: 'Changes to the project and to this hub, newest first.',
     items: [
-      { date: '2026-12-26', t: 'A better Video splitter', d: 'Drop your recording in, and the [Video splitter](splitter) makes it smaller and cuts it into parts of 10 MB at most, each with a clear name.' },
+      { date: '2026-12-26', t: 'A better Video splitter', d: 'Drop your recording in, and the [Video splitter](splitter) cuts it into parts of 10 MB at most, each with a clear name. The quality stays the same.' },
       { date: '2026-12-25', t: 'Neon and Shopping Research: a known problem', d: 'Some accounts can’t use one of them yet. A message tells you what to do each time you open the hub, until the problem is fixed.' },
       { date: '2026-12-24', t: 'A tour, the War Room and a Feedback button', d: 'Take the one-minute tour: it starts from [Onboarding](onboarding). The [War Room](war-room) is one click away. And you can send feedback from every page.' },
       { date: '2026-12-24', t: 'Gemini Agent has its own page', d: 'New: [How to open Gemini Agent](gemini-agent), step by step.' },
@@ -196,7 +196,7 @@ export default {
       { kind: 'dd', id: 'private', title: 'Hide what’s private, keep what proves', do: ['Hide passwords, emails, payment and tax data, and other personal details.', 'Keep the model, the mode and the conversation readable.', 'Use one PNG, JPEG or WebP picture per field.'], dont: ['Crop away the top of the page or the model picker.', 'Use a picture of one model in another model’s field.'] }
     ]
   },
-  splitter: { title: 'Video splitter', icon: 'scissors', summary: 'Is your screen recording too big to upload? Drop it in, and you get small parts with clear names. It never leaves your device.' },
+  splitter: { title: 'Video splitter', icon: 'scissors', summary: 'Is your screen recording too big to upload? Drop it in, and you get small parts with clear names, in the same quality. It never leaves your device.' },
 
   compare: {
     title: 'Which model was better?', nav: 'Better or tie', icon: 'ranking', summary: 'Compare what the models really gave you, not which app you expected to win.',

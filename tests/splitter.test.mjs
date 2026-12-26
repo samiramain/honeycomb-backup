@@ -45,8 +45,8 @@ for (const [name, C] of Object.entries(CLIPS)) {
       for (const [p, x] of parts.entries()) {
         if (p) assert.equal(x.from, parts[p - 1].to, 'a part starts where the one before it ends');
         const q = await E.open(x.blob);
-        assert.equal(x.type, 'mp4');
-        assert.ok(Math.abs(q.end - (x.to - x.from)) < 0.001, `part ${p + 1} lasts ${q.end} s`);
+        assert.equal(x.type, name.endsWith('.webm') ? 'webm' : 'mp4');
+        assert.ok(Math.abs(q.end - (x.to - x.from)) < (x.type === 'webm' ? 0.02 : 0.001), `part ${p + 1} lasts ${q.end} s`);     /* the sound of a WebM ends with its last whole piece */
         assert.equal(q.tracks.length, m.tracks.length, 'every sound track is kept');
         assert.equal(q.tracks[0].key ? q.tracks[0].key[0] : 1, 1, 'it starts on a picture a player can start on');
         for (const [k, t] of q.tracks.entries()) {
@@ -89,6 +89,80 @@ test('as few parts as keep each one under the limit; none at all when it can\'t 
   assert.equal(E.split(m, 14), null);
   assert.ok(E.fewest(m, heaviest).every((x) => x.size <= heaviest));
   assert.equal(E.fewest(m, heaviest - 1), null);
+});
+
+test('no place to cut: what fits stays exactly as it is, and only the rest is marked to be saved again', async () => {
+  const m = await E.open(clip('onekey.mp4')), limit = 60000; assert.equal(E.starts(m).length, 0); assert.equal(E.fewest(m, limit), null);
+  const parts = E.fewest(m, limit, true), [a, b] = parts; assert.deepEqual(parts.map((x) => !!x.heavy), [false, true]); assert.deepEqual([a.from, b.from, b.to], [0, a.to, m.end]);
+  assert.ok(a.size <= limit && a.size > limit * 0.9, `${a.size} bytes`); assert.equal(await E.check(m, parts), true);
+  const q = await E.open(a.blob), r = await E.open(b.blob), all = await samples(m, m.tracks[0]), first = await samples(q, q.tracks[0]); assert.deepEqual(first, all.slice(0, first.length));
+  /* The rest needs the key frame to be read, but shows only what comes after the cut. */
+  assert.equal((await samples(r, r.tracks[0]))[0], all[0]); assert.equal(q.frames + r.frames, m.frames); assert.ok(Math.abs(r.end - (m.end - a.to)) < 0.001, `${r.end} s`);
+});
+test('a few stretches that are too big: the others stay as they are, and nothing is lost in between', async () => {
+  for (const [name, limit, heavy] of [['phone.mp4', 25000, 3], ['iphone.mov', 12000, 6], ['recorder.mkv', 12000, 6], ['browser.webm', 12000, 1]]) {
+    const m = await E.open(clip(name)), parts = E.fewest(m, limit, true), whole = new Set(hashes(CLIPS[name].tracks[0])); assert.equal(parts.filter((x) => x.heavy).length, heavy, name); assert.equal(await E.check(m, parts), true, name);
+    parts.forEach((x, k) => { assert.equal(x.from, k ? parts[k - 1].to : 0); if (!x.heavy) assert.ok(x.size <= limit, `${name}: ${x.size} bytes`); }); assert.equal(parts[parts.length - 1].to, m.end);
+    for (const x of parts) { const q = await E.open(x.blob); assert.equal(q.tracks[0].key[0], 1, `${name}: it starts on a key frame`); for (const h of await samples(q, q.tracks[0])) assert.ok(whole.has(h), `${name}: a picture of its own`); }
+  }
+});
+test('filler that a recorder puts in is left out, and nothing else', async () => {
+  const units = (b) => { const d = new DataView(b.buffer, b.byteOffset, b.length), out = []; for (let at = 0; at < b.length;) { const n = d.getUint32(at); out.push(b.subarray(at + 4, at + 4 + n)); at += 4 + n; } return out; };
+  const pictures = async (m) => { const all = new Uint8Array(await m.file.arrayBuffer()), t = m.tracks[0]; return Array.from(t.size, (z, i) => units(all.subarray(t.off[i], t.off[i] + z))); };
+  const m = await E.open(clip('filled.mp4')), s = await E.slim(m), was = await pictures(m), is = await pictures(s); assert.ok(s.bytes < m.bytes * 0.15, `${s.bytes} of ${m.bytes} bytes`); assert.deepEqual(is, was.map((x) => x.filter((u) => (u[0] & 31) !== 12)));
+  const parts = E.fewest(s, 4000); assert.equal(parts.length, 1); assert.ok(parts[0].size <= 4000, `${parts[0].size} bytes`); assert.equal(await E.check(s, parts), true);
+  /* Where there's none, nothing changes. */
+  for (const name of Object.keys(CLIPS)) { const x = await E.open(clip(name)); assert.equal(await E.slim(x), x, name); }
+});
+test('a part made of many hundreds of small pieces is written when it is checked, and every piece is there once', async () => {
+  const m = await E.open(clip('gap.webm')); assert.equal(E.split(m, 1)[0].blob, null, 'nothing is copied before that');
+  for (const n of [1, 3]) {
+    const parts = E.split(m, n), all = m.tracks.map(() => []); assert.equal(await E.check(m, parts), true);
+    for (const x of parts) { assert.equal(x.blob.size, x.size); const q = await E.open(x.blob); for (const [k, t] of q.tracks.entries()) all[k].push(...await samples(q, t)); }
+    for (const [k, t] of m.tracks.entries()) assert.deepEqual(all[k], await samples(m, t), `track ${k + 1} in ${n} parts`);
+  }
+});
+test('the index of a WebM part names only places where a player can start: key frames', async () => {
+  /* quiet.webm is like a browser's recording of a quiet screen: 24 seconds, and key frames only at 0 and 14. */
+  const m = await E.open(clip('quiet.webm')), parts = E.split(m, 2); assert.equal(await E.check(m, parts), true); assert.deepEqual(parts.map((x) => Math.round(x.from * 10) / 10), [0, 14]);
+  for (const x of [...parts, ...E.split(m, 1)]) {
+    if (!x.blob) x.blob = await x.write();
+    const b = Buffer.from(await x.blob.arrayBuffer()), at = [], q = await E.open(x.blob), keys = q.tracks[0], end = b.indexOf(Buffer.from([0x1F, 0x43, 0xB6, 0x75])); for (let i = b.indexOf(Buffer.from([0x1C, 0x53, 0xBB, 0x6B])); (i = b.indexOf(Buffer.from([0xB3, 0x84]), i + 1)) > 0 && i < end;) at.push(b.readUInt32BE(i + 2));
+    assert.deepEqual(at, Array.from(keys.key, (k, i) => (k ? Math.round(shown(keys, i) * 1000) : -1)).filter((t) => t >= 0));
+  }
+});
+test('a WebM that says it is shorter than it is: its end is still there', async () => {
+  const b = read('media/browser.webm'), at = b.indexOf(Buffer.from([0x44, 0x89, 0x88])) + 3, whole = await E.open(clip('browser.webm')); assert.ok(at > 3 && Math.abs(b.readDoubleBE(at) - 6000) < 100, 'that is where the length stands');
+  for (const ms of [1500, 5934, 5000]) { const c = Buffer.from(b); c.writeDoubleBE(ms, at); const m = await E.open(new Blob([c])), parts = E.split(m, 2), n = [0, 0]; assert.equal(await E.check(m, parts), true); assert.equal(m.frames, whole.frames); for (const x of parts) for (const [k, t] of (await E.open(x.blob)).tracks.entries()) n[k] += t.n; assert.deepEqual(n, whole.tracks.map((t) => t.n), `${ms} ms`); }
+});
+test('ten million ticks a second, as some programs count: the numbers still fit, however long a part is', async () => {
+  /* clock.mp4: eight minutes of a still screen, one picture a second, key frames at 0 and 460. In ticks that is more than 32 bits hold. */
+  const m = await E.open(clip('clock.mp4')); assert.equal(Math.round(m.end), 480); assert.ok(m.tracks[0].scale <= 2e5);
+  const [one] = E.split(m, 1), two = E.fewest(m, 10000, true), q = async (x) => (await E.open(x.blob)).end; assert.equal(await E.check(m, [one]), true); assert.ok(Math.abs(await q(one) - 480) < 0.01);
+  assert.ok(two.length > 1 && two.some((x) => x.heavy && x.from > 215 && x.to < 461), 'a rest that begins long after its key frame'); assert.equal(await E.check(m, two), true); for (const x of two) assert.ok(Math.abs(await q(x) - (x.to - x.from)) < 0.01);
+});
+test('each part goes as far as it can, and thousands of places to cut take no time', async () => {
+  /* parts of numbers.mp4 filled up one after another: with the next stretch, each would be too big */
+  const m = await E.open(clip('numbers.mp4')), at = [...E.starts(m).map((x) => x.t), m.end]; for (const limit of [9000, 14000, 21000, 33000]) { let from = 0; for (const x of E.fewest(m, limit, true)) { assert.ok(x.size <= limit && x.from === from); from = x.to; } assert.equal(from, m.end); assert.ok(at.length > 14); }
+});
+test('raw H.264 in a WebM becomes an ordinary MP4, and every piece of its pictures stays what it is', async () => {
+  const file = read('media/raw.webm'), m = await E.open(clip('raw.webm')), [p] = E.split(m, 1), all = Buffer.from(await m.file.arrayBuffer()), t = m.tracks[0]; assert.deepEqual([m.codec, t.n, p.type], ['avc1', 20, 'mp4']); assert.equal(await E.check(m, [p]), true);
+  let at = 0; for (let i = 0; i < t.n; i++) for (let o = t.off[i]; o < t.off[i] + t.size[i];) { const n = all.readUInt32BE(o), unit = all.subarray(o + 4, o + 4 + n), k = file.indexOf(unit, at); assert.ok(k >= at && [1, 5, 6].includes(unit[0] & 31), `picture ${i}, a unit of ${n} bytes`); at = k + n; o += 4 + n; }
+});
+
+test('the picture starts later than the sound: the first part says so plainly, so that every player keeps to it', async () => {
+  const m = await E.open(clip('later.mp4')), parts = E.split(m, 2), b = Buffer.from(await parts[0].blob.arrayBuffer()), at = b.indexOf('elst') + 8; assert.equal(await E.check(m, parts), true); assert.equal(Math.round(m.tracks[0].a * 1000), 200);
+  /* Two entries: nothing (-1) for a fifth of a second, 90000 ticks each, and then the picture. */
+  assert.deepEqual([b.readUInt32BE(at), b.readUInt32BE(at + 4), b.readInt32BE(at + 8)], [2, 18000, -1]);
+});
+test('an MKV says how long nothing comes out of its sound decoder at first: the sound is that much earlier', async () => {
+  /* ffprobe on early.mkv: the picture starts at 0, the sound at -128 ms. */
+  const m = await E.open(clip('early.mkv')), [v, a] = m.tracks, parts = E.split(m, 2); assert.deepEqual([v, a].map((t) => Math.round(shown(t, 0) * 1000)), [0, -128]); assert.equal(await E.check(m, parts), true);
+  /* The part hides exactly that much: one packet of 1024 values at 8000 a second. */
+  const b = Buffer.from(await parts[0].blob.arrayBuffer()), at = b.lastIndexOf('elst') + 8; assert.deepEqual([b.readUInt32BE(at), b.readInt32BE(at + 8)], [1, 1024]);
+});
+test('sound counts in its own samples: some players skip what is hidden at the start of a part that way', async () => {
+  for (const [name, hz] of [['recorder.mkv', 44100], ['iphone.mov', 44100], ['plain.mov', 8000]]) { const m = await E.open(clip(name)); for (const x of [m, await E.open(E.split(m, 2)[1].blob)]) assert.ok(x.tracks.slice(1).every((t) => t.scale === hz), name); }
 });
 
 test('parts are about the same size where that takes no extra part; and a part is hardly bigger than what is in it', async () => {

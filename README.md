@@ -1,6 +1,6 @@
 # Honeycomb Hub
 
-Everything a Honeycomb contributor needs, step by step, in English, German and Korean: onboarding, the task page by page, a self-help that answers as you type, a check for finished ratings, and a tool that makes screen recordings smaller. It is one static page. It has no server and no accounts, and it keeps ticks and choices only in the visitor's own browser.
+Everything a Honeycomb contributor needs, step by step, in English, German and Korean: onboarding, the task page by page, a self-help that answers as you type, a check for finished ratings, and a tool that cuts big screen recordings into small parts. It is one static page. It has no server and no accounts, and it keeps ticks and choices only in the visitor's own browser.
 
 It is based on the Beekeeper Hub, with the same sections in the same order.
 
@@ -50,7 +50,7 @@ English holds the whole structure. German and Korean hold the same shape with on
 | The tour | its stops in `src/tour.js`, its words in `content/<lang>/ui.mjs` → `tour`, in the same order |
 | Words of buttons and menus | `content/<lang>/ui.mjs` |
 | Rating check | words in `content/<lang>/tools.mjs`, rules in `src/check.js` |
-| Video splitter | words in `content/<lang>/tools.mjs`. **The biggest a part may be: `splitter.max` in `content/site.json`**, in MB. The page is `src/splitter.js`, the work on the files `src/mp4.js`. |
+| Video splitter | words in `content/<lang>/tools.mjs`. **The biggest a part may be: `splitter.max` in `content/site.json`**, in MB. The recording is only cut, so its quality stays the same. With more than `splitter.fewer` parts, the page also offers to make it smaller (`0`: never). The page is `src/splitter.js`, the work on the files `src/mp4.js`. |
 | What's new | `updates.items` in `content/<lang>/pages.mjs`, and `updated` in `content/site.json` |
 | Colours and layout | `src/styles.css`, first lines |
 | Drawings | `src/art.js` (honeycomb, bee), `src/mocks.js` (drawn screens of Gemini, GPT and the task) |
