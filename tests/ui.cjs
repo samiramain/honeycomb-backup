@@ -348,54 +348,107 @@ check('feedback: what is sent, and what happens when it can’t be', async () =>
   await p.done();
   const q = await visit('feedback', { form: 'fail' }); await q.click('.fb [type="submit"]'); assert.equal(q.sent.length, 0); await q.fill('#fb-text', 'Keep these words'); await q.click('.fb [type="submit"]'); await q.waitForSelector('.fb-s:not([hidden])'); assert.match(await q.textContent('.fb-s'), /still here/); assert.equal(await q.inputValue('#fb-text'), 'Keep these words'); await talk(q, 'de'); assert.equal(await q.inputValue('#fb-text'), 'Keep these words'); await q.done();
 });
-/* The parts, not the smaller copy. The recording used here is so small that a smaller copy isn't offered: then there is nothing to choose. */
-const parts = async (p) => { if (await p.locator('[data-vs="mode:same"]').count()) await p.click('[data-vs="mode:same"]'); await p.waitForSelector('.vs-part'); };
-check('video splitter: a small file fits, a big one becomes parts with clear names', async () => {
-  const p = await visit('splitter'), media = path.join(__dirname, 'media/phone.mp4'); await p.setInputFiles('[data-vs-file]', media); await p.waitForSelector('.vs-fits'); assert.match(await p.textContent('.vs-fits'), /already fits/); await p.click('[data-vs="other"]');
-  await p.evaluate(() => { HC.splitter.limit = 90000; }); await p.setInputFiles('[data-vs-file]', media); await p.waitForSelector('#vs-model:not([hidden])'); await p.click('[data-vs="model:task"]'); await parts(p); const names = await p.$$eval('.vs-part code', (c) => c.map((x) => x.textContent)); assert.ok(names.length >= 2); assert.equal(names[0], 'task_recording_part1.mp4');
-  const [dl] = await Promise.all([p.waitForEvent('download'), p.click('.vs-part [download]')]); assert.equal(dl.suggestedFilename(), 'task_recording_part1.mp4'); await p.waitForSelector('.vs-part.saved'); await talk(p, 'de'); assert.match(await p.textContent('.vs-part'), /Teil 1/); await p.click('#vs-model [data-type="three"]'); assert.match(await p.textContent('.vs-models'), /Gemini Agent/); await p.done();
-  const q = await visit('splitter', { lang: 'ko' }); await q.setInputFiles('[data-vs-file]', { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('not a video') }); await q.waitForSelector('.note.no'); assert.match(await q.textContent('.note.no'), /MP4/); await q.done();
+/* ---------- the video splitter ---------- */
+/* These recordings are tiny, so the limit is too (o.limit, in bytes). What comes out is really made: Chromium has a video encoder.
+   o.first: something to change in the page before the recording goes in. */
+const MEDIA = (f) => path.join(__dirname, 'media', f), CHIP = '.vs-verdict .chip', part = (p) => p.evaluate(() => [...document.querySelectorAll('.vs-part')].map((x) => ({ name: x.querySelector('code').textContent, saved: x.classList.contains('saved'), at: (x.querySelector('[download]') || {}).href })));
+const splitter = async (file, o) => { const p = await visit(o.url ? '' : 'splitter', o); await p.evaluate(({ limit, first }) => { HC.splitter.limit = limit; Object.assign(HC.splitter.small, { least: 0, lean: 0 }); if (first) (0, eval)(first); }, o); await p.setInputFiles('[data-vs-file]', MEDIA(file)); await p.waitForSelector(o.until || CHIP); return p; };
+const choose = async (p, id) => { await p.click(`[data-vs="model:${id}"]`); await p.waitForSelector('.vs-part'); return part(p); };
+const text = async (p, s) => (await p.textContent(s)).replace(/\s+/g, ' ').trim();
+const come = async (p, got, n) => { for (let k = 0; k < 60 && got.length < n; k++) await p.waitForTimeout(50); }; /* a download is reported a moment after it was started */
+/* Does the browser ask before the page is left? Only while something would be lost. */
+const asks = (p) => p.evaluate(() => { const e = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented; });
+/* Every picture of numbers.mp4 shows its own number, ten a second, as 16 black and white fields. This reads three in each part: its
+   first, one from the middle, its last. Gives [the number, the one that belongs there] for each. */
+const numbers = (p) => p.evaluate(async () => {
+  const c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }), out = []; c.width = 16; c.height = 1; let from = 0;
+  for (const a of document.querySelectorAll('.vs-part [download]')) {
+    const v = document.createElement('video'); v.muted = true; v.src = a.href; await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = () => no(new Error('it can’t be played')); });
+    for (const at of [0.05, v.duration / 2, v.duration - 0.05]) { v.currentTime = at; await new Promise((ok) => { v.onseeked = ok; }); const want = Math.floor((from + at) * 10 + 0.01); let n = -9; for (let k = 0; k < 40 && Math.abs(n - want) > 1; k++) { if (k) await new Promise((ok) => setTimeout(ok, 25)); /* it may still show the picture before */ x.drawImage(v, 0, 80, 320, 20, 0, 0, 16, 1); const d = x.getImageData(0, 0, 16, 1).data; n = 0; for (let i = 0; i < 16; i++) if (d[i * 4] > 125) n |= 1 << i; } out.push([n, want]); }
+    from += v.duration;
+  }
+  return { out, seconds: Math.round(from * 10) / 10 };
 });
-const PHONE = path.join(__dirname, 'media/phone.mp4'), part = (p) => p.evaluate(() => [...document.querySelectorAll('.vs-part')].map((x) => ({ name: x.querySelector('code').textContent, saved: x.classList.contains('saved'), at: (x.querySelector('[download]') || {}).href })));
-/* limit: the upload limit in bytes. small: the recording used here is too small to be worth shrinking, so the smaller copy is pretended. folder: a folder on a slow disk; nothing is written until letGo(). */
-const splitter = async (o) => {
-  const p = await visit(o.url ? '' : 'splitter', o); await p.evaluate(({ limit, small, folder }) => {
-    HC.splitter.limit = limit; window.files = []; window.slow = Promise.resolve();
-    if (small) { HC.mp4.able = async () => ({ ok: true, bytes: 80000 }); HC.mp4.shrink = async (m) => m; window.Worker = function () { throw new Error('in the page, please'); }; }
-    const dir = () => ({ getDirectoryHandle: async (n, x) => { if (!x || !x.create) throw new DOMException('', 'NotFoundError'); return dir(); }, getFileHandle: async (n) => ({ createWritable: async () => new WritableStream({ write: () => { if (!window.files.includes(n)) window.files.push(n); return window.slow; } }) }) });
-    if (folder) { window.showDirectoryPicker = async () => dir(); window.hold = () => { window.slow = new Promise((ok) => { window.letGo = ok; }); }; }
-  }, o); await p.setInputFiles('[data-vs-file]', PHONE); await p.waitForSelector('#vs-model:not([hidden])'); return p;
-};
+check('video splitter: a recording that fits is left alone, and a file that is no video says so', async () => {
+  for (const [l, fits] of [['en', /already fits.*0\.2 MB is under 10 MB.*as it is/], ['de', /passt schon.*0,2 MB ist weniger als 10 MB/], ['ko', /이미 충분히 작습니다.*10 MB보다 작습니다/]]) {
+    const p = await visit('splitter', { lang: l }); assert.match(await text(p, '.vs-why'), /10 MB/); await p.setInputFiles('[data-vs-file]', MEDIA('phone.mp4')); await p.waitForSelector('.vs-fits'); assert.match(await text(p, '.vs-fits'), fits); for (const id of ['model', 'save', 'upload']) assert.equal(await p.isVisible('#vs-' + id), false, id); assert.equal(await asks(p), false);
+    await p.click('[data-vs="other"]'); await p.setInputFiles('[data-vs-file]', { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('This is no video, just some words in a text file.') }); await p.waitForSelector('.note.no'); assert.match(await text(p, '.note.no'), /MP4.*WebM/); await p.done();
+  }
+});
+check('video splitter: made smaller, cut into parts under the limit, named, and saved with one button', async () => {
+  const p = await splitter('numbers.mp4', { limit: 60000 }), got = []; p.on('download', (d) => got.push(d)); assert.match(await text(p, '.vs-verdict'), /0\.1 MB → 0\.1 MB ?\d parts, each under 10 MB/); assert.equal(await p.isVisible('#vs-save'), false, 'the model comes first'); assert.match(await text(p, '#vs-model'), /Choose one\. Then you can save it/); assert.equal(await asks(p), true);
+  const l = await choose(p, 'gpt'), n = l.length; assert.ok(n > 1 && n < 6, `${n} parts`); assert.deepEqual(l.map((x) => [x.name, x.saved]), l.map((_x, k) => [`gpt_recording_part${k + 1}of${n}.mp4`, false])); assert.equal(await p.locator('.vs-cut').count(), n - 1); assert.match(await text(p, '.vs-foot'), /nothing is missing, 1:15 in all/);
+  const r = await numbers(p); assert.equal(r.seconds, 75); assert.equal(r.out.length, n * 3); for (const [is, was] of r.out) assert.ok(Math.abs(is - was) <= 1, `picture ${is} where ${was} belongs`); assert.ok(r.out[n * 3 - 1][0] >= 748, 'up to the very last picture');
+  await p.click('[data-vs="all"]'); await p.waitForFunction(() => !document.querySelector('.vs-part:not(.saved)')); await come(p, got, n); assert.deepEqual(got.map((d) => d.suggestedFilename()), l.map((x) => x.name)); for (const d of got) { const b = fs.readFileSync(await d.path()); assert.ok(b.length <= 60000 && b.toString('latin1', 4, 8) === 'ftyp', `${b.length} bytes`); }
+  assert.match(await text(p, '[data-vs="all"]'), new RegExp(`All ${n} parts are saved`)); assert.match(await text(p, '#vs-upload'), /all parts, part 1 first.*Leave none out/); assert.equal(await asks(p), false); await p.click('[data-vs="play:1"]'); await p.waitForFunction(() => document.querySelectorAll('.vs-part')[1].querySelector('video').currentTime > 0); await p.click('[data-vs="play:1"]'); assert.equal(await p.locator('.vs-part video').count(), 0); await p.done();
+});
+check('video splitter: its words in German and Korean, and what a phone or a browser records', async () => {
+  const p = await splitter('browser.webm', { lang: 'de', limit: 40000 }); assert.match(await text(p, '.vs-verdict'), /\d Teile, jeder unter 10 MB/); const l = await choose(p, 'task'); assert.equal(l[0].name, `task_recording_part1of${l.length}.mp4`); assert.match(await text(p, '.vs-part'), new RegExp(`^1? ?Teil 1 von ${l.length}`)); assert.match(await text(p, '#vs-save'), /Alle \d Teile herunterladen.*Zulassen/); await talk(p, 'ko'); assert.match(await text(p, '.vs-verdict'), /파일 \d개, 각각 10 MB 미만/); assert.deepEqual(await part(p), l); await p.done();
+  /* the task takes no MKV: the same picture and sound, as an MP4 */
+  const q = await splitter('recorder.mkv', { limit: 9.9e6 }); assert.match(await text(q, '.vs-verdict'), /doesn’t take MKV files.*MP4/); assert.deepEqual((await choose(q, 'gpt')).map((x) => x.name), ['gpt_recording.mp4']); await q.done();
+  const m = await splitter('iphone.mov', { limit: 50000 }); assert.ok((await choose(m, 'task')).length > 1); await m.done();
+});
 check('video splitter: over the limit by a little, the exact copy is offered, and it is the one to upload', async () => {
-  assert.equal(fs.statSync(PHONE).size, 158960); const p = await splitter({ limit: 158866 }); await p.click('[data-vs="model:task"]'); await p.waitForSelector('.vs-part');
-  assert.deepEqual((await part(p)).map((x) => x.name), ['task_recording.mp4']); assert.match(await p.textContent('.vs-verdict'), /over the limit.*exact copy.*one file/); assert.match(await p.textContent('.vs-foot'), /Checked: nothing is missing/); assert.match(await p.textContent('#vs-upload'), /add the file you saved here/);
+  assert.equal(fs.statSync(MEDIA('phone.mp4')).size, 158960); const p = await splitter('phone.mp4', { limit: 158866 }), [was] = await choose(p, 'task'); assert.equal(was.name, 'task_recording.mp4'); assert.match(await text(p, '.vs-verdict'), /just too big.*exact copy.*one file/); assert.match(await text(p, '#vs-upload'), /add the file you saved here/);
   for (const [l, never] of [['de', /so hoch, wie|lade sie so/i], ['ko', /그대로 올리/], ['en', /as it is|already fits/i]]) { await talk(p, l); assert.equal(await p.isVisible('.vs-part [download]'), true, l); assert.equal(await p.isVisible('#vs-upload'), true, l); assert.doesNotMatch(await p.evaluate(() => ['vs-rec', 'vs-save', 'vs-upload'].map((i) => document.getElementById(i).innerText).join(' ')), never, l); }
-  const [dl] = await Promise.all([p.waitForEvent('download'), p.click('.vs-part [download]')]); assert.equal(dl.suggestedFilename(), 'task_recording.mp4'); assert.equal(fs.statSync(await dl.path()).size, 158772); await p.waitForSelector('.vs-part.saved');
-  /* another model: the same file, not made again, under its own name and not saved yet */
-  const [was] = await part(p); await p.click('[data-vs="model:gpt"]'); assert.deepEqual(await part(p), [{ name: 'gpt_recording.mp4', saved: false, at: was.at }]); await p.done();
+  const [dl] = await Promise.all([p.waitForEvent('download'), p.click('.vs-part [download]')]); assert.equal(dl.suggestedFilename(), 'task_recording.mp4'); assert.equal(fs.statSync(await dl.path()).size, 158772); await p.waitForSelector('.vs-part.saved'); await p.done();
 });
-check('video splitter: the task type changes on Home, and the model is asked for again', async () => {
-  const p = await splitter({ limit: 158866 }); await p.click('[data-vs="model:gpt"]'); await Promise.all([p.waitForEvent('download'), p.click('.vs-part [download]')]); await p.waitForSelector('.vs-part.saved'); const [was] = await part(p);
-  await p.evaluate(() => HC.go2('home')); await on(p, 'home'); await p.click('[data-pick="three"]'); await on(p, 'task'); await p.evaluate(() => HC.go2('splitter')); await on(p, 'splitter');
-  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('.vs-models button')].map((b) => [b.textContent.trim(), b.getAttribute('aria-pressed')])), [['Gemini Agent', 'false'], ['Dots', 'false'], ['Muse', 'false']]); assert.equal(await p.isVisible('#vs-save'), false); assert.equal(await p.isVisible('#vs-upload'), false);
-  await p.click('[data-vs="model:dots"]'); assert.deepEqual(await part(p), [{ name: 'dots_recording.mp4', saved: false, at: was.at }]); await p.done();
-});
-check('video splitter: a new model clears what was saved, in the smaller copy and in the parts', async () => {
-  const p = await splitter({ limit: 90000, small: true, folder: true }), all = async () => { await p.click('[data-vs="all"]'); await p.waitForFunction(() => document.querySelectorAll('.vs-part:not(.saved)').length === 0 && !document.querySelector('#vs-saved').hidden); assert.match(await p.textContent('#vs-saved'), /task_recording/); };
-  /* Does the browser ask before the page is left? Only while the smaller copy was never saved, under any name. */
-  const asks = () => p.evaluate(() => { const e = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented; });
-  await p.click('[data-vs="model:task"]'); await p.click('[data-vs="shrink"]'); await p.waitForSelector('.vs-part'); assert.equal(await asks(), true, 'not saved at all yet'); await all(); const small = await part(p); await p.click('[data-vs="mode:same"]'); await all(); const same = await part(p); assert.ok(small.length > 1 && same.length > 1);
-  await p.click('[data-vs="model:gpt"]');
-  for (const [mode, was] of [['same', same], ['small', small]]) { if (await p.getAttribute(`[data-vs="mode:${mode}"]`, 'aria-pressed') !== 'true') await p.click(`[data-vs="mode:${mode}"]`); assert.deepEqual(await part(p), was.map((x) => ({ name: x.name.replace('task_', 'gpt_'), saved: false, at: x.at })), mode); assert.equal(await p.isVisible('#vs-saved'), false, mode); assert.equal(await p.isVisible('[data-vs="all"]'), true, mode); }
-  assert.equal(await asks(), false); await p.done();
+check('video splitter: another model gets the same files under its own name, not saved yet', async () => {
+  const p = await splitter('numbers.mp4', { limit: 60000 }), was = await choose(p, 'task'); await Promise.all([p.waitForEvent('download'), p.click('.vs-part [download]')]); await p.waitForSelector('.vs-part.saved'); assert.deepEqual(await choose(p, 'gpt'), was.map((x) => ({ ...x, name: x.name.replace('task_', 'gpt_') })));
+  /* the task type changes on Home: the model is asked for again */
+  await p.evaluate(() => HC.go2('home')); await on(p, 'home'); await p.click('[data-pick="three"]'); await on(p, 'task'); await p.evaluate(() => HC.go2('splitter')); await on(p, 'splitter'); assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('.vs-models button')].map((b) => [b.textContent.trim(), b.getAttribute('aria-pressed')])), [['Gemini Agent', 'false'], ['Dots', 'false'], ['Muse', 'false']]); assert.equal(await p.isVisible('#vs-save'), false); assert.equal(await p.isVisible('#vs-upload'), false);
+  assert.deepEqual(await choose(p, 'gemini-agent'), was.map((x) => ({ ...x, name: x.name.replace('task_', 'gemini-agent_') }))); await p.done();
 });
 check('video splitter: a slow save never marks another model as saved', async () => {
-  const p = await splitter({ limit: 90000, folder: true }); await p.click('[data-vs="model:task"]'); await parts(p); const n = (await part(p)).length; await p.evaluate(() => window.hold()); await p.click('[data-vs="all"]'); await p.waitForFunction(() => window.files.length === 1);
-  await p.click('#vs-model [data-type="three"]'); await p.evaluate(() => window.letGo()); await p.waitForFunction((k) => window.files.length === k, n); await p.waitForTimeout(250); assert.ok((await p.evaluate(() => window.files)).every((x) => x.startsWith('task_')));
-  await p.click('[data-vs="model:muse"]'); const now = await part(p); assert.equal(now.length, n); assert.ok(now.every((x) => !x.saved && x.name.startsWith('muse_'))); assert.equal(await p.isVisible('#vs-saved'), false); await p.done();
+  const p = await splitter('numbers.mp4', { limit: 60000 }), got = []; p.on('download', (d) => got.push(d.suggestedFilename())); const n = (await choose(p, 'task')).length; await p.click('[data-vs="all"]'); await p.waitForSelector('.vs-part.saved'); await p.click('[data-vs="model:gpt"]'); await p.waitForTimeout(1000); assert.deepEqual(got, [`task_recording_part1of${n}.mp4`]); assert.ok((await part(p)).every((x) => !x.saved && x.name.startsWith('gpt_'))); await p.click('[data-vs="all"]'); await p.waitForFunction(() => !document.querySelector('.vs-part:not(.saved)')); await come(p, got, n + 1); assert.equal(got.length, n + 1); await p.done();
   /* the same in the Claude preview, where Claude asks first and then saves */
-  const q = await splitter({ url: base + 'claude/index.html#splitter', limit: 158866 }); await q.evaluate(() => { window.claude = { use: async () => ({ save: (x) => new Promise((ok) => { window.asked = x.filename; window.yes = ok; }) }) }; }); await q.click('[data-vs="model:task"]'); await q.click('.vs-part [data-vs="save:0"]'); await q.waitForFunction(() => window.asked === 'task_recording.mp4');
-  await q.click('#vs-model [data-type="three"]'); await q.evaluate(() => window.yes()); await q.waitForTimeout(250); await q.click('[data-vs="model:dots"]'); assert.equal((await part(q))[0].saved, false); await q.click('.vs-part [data-vs="save:0"]'); await q.waitForFunction(() => window.asked === 'dots_recording.mp4'); await q.evaluate(() => window.yes()); await q.waitForSelector('.vs-part.saved'); await q.done();
+  const q = await splitter('phone.mp4', { url: base + 'claude/index.html#splitter', limit: 158866 }); await q.evaluate(() => { window.claude = { use: async () => ({ save: (x) => new Promise((ok) => { window.asked = x.filename; window.yes = ok; }) }) }; }); await choose(q, 'task'); await q.click('.vs-part [data-vs="save:0"]'); await q.waitForFunction(() => window.asked === 'task_recording.mp4');
+  await q.click('#vs-model [data-type="three"]'); await q.evaluate(() => window.yes()); await q.waitForTimeout(250); await choose(q, 'dots'); assert.equal((await part(q))[0].saved, false); await q.click('.vs-part [data-vs="save:0"]'); await q.waitForFunction(() => window.asked === 'dots_recording.mp4'); await q.evaluate(() => window.yes()); await q.waitForSelector('.vs-part.saved'); await q.done();
+});
+/* This browser can't make AAC sound; Chrome on Windows and Mac can. So a stand-in takes its place: a packet for every 1024 values, and
+   its first byte says whether there was something loud in them. */
+const VOICE = () => { window.AudioEncoder = class { static async isConfigSupported(c) { return { supported: c.codec === 'mp4a.40.2' && c.bitrate > 9e4 }; } constructor(o) { this.o = o; this.state = 'configured'; this.encodeQueueSize = 0; this.at = 0; this.loud = 1; } configure() {}
+  give() { this.o.output(new EncodedAudioChunk({ type: 'key', timestamp: 0, data: Uint8Array.of(this.loud, 0, 0, 0) }), { decoderConfig: { description: Uint8Array.of(0x11, 0x88) } }); this.loud = 1; } encode(d) { const a = new Float32Array(d.numberOfFrames); d.copyTo(a, { planeIndex: 0, format: 'f32-planar' }); for (const x of a) { if (Math.abs(x) > 0.05) this.loud = 255; if (++this.at % 1024 === 0) this.give(); } } async flush() { if (this.at % 1024) this.give(); } close() { this.state = 'closed'; } }; };
+/* A recording's smaller copy, made in the page by the engine alone. What it is like; when something loud is heard (with VOICE); and which
+   number the picture shows at these moments (in seconds): these films show it as 16 fields across the whole picture. */
+const copy = (p, file, moments = []) => p.evaluate(async ([b, moments]) => {
+  const E = HC.mp4, m = await E.open(new Blob([Uint8Array.from(atob(b), (c) => c.charCodeAt(0))])), o = { ...HC.splitter.small, dense: 1e6, least: 0, lean: 0 }, can = await E.able(m, o), x = await E.shrink(m, o), t = x.tracks[1], beeps = [], seen = [], all = new Uint8Array(await x.file.arrayBuffer()), round = (n) => Math.round(n * 100) / 100;
+  if (t) { let last = -9; for (let i = 0; i < t.n; i++) if (all[t.off[i]] === 255) { const at = t.dts[i] / t.scale + t.shift; if (at - last > 0.5) beeps.push(round(at)); last = at; } }
+  if (moments.length) { const v = document.createElement('video'), c = document.createElement('canvas'), pen = c.getContext('2d', { willReadFrequently: true }); c.width = 16; c.height = 1; v.muted = true; v.src = URL.createObjectURL(E.split(x, 1)[0].blob); await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = () => no(new Error('it can’t be played')); });
+    for (const at of moments) { v.currentTime = at; await new Promise((ok) => { v.onseeked = ok; }); await new Promise((ok) => setTimeout(ok, 60)); pen.drawImage(v, 0, v.videoHeight * 0.4, v.videoWidth, v.videoHeight * 0.2, 0, 0, 16, 1); const d = pen.getImageData(0, 0, 16, 1).data; let n = 0; for (let i = 0; i < 16; i++) if (d[i * 4] > 125) n |= 1 << i; seen.push(n); } }
+  return { from: m.codec, can: can.ok, was: round(m.end), is: round(x.end), had: m.tracks.length, has: x.tracks.length, sound: t ? String.fromCharCode(...t.stsd.subarray(20, 24)) : '', cuts: E.starts(x).map((s) => Math.round(s.t)), good: await E.check(x, E.split(x, 1)), beeps, seen };
+}, [fs.readFileSync(MEDIA(file)).toString('base64'), moments]);
+check('video splitter: the sound is made smaller and stays with its picture, and a track with nothing on it goes', async () => {
+  /* a beep every two seconds; the recorder wrote no sound at all from 3 to 5, so the one at 4 is missing, and the others are where they were */
+  const p = await visit('splitter'); await p.evaluate(VOICE); const r = await copy(p, 'gap.webm'); assert.deepEqual([r.sound, r.good, r.beeps.length], ['mp4a', true, 4]); [0, 2, 6, 8].forEach((t, i) => assert.ok(Math.abs(r.beeps[i] - t) < 0.06, `a beep at ${r.beeps[i]} instead of ${t}`)); assert.ok(Math.abs(r.is - 10) < 0.1, `${r.is} s`);
+  /* its silence goes on after the picture ends, and so does the last picture then */
+  const q = await copy(p, 'hush.webm'); assert.deepEqual([q.had, q.has, q.is], [2, 1, q.was]); assert.ok(q.is > 9.9); await p.done();
+}, 'once');
+check('video splitter: a recorder that writes only what changes: no picture that people look at gets lost', async () => {
+  /* Two pictures 1/60 of a second apart, then nothing for five seconds: the second one is the one that stays. */
+  const p = await visit('splitter'), r = await copy(p, 'paints.mp4', [2, 7, 12, 17]); assert.deepEqual([r.seen, r.good], [[1, 301, 601, 901], true]);
+  /* Trimmed while the screen stood still: the picture from before the cut is on screen until second 5. */
+  const t = await copy(p, 'trimmed.mp4', [0.02, 4.5]); assert.deepEqual([t.seen, t.good], [[19, 19], true]);
+  /* Two pictures in 100 seconds: there are places to cut all the same, because the first one comes again every half minute. */
+  const s = await copy(p, 'still.webm'); assert.deepEqual([s.cuts.slice(0, 3), s.good], [[30, 60, 90], true]); await p.done();
+}, 'once');
+check('video splitter: what browsers and their extensions record: raw H.264 in a WebM, VP9 in an MP4', async () => {
+  const p = await visit('splitter'); for (const [f, codec] of [['raw.webm', 'h264'], ['vp9.mp4', 'vp09'], ['browser.webm', 'vp09'], ['recorder.mkv', 'avc1'], ['pieces.mp4', 'avc1']]) { const r = await copy(p, f); assert.deepEqual([r.from, r.can, r.good], [codec, true, true], f); assert.ok(Math.abs(r.is - r.was) < 0.1, `${f}: ${r.is} of ${r.was} s`); }
+  const [n] = (await copy(p, 'raw.webm', [1])).seen; assert.ok(n > 6 && n < 13, `picture ${n} after a second, ten a second`); await p.done();
+}, 'once');
+/* The real worker, but its result waits until go() is called. */
+const HOLD = 'const W = window.Worker; window.Worker = class { constructor(u) { this.w = new W(u); this.w.onmessage = (e) => { if (e.data.done) window.go = () => this.onmessage(e); else this.onmessage(e); }; } postMessage(x) { this.w.postMessage(x); } terminate() { this.w.terminate(); } }; window.free = () => { window.Worker = W; };';
+check('video splitter: it can be stopped and started again, and works on while another page is open', async () => {
+  const p = await splitter('numbers.mp4', { limit: 60000, first: HOLD, until: '.vs-work' }); await p.waitForFunction(() => window.go); assert.match(await text(p, '.vs-work'), /\d+% · |Getting ready.*Leave this page open/); assert.equal(await p.getAttribute('.vs-bar', 'role'), 'progressbar'); assert.equal(await asks(p), true); await p.click('[data-vs="model:task"]'); assert.equal(await p.locator('.vs-work').count(), 1, 'choosing the model doesn’t disturb it'); assert.equal(await p.isVisible('#vs-save'), false);
+  await p.click('[data-vs="stop"]'); assert.match(await text(p, '.vs-verdict'), /Stopped\. No parts were made/); assert.equal(await asks(p), false); await p.evaluate(() => { const old = window.go; delete window.go; old(); }); await p.waitForTimeout(200); assert.equal(await p.locator('.vs-part').count(), 0, 'what comes too late is not wanted any more');
+  await p.click('[data-vs="start"]'); await p.waitForFunction(() => window.go); await p.evaluate(() => HC.go2('proof')); await on(p, 'proof'); assert.equal(await p.locator('.vs-ready').count(), 0); await p.evaluate(() => window.go()); await p.waitForSelector('.vs-ready'); assert.match(await text(p, '.vs-ready'), /Your recording is ready/); await p.click('.vs-ready'); await on(p, 'splitter'); await p.waitForSelector('.vs-part'); assert.equal(await p.locator('.vs-ready').count(), 0); await p.done();
+});
+check('video splitter: where it can’t be made smaller, it’s cut as it is, and the hub says what would help', async () => {
+  const NO = 'HC.mp4.able = async () => ({ ok: false, why: "tools" });', p = await splitter('numbers.mp4', { limit: 40000, first: NO }); assert.match(await text(p, '.vs-verdict'), /This browser can’t make it smaller.*Chrome or Edge.*original quality.*Same quality.*3 parts/); await choose(p, 'task'); const r = await numbers(p); assert.equal(r.seconds, 75); for (const [is, was] of r.out) assert.ok(Math.abs(is - was) <= 1, `picture ${is} where ${was} belongs`); await p.done();
+  const q = await splitter('numbers.mp4', { limit: 40000, first: NO + 'HC.splitter.most = 2;', until: '.vs-verdict .note' }); assert.doesNotMatch(await text(q, '.vs-verdict'), /original quality/); assert.equal(await q.isVisible('#vs-model'), false, 'nobody wants dozens of parts'); await q.done();
+  const BREAK = 'const W = window.Worker; window.Worker = class { constructor() { setTimeout(() => this.onmessage({ data: { ready: true } })); } postMessage() { setTimeout(() => this.onmessage({ data: { fail: "stuck" } }), 30); } terminate() {} }; window.free = () => { window.Worker = W; };', s = await splitter('numbers.mp4', { limit: 60000, until: '.vs-verdict .note.no', first: BREAK }); assert.match(await text(s, '.vs-verdict'), /stopped before the end.*Try again.*Same quality/); await s.evaluate(() => window.free()); await s.click('[data-vs="start"]'); await s.waitForFunction(() => /→/.test((document.querySelector('.vs-verdict .chip') || {}).textContent || '')); await s.done();
+  /* Stop, just while it's being cut as it is: nothing stays behind */
+  const t = await splitter('numbers.mp4', { limit: 60000, until: '.vs-work', first: BREAK + 'const C = HC.mp4.check; HC.mp4.check = async (...a) => { window.cutting = true; await new Promise((ok) => setTimeout(ok, 500)); return C(...a); };' }); await t.waitForFunction(() => window.cutting); await t.click('[data-vs="stop"]'); await t.waitForTimeout(800); await talk(t, 'de'); assert.match(await text(t, '.vs-verdict'), /Abgebrochen\. Es gibt noch keine Teile/); assert.equal(await t.isVisible('#vs-model'), false); assert.equal(await t.locator('.vs-cut').count(), 0); await t.done();
 });
 
 /* ---------- the walkthrough ---------- */

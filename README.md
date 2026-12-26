@@ -49,7 +49,8 @@ English holds the whole structure. German and Korean hold the same shape with on
 | The War Room's address | `links.warRoom` in `content/site.json` |
 | The tour | its stops in `src/tour.js`, its words in `content/<lang>/ui.mjs` → `tour`, in the same order |
 | Words of buttons and menus | `content/<lang>/ui.mjs` |
-| Rating check and Video splitter | words in `content/<lang>/tools.mjs`, rules in `src/check.js`, splitter in `src/splitter.js` |
+| Rating check | words in `content/<lang>/tools.mjs`, rules in `src/check.js` |
+| Video splitter | words in `content/<lang>/tools.mjs`. **The biggest a part may be: `splitter.max` in `content/site.json`**, in MB. The page is `src/splitter.js`, the work on the files `src/mp4.js`. |
 | What's new | `updates.items` in `content/<lang>/pages.mjs`, and `updated` in `content/site.json` |
 | Colours and layout | `src/styles.css`, first lines |
 | Drawings | `src/art.js` (honeycomb, bee), `src/mocks.js` (drawn screens of Gemini, GPT and the task) |

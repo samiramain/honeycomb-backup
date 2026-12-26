@@ -21,29 +21,25 @@ export default {
     }
   },
   splitter: {
-    drop: 'Choose your screen recording', dropFor: 'Now the recording of {m}', opening: 'Opening the recording…', sub: 'MP4 or MOV, any size: what a Mac or a Windows PC records.', choose: 'Choose the recording', orDrop: 'or drop it here',
-    limit: 'Upload limit', limitHint: 'Not sure? Keep {n}.', why: ['Stays on your device', 'Every second stays in', 'Nothing to install'],
-    yours: 'Your recording', change: 'Change', which: 'Which model is it?', whichHint: 'It only decides the file name, so you don’t mix the recordings up.',
-    fits: 'It already fits. Upload it as it is.', fitsText: '{a} is under {b}, so there’s nothing to do here.', splitAnyway: 'Split it anyway', lighter: 'Make it smaller',
-    tooBig: 'Too big for one upload', fitsOne: 'Fits in one upload', under: 'under {n}',
-    parts: 'It splits into **{n} parts**, each {u}.', one: 'In one piece it’s your own file: upload it as it is.', cantCut: 'It can’t be cut small enough as it is. Make it smaller instead.', about: 'A smaller copy would be about **{n}**.', cantCopy: 'A smaller copy can’t be made in this browser.', copyIs: 'The smaller copy is **{n}**, {u}.', onePiece: 'one file', nParts: '{n} parts', part: 'Part {n}',
-    exact: 'Your original is over the limit, but an exact copy of it fits in **one file**: same picture, same sound. Save the copy below and upload that one, not the original.', modeSmall: 'One smaller file', modeSame: 'Parts, same quality', modeExact: 'One file, same quality', exactTip: 'No need to make it smaller or to split it.', modeTip: 'One file is best where possible: it keeps the recording together. Split it only if the smaller copy is still too big.',
-    count: 'Parts', less: 'One part fewer', more: 'One part more', save: 'Save it', saveParts: 'Save the parts', download: 'Download', saved: 'Saved', play: 'Play', close: 'Close', range: '{a} to {b}', whole: 'One file',
-    offer: 'About {a} instead of {b}', offerText: 'The words stay readable and the sound isn’t touched. It takes a few minutes, on your own device.', make: 'Make it smaller', tryAgain: 'Try again', stop: 'Stop', work: 'Leave this page open and your screen on.', ready: 'Getting ready…', soon: 'Less than a minute left.', left: 'About {n} min left.',
-    checked: 'Checked: nothing is missing, {t} in all.', all: 'Save every part to a folder', allDone: 'They’re in a new folder, **{d}**, inside the one you chose.',
-    upload: 'Upload it', uploadText: 'In your task, open `Conversation Evidence`. For this model, choose `No shareable link — upload screen recording` and add {what}.', theFile: 'the file you saved here', theParts: 'the parts, part 1 first', leaveNone: 'Leave none out. If the field takes only one file, make the recording smaller instead, or ask the project team.',
-    again: 'Another recording?', readyTitle: 'Your smaller recording is ready', readyText: 'Open the Video splitter to save it',
+    drop: 'Choose your screen recording', dropFor: 'Now the recording of {m}', opening: 'Opening the recording…', sub: 'MP4, MOV, WebM or MKV, any size.', choose: 'Choose the recording', orDrop: 'or drop it here',
+    why: ['{max} per part at most', 'Clear names, in order', 'Stays on your device'],
+    yours: 'Your recording', change: 'Change', fits: 'It already fits', fitsText: '{a} is under {max}. Upload it as it is.',
+    working: 'Making it smaller', ready: 'Getting ready…', soon: 'Less than a minute left.', left: 'About {n} min left.', work: 'Leave this page open and your screen on.', stop: 'Stop', stopped: 'Stopped. No parts were made.', start: 'Start again', again: 'Try again',
+    parts: '**{k} parts**, each under {max}.', one: '**One file**, under {max}.', same: 'Same quality', exact: 'Your original is just too big, but an exact copy fits in **one file**. Save the copy below and upload that one, not the original.', mkv: 'Your task doesn’t take MKV files. So here it is as an **MP4**, with the same picture and sound. Upload this one, not the original.', cutOnly: 'Until then, here it is in parts of the original quality.',
+    which: 'Which model is it?', whichHint: 'It goes into the file names, so you don’t mix the recordings up.', whichNow: 'Choose one. Then you can save it.',
+    save: 'Save it', saveParts: 'Save the parts', all: 'Download all {k} parts', allSaved: 'All {k} parts are saved', allHint: 'Does your browser ask about several files? Choose “Allow”.', download: 'Download', saved: 'Saved', play: 'Play', close: 'Close', part: 'Part {k} of {n}', whole: 'One file', range: '{a} to {b}', checked: 'Checked: nothing is missing, {t} in all.',
+    upload: 'Upload it', uploadText: 'In your task, open `Conversation Evidence`. For this model, choose `No shareable link — upload screen recording` and add {what}.', theFile: 'the file you saved here', theParts: 'all parts, part 1 first', leaveNone: 'Leave none out. Does the field take only one file? Ask the project team before you submit.',
+    next: 'Another recording?', readyTitle: 'Your recording is ready', readyText: 'Open the Video splitter to save it',
     good: { h: 'Good to know', items: [
-      ['Which upload limit do I choose?', 'The guidelines don’t name one. Start with {n}, unless your task shows another limit. If an upload says the file is too big, choose a smaller limit. The hub remembers it.'],
-      ['Where does my recording go?', 'Nowhere. This page works on your own device. The recording leaves it only when you upload it to your task.'],
-      ['What does “One smaller file” change?', 'It makes a new copy with fewer pixels and pictures per second. The words stay readable. It works best in Chrome or Edge on a computer.'],
-      ['My recording is a WebM file.', 'This page can’t open WebM. Your task accepts WebM, so try to upload it as it is. Too big? Record again with your computer’s own recorder, or ask the project team.']
+      ['Can everything still be read?', 'Yes, the words stay sharp. Photos lose a little detail, and movement is a little less smooth. Play a part before you upload it, to be sure.'],
+      ['How many parts will it be?', 'As few as possible. Often 5 minutes or more fit into one part: the less moves on the screen, the longer a part can be. If the whole recording fits into {max}, you get just one file.'],
+      ['Where does my recording go?', 'Nowhere. This page works on your own device. The recording leaves it only when you upload it to your task.']
     ] },
     err: {
-      'not-video': ['This isn’t an MP4 or MOV video', 'Choose the screen recording itself. WebM files can’t be opened here.'], 'cut-short': ['This file isn’t complete', 'Its end is missing. Copy the recording again, then choose it here.'], 'no-picture': ['There’s only sound in this file', 'Choose the screen recording itself.'],
+      'not-video': ['The hub can’t open this file', 'Choose the screen recording itself: an MP4, MOV, WebM or MKV file.'], 'cut-short': ['This file isn’t complete', 'Its end is missing. Copy the recording again, then choose it here.'], 'no-picture': ['There’s only sound in this file', 'Choose the screen recording itself.'],
       gone: ['The hub can’t open this file any more', 'It may have been moved, or it’s still downloading. Choose it again.'], odd: ['This video can’t be opened here', 'It’s stored in an unusual way. Choose the file exactly as your computer saved it. Still stuck? Ask the project team.']
     },
-    cant: { tools: ['Making it smaller needs Chrome or Edge', 'Open the hub there, on a computer. Or split it: that works here.'], picture: ['It can’t be made smaller on this device', 'Try another computer with Chrome or Edge. Or split it: that works here.'], space: ['There isn’t enough room on this device', 'Free some space, then try again.'], broke: ['It stopped before the end', 'Keep the hub open and on screen while it works, then try again.'] },
-    bad: ['The parts didn’t add up', 'So they aren’t offered here. Choose the recording again. If it happens twice, ask the project team.'], noFolder: 'This browser can’t save to a folder here. Download the parts one by one.', noSave: 'That didn’t work. The disk may be full. Try another folder, or download the parts one by one.', noPlay: 'This browser can’t play this kind of video, but the file itself is fine.', viewer: 'This preview can’t save files. Open the hub’s website to save it.'
+    cant: { tools: ['This browser can’t make it smaller', 'Open the hub in Chrome or Edge on a computer. There it becomes a few small parts.'], picture: ['This device can’t make it smaller', 'Try another computer with Chrome or Edge. There it becomes a few small parts.'], broke: ['It stopped before the end', 'Keep the hub open and on screen while it works, then try again.'] },
+    noPlay: 'This browser can’t play this kind of video, but the file itself is fine.', viewer: 'This preview can’t save files. Open the hub’s website to save it.'
   }
 };

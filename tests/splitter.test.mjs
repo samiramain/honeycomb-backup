@@ -1,4 +1,5 @@
-// The Video splitter's engine (src/mp4.js) on two tiny recordings: npm test
+// The Video splitter's engine (src/mp4.js) on tiny recordings, one of each kind that people have: a phone's, a Mac's, OBS'
+// (MKV), an MP4 stored in pieces, and a browser's (WebM). Making a recording smaller needs a browser: tests/ui.cjs. npm test
 // tests/media/clips.json is what another program (ffprobe) finds in them: the start of the SHA-256 of every picture and
 // every piece of sound, in order. So these checks don't take the engine's own word for it.
 import { test } from 'node:test';
@@ -81,12 +82,19 @@ test('as few parts as keep each one under the limit; none at all when it can\'t 
     const fewer = E.split(m, p.length - 1);
     assert.ok(p.length === 1 || !fewer || fewer.some((x) => x.size > limit), 'one part fewer would not fit');
   }
-  /* Its heaviest second alone weighs more than this. */
-  assert.equal(E.fewest(m, size * 0.3), null);
-  /* A place to cut every second or so, 12 in all: 13 parts at most. */
-  assert.equal(E.split(m, 13).length, 13);
-  assert.equal(await E.check(m, E.split(m, 13)), true);
+  /* A place to cut every second or so, 12 in all: 13 parts at most. The heaviest of them is as small as a limit can be. */
+  const all = E.split(m, 13), heaviest = Math.max(...all.map((x) => x.size));
+  assert.equal(all.length, 13);
+  assert.equal(await E.check(m, all), true);
   assert.equal(E.split(m, 14), null);
+  assert.ok(E.fewest(m, heaviest).every((x) => x.size <= heaviest));
+  assert.equal(E.fewest(m, heaviest - 1), null);
+});
+
+test('parts are about the same size where that takes no extra part; and a part is hardly bigger than what is in it', async () => {
+  const m = await E.open(clip('phone.mp4')), size = m.file.size, two = E.fewest(m, size * 0.7).map((x) => x.size);
+  assert.equal(two.length, 2); assert.ok(Math.max(...two) / Math.min(...two) < 1.4, `${two}`);
+  for (const n of [2, 6, 13]) { const sum = E.split(m, n).reduce((a, x) => a + x.size, 0); assert.ok(sum - size < n * 6000, `${n} parts: ${sum - size} bytes more`); }
 });
 
 test('just over the limit: an exact copy can fit in one file where the original does not', async () => {
@@ -95,13 +103,36 @@ test('just over the limit: an exact copy can fit in one file where the original 
   assert.equal(await E.check(m, parts), true); assert.deepEqual([parts[0].from, parts[0].to], [0, m.end]);
   const q = await E.open(parts[0].blob); for (const [k, t] of q.tracks.entries()) assert.deepEqual(await samples(q, t), hashes(CLIPS['phone.mp4'].tracks[k]), `track ${k + 1}`);
 });
-test('a file that isn\'t a whole MP4 or MOV recording is refused, with the reason', async () => {
+test('a file that isn\'t a whole recording is refused, with the reason', async () => {
   const whole = clip('phone.mp4');
   await assert.rejects(E.open(new Blob(['Not a video at all, just some words in a text file.'])), (e) => code(e) === 'not-video');
   await assert.rejects(E.open(new Blob([])), (e) => code(e) === 'not-video');
   await assert.rejects(E.open(whole.slice(0, whole.size * 0.6)), (e) => code(e) === 'cut-short');
   const mov = clip('iphone.mov');
   await assert.rejects(E.open(mov.slice(0, mov.size - 4000)), (e) => code(e) === 'cut-short');
+  await assert.rejects(E.open(clip('recorder.mkv').slice(0, 400)), (e) => code(e) === 'cut-short');
+});
+test('a recorder that stopped suddenly: MKV, WebM and an MP4 in pieces keep everything up to there', async () => {
+  for (const name of ['recorder.mkv', 'browser.webm', 'pieces.mp4']) {
+    const file = clip(name), whole = await E.open(file), half = await E.open(file.slice(0, Math.round(file.size * 0.7)));
+    assert.ok(half.end > whole.end * 0.4 && half.end < whole.end * 0.95, `${name}: ${half.end} of ${whole.end} s`);
+    const got = await samples(half, half.tracks[0]), all = hashes(CLIPS[name].tracks[0]); assert.deepEqual(got, all.slice(0, got.length), name);
+    assert.equal(await E.check(half, E.split(half, 2)), true, name);
+  }
+});
+test('few pictures, stored out of order, at uneven times: every part lasts as long as it says', async () => {
+  const m = await E.open(clip('rare.mp4')); for (const n of [2, 3, 4, 6, 8]) assert.equal(await E.check(m, E.split(m, n)), true, `${n} parts`);
+});
+test('uncompressed sound: thousands of tiny pieces of one size need no list, so the parts stay small', async () => {
+  const m = await E.open(clip('plain.mov')), parts = E.split(m, 2), sum = parts.reduce((a, x) => a + x.size, 0); assert.equal(await E.check(m, parts), true); assert.ok(sum < m.file.size * 1.1, `${sum} of ${m.file.size} bytes`);
+});
+test('an MKV is told from a WebM: the task takes only one of them', async () => {
+  assert.deepEqual([(await E.open(clip('recorder.mkv'))).kind, (await E.open(clip('browser.webm'))).kind, (await E.open(clip('phone.mp4'))).kind], ['matroska', 'webm', undefined]);
+});
+test('when most of a file is stored in a way the engine doesn\'t know, it says so and doesn\'t lose it without a word', async () => {
+  /* The beginning of an ordinary MP4, and behind it two megabytes of pictures that no list mentions. */
+  const file = clip('phone.mp4'), more = new Uint8Array(2e6 + 8); new DataView(more.buffer).setUint32(0, more.length); more.set([...'mdat'].map((c) => c.charCodeAt(0)), 4);
+  await assert.rejects(E.open(new Blob([file, more])), (e) => code(e) === 'odd');
 });
 
 test('the check before the parts are offered catches a missing part and a changed picture', async () => {
