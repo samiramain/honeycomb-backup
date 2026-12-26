@@ -1,6 +1,6 @@
 {
   "name": "Honeycomb Hub",
-  "updated": "2026-12-25",
+  "updated": "2026-12-26",
   "url": "https://jp-999.github.io/honeycomb/",
   "links": {
     "guidelines": { "label": "Official Honeycomb guidelines", "url": null },
@@ -49,6 +49,10 @@
     "pictures": ["gpt-text-1", "gpt-text-2", "gpt-text-3"],
     "pages": ["not-available", "task"],
     "answers": ["neon-missing", "shopping-on", "shopping-fails"]
+  },
+  "splitter": {
+    "about": "The Video splitter. max: how big a part may be at most, in MB; the page and its words follow this number. The recording is only cut, so its quality stays the same. fewer: with more parts than this, the page also offers to make the recording smaller, for fewer parts. 0: it never does.",
+    "max": 10, "fewer": 10
   },
   "feedback": {
     "about": "Honeycomb feedback only. Use this project’s dedicated Google Form submission URL and the entry key for its single paragraph question. Keep the form editor and response sheet private. See support/README.md.",

@@ -117,6 +117,7 @@ export default {
   updates: {
     title: 'Was ist neu', summary: 'Änderungen am Projekt und an diesem Hub, das Neueste zuerst.',
     items: [
+      { t: 'Ein besserer Video-Teiler', d: 'Leg deine Aufnahme ab, und der [Video-Teiler](splitter) schneidet sie in Teile von höchstens 10 MB, jeder mit einem klaren Namen. Die Qualität bleibt gleich.' },
       { t: 'Neon und Shopping Research: ein bekanntes Problem', d: 'Manche Konten können eines davon noch nicht nutzen. Bei jedem Öffnen des Hubs sagt dir eine Nachricht, was du tun kannst, bis das Problem behoben ist.' },
       { t: 'Ein Rundgang, der War Room und ein Feedback-Knopf', d: 'Mach den Rundgang von einer Minute: Er startet beim [Onboarding](onboarding). In den [War Room](war-room) kommst du mit einem Klick. Und Feedback geht jetzt von jeder Seite aus.' },
       { t: 'Gemini Agent hat eine eigene Seite', d: 'Neu: [So öffnest du Gemini Agent](gemini-agent), Schritt für Schritt.' },
@@ -193,7 +194,7 @@ export default {
       { title: 'Privates verdecken, Beweise zeigen', do: ['Verdecke Passwörter, E-Mails, Zahlungs- und Steuerdaten und andere persönliche Angaben.', 'Lass Modell, Modus und Unterhaltung lesbar.', 'Nimm pro Feld ein Bild: PNG, JPEG oder WebP.'], dont: ['Den oberen Teil der Seite oder die Modellauswahl abschneiden.', 'Ein Bild von einem Modell im Feld eines anderen verwenden.'] }
     ]
   },
-  splitter: { title: 'Video-Teiler', summary: 'Ist deine Bildschirmaufnahme zu groß zum Hochladen? Mach sie hier kleiner oder teile sie auf. Sie verlässt nie dein Gerät.' },
+  splitter: { title: 'Video-Teiler', summary: 'Ist deine Bildschirmaufnahme zu groß zum Hochladen? Leg sie hier ab, und du bekommst kleine Teile mit klaren Namen, in gleicher Qualität. Sie verlässt nie dein Gerät.' },
 
   compare: {
     title: 'Welches Modell war besser?', nav: 'Besser oder gleich', summary: 'Vergleich, was die Modelle dir wirklich geliefert haben, nicht, wen du vorn erwartet hast.',
@@ -355,7 +356,7 @@ export default {
     blocks: [
       { title: 'So nimmst du auf', items: ['Prüfe **vor dem Start**, ob die App einen Share-Button hat.', 'Nein? Starte zuerst die Bildschirmaufnahme und öffne dann den neuen Chat.', 'Zeig das ausgewählte Modell und den Modus, den ersten Prompt, jede Nachricht und Antwort und das Ende.', 'Wähle unter `Conversation Evidence` die Option `No shareable link — upload screen recording`.', 'Lade die Videodatei hoch: MP4, WebM oder QuickTime (MOV).'] },
       { do: ['Die Schrift muss lesbar sein, Modell und Modus müssen im Bild sein.', 'Lade trotzdem beide Screenshots hoch. Ein Video ersetzt sie nicht.'], dont: ['Die Adresse oben aus dem Browser, eine Startseite oder den Link zu einer Videoseite einfügen.', 'Nur die letzte Antwort hochladen.'] },
-      { title: 'Die Datei ist zu groß?', text: 'Der [Video-Teiler](splitter) macht sie kleiner, auf deinem eigenen Gerät.' },
+      { title: 'Die Datei ist zu groß?', text: 'Der [Video-Teiler](splitter) macht kleine Teile daraus, auf deinem eigenen Gerät.' },
       { title: 'Du hast nicht von Anfang an aufgenommen?', text: 'Dann ist der Nachweis nicht vollständig. Melde dich beim Projektteam, bevor du abschickst. Nimm stattdessen keinen privaten Link.' }
     ]
   },

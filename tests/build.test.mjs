@@ -124,11 +124,12 @@ test('no Share button: record from choosing the model to the end, and still take
     for (const n of ['rFirst', 'rGoal']) assert.ok(lang.en.pages.run.helper.nodes[n].links.some((x) => x.route === 'no-share-link') && N[n].links.length === lang.en.pages.run.helper.nodes[n].links.length, `${l} ${n}`);
   }
 });
-test('the checklist and the splitter’s tip say what the task really asks for', () => {
+test('the checklist and the splitter say what the task really asks for', () => {
   const shots = (l) => lang[l].pages.checklist.blocks[0].items[6].text;
   assert.match(shots('de'), /zwei eigene Screenshots.*Auswahl.*Unterhaltung/); assert.match(shots('en'), /selection screenshot, conversation screenshot/); assert.match(shots('ko'), /선택 화면 스크린샷, 대화 스크린샷/);
-  const tip = (l) => lang[l].tools.splitter.modeTip; assert.match(tip('en'), /where possible/); assert.match(tip('de'), /Wenn es geht/); assert.match(tip('ko'), /가능하면/);
-  for (const l of LANGS) assert.doesNotMatch(tip(l), /task asks|Aufgabe fragt|Aufgabe verlangt|요구/, l);
+  /* No part may be left out, and the size of a part stands in one place only: the words follow it. */
+  assert.equal(site.splitter.max, 10); const S = (l) => lang[l].tools.splitter; assert.match(S('en').leaveNone, /Leave none out/); assert.match(S('de').leaveNone, /Lass keinen Teil weg/); assert.match(S('ko').leaveNone, /하나도 빠뜨리지/);
+  for (const l of LANGS) { assert.doesNotMatch(JSON.stringify(S(l)), /\d+ ?[MG]B/, l); for (const k of ['fitsText', 'sameParts', 'parts', 'one']) assert.match(S(l)[k], /\{max\}/, `${l} ${k}`); assert.match(S(l).why[0], /\{max\}/, l); }
 });
 test('the walkthrough’s other model is only for the demo: said on the page and under each of its clips', () => {
   const DEMO = { en: /[Oo]nly for th(e|is) demo/, de: /[Nn]ur für (die|diese) Demo/, ko: /시연/ }, NEVER = { en: /never/, de: /nie/, ko: /대신할 수 없습니다|뜻이 아닙니다/ };
