@@ -76,8 +76,8 @@ export default {
       do: ['**Vergleichen**: Welches Modell war besser, oder in welcher Reihenfolge?', '**Outcome**: Hat `Task` oder Gemini Agent das Ziel erreicht?', '**Driver**: Was war sein Hauptproblem?', '**Kommentar**: Warum, in 2 bis 4 Sätzen. Nur was die Chats zeigen, und keine Shops, Händler oder Webseiten.'],
       note: { text: 'Trag alles zuerst im [Bewertungs-Check](rating-check) ein. Er sagt dir, ob alles zusammenpasst.' },
       picture: { alt: 'Die Seite Comparative Ratings mit allen Feldern', caption: 'Was in diesem Bild ausgewählt ist, sind nur Platzhalter.' },
-      more: ['Beurteile, was wirklich passiert ist. Gewinnen und das Ziel erreichen sind zwei verschiedene Fragen.', 'In den Kommentar passen 50 bis 1.500 Zeichen.', 'Für die Rubric vergibst du keine eigenen Punkte.'],
-      links: [{ label: 'Besser oder gleich' }, { label: 'Outcome' }, { label: 'Driver' }, { label: 'Kommentar' }]
+      more: ['Beurteile, was wirklich passiert ist. Gewinnen und das Ziel erreichen sind zwei verschiedene Fragen.', 'In den Kommentar passen 50 bis 1.500 Zeichen.', 'Für die Rubric vergibst du keine eigenen Punkte.', 'Eine „Critical“-Meldung, obwohl deine Bewertung stimmt? Du kannst sie verwerfen: Klick daneben auf `Invalid`, den Daumen nach unten.'],
+      links: [{ label: '„Critical“-Meldung?' }, { label: 'Besser oder gleich' }, { label: 'Outcome' }, { label: 'Driver' }, { label: 'Kommentar' }]
     },
     submit: {
       short: 'Abschicken', title: 'Abschicken',

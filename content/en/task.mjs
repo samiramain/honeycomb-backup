@@ -89,8 +89,8 @@ export default {
       note: { tone: 'tip', text: 'Enter it all in the [Rating check](rating-check) first. It tells you whether everything fits together.' },
       picture: { shot: 'rating', alt: 'The page Comparative Ratings with all its fields', caption: 'The selections in this picture are only placeholders.' },
       clip: 'ratings',
-      more: ['Judge what really happened. Winning and reaching the goal are two different questions.', 'The comment takes 50 to 1,500 characters.', 'You don’t give separate scores for the rubric.'],
-      links: [{ label: 'Better or tie', route: 'compare' }, { label: 'Outcome', route: 'outcome' }, { label: 'Drivers', route: 'drivers' }, { label: 'Comment', route: 'comment' }]
+      more: ['Judge what really happened. Winning and reaching the goal are two different questions.', 'The comment takes 50 to 1,500 characters.', 'You don’t give separate scores for the rubric.', 'A “Critical” message although your ratings are right? You can dismiss it: click `Invalid`, the thumbs down beside it.'],
+      links: [{ label: 'A “Critical” message?', route: 'troubleshooting/critical-error' }, { label: 'Better or tie', route: 'compare' }, { label: 'Outcome', route: 'outcome' }, { label: 'Drivers', route: 'drivers' }, { label: 'Comment', route: 'comment' }]
     },
     submit: {
       name: 'All steps complete', short: 'Submit', title: 'Submit',

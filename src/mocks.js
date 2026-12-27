@@ -75,6 +75,12 @@
       `<div class="tk-p">${line(46, true)}${line(78)}${line(66)}${line(38, true)}${line(58)}<p class="tk-tag"><i></i><span>AI helper is working here</span><b>Stop</b>${n(2)}</p></div>${n(3)}`);
   }
 
+  /* A message of the AI linter on a page of the task, and the button that dismisses it. Its words are the real ones, so people
+     can compare them with their screen. */
+  function flag() {
+    return `<div class="mock flg" lang="en"><p class="fl-h"><i></i><b>Critical (1)</b></p><div class="fl-b"><p><b>GAS Outcome And Driver Consistency Both Task Types</b><span>FAIL: Provide the applicable variant and focal model, comparison or rank context, applicable outcome, primary driver…</span></p><span class="fl-x hi">${I('thumb', 17)} Invalid</span></div></div>`;
+  }
+
   /* Five messages at most: a row of cells that fills up. */
   function turns(o) {
     const w = o.words || HC.D.ui.turns;
@@ -87,7 +93,7 @@
     return `<div class="mock dsh"><b>Outlier</b><nav>${['Home', 'Marketplace', 'Earnings', 'Missions', 'Quality', 'Playground'].map((x) => `<span${on[x] ? ' class="on"' : ''}>${x}${mk(on[x])}</span>`).join('')}</nav><span class="dsh-me">${I('users', 16)}${mk(5)}</span></div>`;
   }
 
-  const KINDS = { gemini, gpt, accounts, scenario, chat, share, takeover, turns, dash };
+  const KINDS = { gemini, gpt, accounts, scenario, chat, share, takeover, flag, turns, dash };
   HC.mock = (kind, o) => (KINDS[kind] ? KINDS[kind](o || {}) : '');
   HC.mockKinds = Object.keys(KINDS);
 })(window);

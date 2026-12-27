@@ -44,7 +44,7 @@
   };
 
   /* The holiday season: a small red note, for as long as content/site.json → season says. */
-  HC.season = () => { const n = new Date(), day = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`, Y = HC.site.season; return day >= Y.from && day <= Y.to ? `<aside class="xmas" role="note"><i class="xm-l" aria-hidden="true"></i>${HC.art.santa()}<p><b>${we('seasonT')}</b> ${we('season')}</p></aside>` : ''; };
+  HC.season = () => { const day = HC.today(), Y = HC.site.season; return day >= Y.from && day <= Y.to ? `<aside class="xmas" role="note"><i class="xm-l" aria-hidden="true"></i>${HC.art.santa()}<p><b>${we('seasonT')}</b> ${we('season')}</p></aside>` : ''; };
 
   HC.addBlock('qms', () => '<div class="qm-host" data-qm="all"></div>');
   HC.addBlock('qmnow', () => '<div class="qm-host" data-qm="now"></div>');

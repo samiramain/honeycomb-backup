@@ -1,9 +1,9 @@
 // Quick self-help: the questions people ask, in their words, and the answers the team stands behind. Nothing is generated.
-//   e(id, topic, question, 'other ways to say it | …', answer, [pages it opens; the first is the main button])
+//   e(id, topic, question, 'other ways to say it | …', answer, [pages it opens; the first is the main button], a drawing of src/mocks.js)
 // Answers: **bold**, `labels from the task`, and lines starting with "- " or "1. " for lists. Never rename an id: it is the
 // link to the answer. content/de/faq.mjs and content/ko/faq.mjs hold the same ids in German and Korean.
 const list = [];
-const e = (id, topic, q, ph, a, links) => list.push({ id, topic, q, ph: ph.split('|').map((x) => x.trim()).filter(Boolean), a, links });
+const e = (id, topic, q, ph, a, links, mock) => list.push({ id, topic, q, ph: ph.split('|').map((x) => x.trim()).filter(Boolean), a, links, mock });
 
 /* ---------- models and modes ---------- */
 e('neon-missing', 'setup', 'Neon isn’t there, or it shows a lock. What do I do?', 'neon missing | neon locked | cant select neon | neon not available | neon unavailable | no neon in the list | deeper analysis locked | use flash instead of neon | another model instead of neon', 'Check that you’re signed in with the **main** Google account from your task, not your own. Then look again in a new chat.\n\nStill missing or locked? **Stop and contact the project team.** Don’t use another Gemini model instead.', ['not-available/q-neon']);
@@ -95,8 +95,8 @@ e('brands', 'rate', 'Can I name shops, brands or websites in my comment?', 'bran
 e('rival-problems', 'rate', 'Do I list the other models’ problems?', 'competitor issues | rate the other model | problems of gpt', 'No. Mention them in the comparison if they explain your choice. The outcome and the drivers are only about `Task` or Gemini Agent.', ['comment']);
 e('rubric-score', 'rate', 'Do I score the rubric?', 'rubric points | rate rubric | yes no rubric', 'No. Use its checks to judge the result, but there’s no separate score.', ['glossary']);
 
-/* Only while its message is on: content/site.json → notice, critical-error. */
-e('critical-error', 'rate', 'Step 9 shows a “Critical” error. What do I do?', 'critical error | error in step 9 | gas outcome and driver consistency both task types | gas fail | gas error | outcome and driver consistency | fail provide the applicable variant and focal model | comparison or rank context | comparative ratings error | error blocks my rating | cant submit because of an error | task expired because of the error | leave the task on pause', 'Is it `GAS Outcome And Driver Consistency Both Task Types`? The team knows about it and has reported it to the admins.\n\n1. **Leave your task on pause**, even if the protected pause time is over.\n2. Did your task expire because of it? Message **one** QM in chat with your **task ID**.', ['qm-team']);
+/* Fixed on 26 December 2026: people can dismiss the message themselves. */
+e('critical-error', 'rate', 'Step 9 shows a “Critical” error. What do I do?', 'critical error | error in step 9 | gas outcome and driver consistency both task types | gas fail | gas error | outcome and driver consistency | fail provide the applicable variant and focal model | comparison or rank context | comparative ratings error | error blocks my rating | cant submit because of an error | task expired because of the error | task on pause because of the error | is the critical error fixed | linter error | ai linter | dismiss the message | dismiss the flag | invalid button | thumbs down', 'Is it `GAS Outcome And Driver Consistency Both Task Types`? **That’s fixed: you can dismiss it now.**\n\n1. Check that your outcome and your driver are really filled in.\n2. Click `Invalid`, the thumbs down beside the message.\n3. Go on, and submit your task.\n\nYou left a task on pause because of it? You can go on. Did one expire? Message **one** QM in chat with your **task ID**. The message doesn’t go away? Ask a QM, best in the War Room.', ['rating-check', 'qm-team'], 'flag');
 
 /* ---------- platform and help ---------- */
 e('traceability', 'help', 'Can I change anything under Traceability?', 'edit scenario | source row | cuj jtbd | read only', 'No. Leave the scenario and everything under `Traceability` as it is.', ['task/scenario']);
@@ -112,7 +112,7 @@ export default {
     { id: 'setup', label: 'Models & modes', icon: 'window' }, { id: 'accounts', label: 'Accounts & money', icon: 'lock' }, { id: 'chat', label: 'The conversation', icon: 'chat' },
     { id: 'proof', label: 'Proof & files', icon: 'camera' }, { id: 'rate', label: 'Rating', icon: 'star' }, { id: 'help', label: 'Platform & help', icon: 'help' }
   ],
-  popular: ['critical-error', 'sent-back', 'ai-tools', 'record-all', 'dots-age', 'stuck', 'which-account', 'none', 'too-big', 'neon-missing'],
+  popular: ['sent-back', 'ai-tools', 'record-all', 'critical-error', 'dots-age', 'stuck', 'which-account', 'none', 'too-big', 'neon-missing'],
   examples: ['neon locked', 'no share button', 'stuck for 10 minutes', 'which driver'],
   /* Groups of words that find each other. */
   synonyms: [

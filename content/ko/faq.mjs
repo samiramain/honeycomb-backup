@@ -93,8 +93,8 @@ e('brands', '코멘트에 쇼핑몰, 브랜드, 웹사이트 이름을 써도 �
 e('rival-problems', '다른 모델의 문제도 나열하나요?', '경쟁 모델 문제 | 다른 모델 평가 | gpt 문제', '아니요. 선택한 이유를 설명할 때만 비교 안에서 언급하세요. Outcome과 Driver는 `Task`나 Gemini Agent에 대한 것뿐입니다.');
 e('rubric-score', '채점 기준에 점수를 매기나요?', '루브릭 점수 | 기준 평가 | 예 아니요 루브릭', '아니요. 그 항목으로 결과를 판단하되, 따로 점수를 매기지는 않습니다.');
 
-/* 이 알림이 켜져 있는 동안만 나옵니다: content/site.json → notice, critical-error. */
-e('critical-error', '9단계에 “Critical” 오류가 나와요. 어떻게 하나요?', 'critical 오류 | 크리티컬 오류 | 치명적 오류 | 9단계 오류 | critical error | gas 오류 | gas fail | gas outcome and driver consistency | outcome driver consistency 오류 | comparative ratings 오류 | 오류 때문에 제출이 안 돼요 | 오류 때문에 작업이 만료됐어요 | 작업 일시 정지로 두기', '`GAS Outcome And Driver Consistency Both Task Types`인가요? 팀에서 이 오류를 알고 있으며, 관리자에게 이미 알렸습니다.\n\n1. 보호되는 일시 정지 시간이 끝났더라도 **작업을 일시 정지 상태로 두세요**.\n2. 이 오류 때문에 작업이 만료되었나요? QM **한 명**에게 채팅으로 **작업 ID**를 보내세요.');
+/* 2026년 12월 26일에 해결됨: 이제 메시지를 직접 없앨 수 있습니다. */
+e('critical-error', '9단계에 “Critical” 오류가 나와요. 어떻게 하나요?', 'critical 오류 | 크리티컬 오류 | 치명적 오류 | 9단계 오류 | critical error | gas 오류 | gas fail | gas outcome and driver consistency | outcome driver consistency 오류 | comparative ratings 오류 | 오류 때문에 제출이 안 돼요 | 오류 때문에 작업이 만료됐어요 | 오류 때문에 작업 일시 정지 | critical 오류 해결됐나요 | linter 오류 | 린터 오류 | ai linter | 메시지 없애기 | 오류 메시지 지우기 | invalid 버튼 | 엄지손가락 아래', '`GAS Outcome And Driver Consistency Both Task Types`인가요? **해결되었습니다. 이제 이 메시지를 직접 없앨 수 있습니다.**\n\n1. Outcome과 Driver를 빠짐없이 골랐는지 확인하세요.\n2. 메시지 옆의 `Invalid`(엄지손가락 아래 표시)를 누르세요.\n3. 이어서 작업을 제출하세요.\n\n이 오류 때문에 작업을 일시 정지해 두었나요? 이제 계속해도 됩니다. 작업이 만료되었나요? QM **한 명**에게 채팅으로 **작업 ID**를 보내세요. 메시지가 없어지지 않나요? QM에게 물어보세요. War Room이 가장 좋습니다.');
 
 /* ---------- 플랫폼과 도움 ---------- */
 e('traceability', 'Traceability 아래의 내용을 바꿔도 되나요?', '시나리오 수정 | source row | cuj jtbd | 읽기 전용', '아니요. 시나리오와 `Traceability` 아래의 모든 내용을 그대로 두세요.');

@@ -5,9 +5,6 @@
   const HC = root.HC = {};
   const ALL = JSON.parse(doc.getElementById('hub-data').textContent);
   HC.site = ALL.site;
-  /* A message in the pop-up can bring an answer of its own (content/site.json → notice, own). It goes when the message goes. */
-  const over = HC.site.notice.items.filter((x) => !x.on && x.own).map((x) => x.own);
-  if (over.length) Object.keys(ALL.lang).forEach((l) => { const F = ALL.lang[l].faq; F.entries = F.entries.filter((e) => over.indexOf(e.id) < 0); F.popular = F.popular.filter((id) => over.indexOf(id) < 0); });
   HC.variant = doc.documentElement.getAttribute('data-variant') || 'web';
 
   HC.$ = (s, el) => (el || doc).querySelector(s);
@@ -49,6 +46,9 @@
   };
   HC.te = (path, vars) => HC.esc(HC.t(path, vars));
   HC.date = (iso, short) => { const d = new Date(iso + 'T12:00:00'); return isNaN(d) ? iso : d.toLocaleDateString({ en: 'en-GB', de: 'de-DE', ko: 'ko-KR' }[HC.lang], short ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' }); }; /* short: without the year */
+
+  /* Today on the visitor's own calendar, as in content/site.json: 2027-01-03. */
+  HC.today = () => { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`; };
 
   /* Text may hold **bold**, `a label as the task writes it` and [a link](page) or [a link](page/section). */
   HC.rich = (s) => HC.esc(s)
@@ -132,6 +132,7 @@
     folder: '<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2.2 2.5h8.3A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/>',
     file: '<path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5"/><path d="M8.5 13h7M8.5 16.5h5"/>',
     globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/>',
+    thumb: '<path d="M8 3.5h9.2a2.3 2.3 0 0 1 2.2 1.7l1.4 5.5A2.3 2.3 0 0 1 18.600 13.500H14.500l.8 4.300a2.200 2.200 0 0 1-2.150 2.600L8 12.500z"/><path d="M8 3.500H4.500a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1H8"/>',
     pause: '<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>',
     eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
     window: '<rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M3 9h18"/><path d="M6 6.8h.01M8.5 6.8h.01"/>',

@@ -85,17 +85,17 @@ test('QM team: the hours as posted, once for every language, with nothing made u
 });
 test('the notice: what the QM team announced, in every language, each message with its own switch', () => {
   const N = site.notice, T = 'https://community.outlier.ai/t/', by = Object.fromEntries(N.items.map((x) => [x.id, x])), W = (l, id) => lang[l].notice.items[id];
-  assert.match(N.date, /^20\d\d-\d\d-\d\d$/); assert.equal(N.thread, T + 'about-shopping-research-gas-fail/2993857'); assert.equal(by['two-models'].thread, T + 'gemini-neon-shopping-research/2993681'); for (const x of N.items) assert.equal(typeof x.on, 'boolean', x.id);
+  assert.match(N.date, /^20\d\d-\d\d-\d\d$/); assert.equal(N.page, 'checklist'); assert.equal(by['two-models'].thread, T + 'about-shopping-research-gas-fail/2993857'); assert.equal(by['two-models'].post, T + 'gemini-neon-shopping-research/2993681'); for (const x of N.items) assert.equal(typeof x.on, 'boolean', x.id);
   const SAYS = {
     'ai-tools': {
       en: [/no AI tools that control your browser/, /Strictly forbidden\*\* while you run or record a task/, /Claude in Chrome or any “agent” extension/, /automation tools/, /Type every message yourself\*\*, and do and record every run yourself/, /the task gets sent back/, /Repeated cases may lead to removal from the project/, /run\/agents/],
-      de: [/keine KI-Tools im Browser.*, die deinen Browser steuern/, /Streng verboten\*\* bei Durchlauf und Aufnahme/, /Claude in Chrome oder jede „Agent“-Erweiterung/, /Automatisierungstools/, /Tipp jede Nachricht selbst\.\*\* Auch Durchlauf und Aufnahme machst du selbst/, /kommt die Aufgabe zurück/, /Wiederholte Fälle können zum Ausschluss aus dem Projekt führen/, /run\/agents/],
+      de: [/Keine KI darf deinen Browser steuern/, /Erweiterungen, die deinen Browser steuern/, /Streng verboten\*\* bei Durchlauf und Aufnahme/, /Claude in Chrome oder jede „Agent“-Erweiterung/, /Automatisierungstools/, /Tipp jede Nachricht selbst\.\*\* Auch Durchlauf und Aufnahme machst du selbst/, /kommt die Aufgabe zurück/, /Wiederholte Fälle können zum Ausschluss aus dem Projekt führen/, /run\/agents/],
       ko: [/브라우저를 조작하는 AI 도구 금지/, /실행할 때도, 녹화할 때도 \*\*엄격히 금지됩니다/, /Claude in Chrome이나 그 밖의 “agent” 확장 프로그램/, /자동화 도구/, /모든 메시지를 직접 입력하고\*\*, 모든 실행과 녹화도 직접/, /작업이 반려됩니다/, /여러 번 반복되면 프로젝트에서 제외될 수 있습니다/, /run\/agents/]
     },
     'critical-error': {
-      en: [/step 9/, /Comparative Ratings/, /reported it to the admins/, /Leave your task on pause\*\*, even if the protected pause time is over/, /expire because of it\?\*\* Message \*\*one\*\* QM in chat with your \*\*task ID/],
-      de: [/Schritt 9/, /Comparative Ratings/, /den Admins gemeldet/, /Lass deine Aufgabe auf Pause\*\*, auch wenn die geschützte Pausenzeit vorbei ist/, /deswegen abgelaufen\?\*\* Schreib \*\*einem\*\* QM im Chat und nenn deine \*\*Aufgaben-ID/],
-      ko: [/9단계/, /Comparative Ratings/, /관리자에게 이미 알렸습니다/, /보호되는 일시 정지 시간이 끝났더라도 \*\*작업을 일시 정지 상태로 두세요/, /작업이 만료되었나요\?\*\* QM \*\*한 명\*\*에게 채팅으로 \*\*작업 ID/]
+      en: [/Fixed: the “Critical” error in step 9/, /You can dismiss it now/, /Invalid`, the thumbs down beside the message/, /on pause because of it\? You can go on/],
+      de: [/Behoben: der „Critical“-Fehler in Schritt 9/, /kannst die Meldung jetzt verwerfen/, /Invalid`, den Daumen nach unten/, /auf Pause gelassen\? Du kannst weitermachen/],
+      ko: [/해결됨: 9단계의 “Critical” 오류/, /직접 없앨 수 있습니다/, /Invalid`\(엄지손가락 아래 표시\)/, /일시 정지해 두었나요\? 이제 계속해도 됩니다/]
     },
     'sent-back': {
       en: [/sent back/, /latest reviews.*eight mistakes/, /before you start and before you submit/, /All eight in detail/], de: [/zurückkommen/, /letzten Prüfungen.*acht Fehler/, /bevor du anfängst und bevor du abschickst/, /Alle acht im Detail/], ko: [/반려/, /최근 검토.*여덟 가지 실수/, /시작하기 전에, 그리고 제출하기 전에/, /여덟 가지 자세히 보기/]
@@ -109,12 +109,19 @@ test('the notice: what the QM team announced, in every language, each message wi
   for (const l of LANGS) for (const id of Object.keys(by)) { const t = texts(W(l, id)).map((x) => x[1]).join(' '); for (const r of SAYS[id][l]) assert.match(t, r, `${l} ${id}`); for (const k of ['t', 'd', ...(by[id].pages.length + by[id].answers.length ? ['now', 'nowD', 'what'] : [])]) assert.ok(W(l, id)[k], `${l} ${id} ${k}`); }
   for (const [l, r] of Object.entries({ en: /every time you open the hub/, de: /bei jedem Öffnen des Hubs/, ko: /허브를 열 때마다/ })) assert.match(lang[l].notice.foot, r);
   for (const [l, r] of Object.entries({ en: /all sections of this hub\*\* before and while you work/, de: /alle Bereiche dieses Hubs an\*\*, vor der Arbeit und währenddessen/, ko: /작업 전에도, 작업 중에도 \*\*이 허브의 모든 메뉴를/ })) assert.match(lang[l].notice.last, r);
-  /* The error, word for word as the task shows it and the team quoted it: people compare it with their screen. Its answer says the same as the message. */
-  const NAME = 'GAS Outcome And Driver Consistency Both Task Types', TASK = { en: /on pause<\/strong>, even if the protected pause time is over.*<strong>one<\/strong> QM in chat with your <strong>task ID/s, de: /auf Pause<\/strong>, auch wenn die geschützte Pausenzeit vorbei ist.*<strong>einem<\/strong> QM im Chat und nenn deine <strong>Aufgaben-ID/s, ko: /보호되는 일시 정지 시간이 끝났더라도 <strong>작업을 일시 정지 상태로 두세요.*<strong>한 명<\/strong>에게 채팅으로 <strong>작업 ID/s };
-  for (const l of LANGS) { assert.deepEqual(W(l, 'critical-error').say, ['`' + NAME + '`', '`FAIL: Provide the applicable variant and focal model, comparison or rank context, applicable outcome, primary driver…`'], l); assert.ok(answer(l, 'critical-error').includes(NAME), l); assert.match(answer(l, 'critical-error'), TASK[l], l); }
-  assert.equal(by['critical-error'].own, 'critical-error'); assert.equal(lang.en.faq.popular[0], 'critical-error');
+  /* The error in step 9 is fixed. Its answer names it as the task does, says how to dismiss it and shows the button; the old advice is nowhere left. */
+  const NAME = 'GAS Outcome And Driver Consistency Both Task Types', DO = { en: /fixed: you can dismiss it now.*Invalid<\/span>, the thumbs down beside the message.*You can go on.*<strong>one<\/strong> QM in chat with your <strong>task ID/s, de: /behoben: Du kannst die Meldung jetzt verwerfen.*Invalid<\/span>, den Daumen nach unten.*Du kannst weitermachen.*<strong>einem<\/strong> QM im Chat und nenn deine <strong>Aufgaben-ID/s, ko: /해결되었습니다. 이제 이 메시지를 직접 없앨 수 있습니다.*Invalid<\/span>\(엄지손가락 아래 표시\).*계속해도 됩니다.*<strong>한 명<\/strong>에게 채팅으로 <strong>작업 ID/s };
+  const PAUSE = { en: /leave (your|the) task on pause/i, de: /[Ll]ass(t)? (deine|die) Aufgabe auf Pause/, ko: /일시 정지 상태로 두/ }, E = (l) => lang[l].faq.entries.find((e) => e.id === 'critical-error');
+  for (const l of LANGS) {
+    assert.ok(answer(l, 'critical-error').includes(NAME), l); assert.match(answer(l, 'critical-error'), DO[l], l); assert.equal(E(l).mock, 'flag');
+    const all = [...WORDS.flatMap((n) => texts(lang[l][n], `${l} ${n}`)), ...lang[l].faq.entries.flatMap((e) => [[`${l} faq ${e.id}`, e.html], [`${l} faq ${e.id} words`, e.ph.join(' | ')]]), [`${l} guidelines`, lang[l].guidelines.html]]; assert.deepEqual(all.filter(([, t]) => PAUSE[l].test(t)).map(([p]) => p), [], l);
+    for (const [where, x] of [['step 9', lang[l].task.steps.rating.links], ['questions', lang[l].pages.questions], ['updates', lang[l].pages.updates]]) assert.ok(JSON.stringify(x).includes('troubleshooting/critical-error'), `${l}: ${where} leads to the answer`);
+  }
+  assert.ok(readFileSync(join(ROOT, 'src/mocks.js'), 'utf8').includes(NAME)); assert.ok(lang.en.faq.popular.includes('critical-error'));
   /* What nobody may break stands first, then what goes wrong most. */
   assert.deepEqual(N.items.map((x) => x.id), ['ai-tools', 'sent-back', 'critical-error', 'two-models']); assert.deepEqual(N.items.filter((x) => x.strict).map((x) => x.id), ['ai-tools']);
+  /* Good news goes by itself: it has a last day, a few weeks away at most. */
+  for (const x of N.items.filter((y) => y.fixed)) { assert.match(x.until, /^20\d\d-\d\d-\d\d$/, x.id); const days = (Date.parse(x.until) - Date.parse(N.date)) / 864e5; assert.ok(days > 0 && days <= 30, `${x.id}: ${days} days`); assert.ok(x.more, x.id); }
   /* Step 9 is the same page for two models and for three. */
   for (const t of ['two', 'three']) assert.equal(lang.en.task[t].indexOf('rating'), 8, t); assert.equal(lang.en.task.steps.rating.name, 'Comparative Ratings');
   const pics = by['two-models'].pictures; if (by['two-models'].on) { assert.equal(pics.length, 3); for (const p of pics) { assert.ok(all.media.includes(p.src), p.src); assert.ok(p.w > 700, p.src); } } else assert.deepEqual(pics, []);
