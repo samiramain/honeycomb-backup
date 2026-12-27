@@ -67,6 +67,15 @@
       <div class="shr-c yes"><div class="shr-row"><span class="shr-btn">${I('up', 15)} Share</span><i>${I('arrow', 16)}</i><span class="shr-link">${I('link', 13)}<em>gemini.google.com/share/8b…</em></span></div><p>${I('ok', 18)}<span>${esc(w.yes)}</span></p></div></div>`;
   }
 
+  /* Models and Google accounts. Wrong: two of them share one, and the later model changes what the earlier one made.
+     Right: an account for each, with its own draft and its own event. */
+  function shared(o) {
+    const w = o.words || HC.D.ui.shared, thing = (k, ic) => `<span class="sh-t">${I(ic, 14)}<em>${esc(w[k])}</em></span>`, things = `<span class="sh-s">${thing('draft', 'mail')}${thing('event', 'cal')}</span>`;
+    const box = (name, body) => `<div class="sh-a"><small>${esc(name)}</small>${body}</div>`, who = (m, n) => `<b class="sh-m">${n ? `<i>${n}</i>` : ''}${m}</b>`, way = (c) => `<i class="sh-w${c}">${I('arrow', 16)}</i>`;
+    return `<div class="mock shd"><div class="shr"><div class="shr-c no">${box(w.one, `<div class="sh-r">${who('Dots', 1)}${way('')}${things}${way(' l')}${who('Muse', 2)}</div>`)}<p>${I('no', 18)}<span>${esc(w.no)}</span></p></div>
+      <div class="shr-c yes"><div class="sh-3">${['Gemini Agent', 'Dots', 'Muse'].map((m, i) => box(HC.fmt(w.own, { n: i + 1 }), who(m) + things)).join('')}</div><p>${I('ok', 18)}<span>${esc(w.yes)}</span></p></div></div></div>`;
+  }
+
   /* A tool that controls the browser, and the three signs that give it away in a recording: the bar the browser shows, the
      tool's own tag with a Stop button, and a coloured border around the page. The name is made up. */
   function takeover(o) {
@@ -93,7 +102,7 @@
     return `<div class="mock dsh"><b>Outlier</b><nav>${['Home', 'Marketplace', 'Earnings', 'Missions', 'Quality', 'Playground'].map((x) => `<span${on[x] ? ' class="on"' : ''}>${x}${mk(on[x])}</span>`).join('')}</nav><span class="dsh-me">${I('users', 16)}${mk(5)}</span></div>`;
   }
 
-  const KINDS = { gemini, gpt, accounts, scenario, chat, share, takeover, flag, turns, dash };
+  const KINDS = { gemini, gpt, accounts, scenario, chat, share, shared, takeover, flag, turns, dash };
   HC.mock = (kind, o) => (KINDS[kind] ? KINDS[kind](o || {}) : '');
   HC.mockKinds = Object.keys(KINDS);
 })(window);
