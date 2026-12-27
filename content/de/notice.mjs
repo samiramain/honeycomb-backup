@@ -1,7 +1,11 @@
 // Die Nachrichten, die bei jedem Öffnen des Hubs zusammen erscheinen. Gleiche Form wie content/en/notice.mjs.
 export default {
-  tag: 'Vom QM-Team, {d}', t: 'Gerade wichtig', go: 'Zum Beitrag', ok: 'Verstanden', last: '**Sieh dir bitte alle Bereiche dieses Hubs an**, vor der Arbeit und währenddessen.', foot: 'Diese Nachricht erscheint bei jedem Öffnen des Hubs, bis alles behoben ist.',
+  tag: 'Vom QM-Team, {d}', t: 'Gerade wichtig', go: 'Zum Beitrag', ok: 'Verstanden', last: '**Sieh dir bitte alle Bereiche dieses Hubs an**, vor der Arbeit und währenddessen.', foot: 'Diese Nachricht erscheint bei jedem Öffnen des Hubs.',
   items: {
+    'ai-tools': {
+      t: 'Neue Regel: keine KI-Tools im Browser', d: '**Streng verboten** bei Durchlauf und Aufnahme: KI-Assistenten und Erweiterungen, die deinen Browser steuern, etwa Claude in Chrome oder jede „Agent“-Erweiterung, und Automatisierungstools.',
+      do: [{ t: '**Tipp jede Nachricht selbst.** Auch Durchlauf und Aufnahme machst du selbst.' }, { t: 'Zeigt deine Aufnahme so ein Tool, **kommt die Aufgabe zurück**. Wiederholte Fälle können zum Ausschluss aus dem Projekt führen. [Woran man es erkennt](run/agents)' }]
+    },
     'critical-error': {
       t: '„Critical“-Fehler in Schritt 9', d: 'Die Seite `Comparative Ratings` kann diesen Fehler zeigen:',
       known: 'Das Team hat ihn den Admins gemeldet. Bis er behoben ist:',
@@ -9,7 +13,7 @@ export default {
       now: 'Im Moment: ein bekannter „Critical“-Fehler in Schritt 9', nowD: 'Du bekommst ihn auch? Lass deine Aufgabe auf Pause, auch wenn die geschützte Pausenzeit vorbei ist.', what: 'Was du tun kannst'
     },
     'sent-back': {
-      t: 'Warum Aufgaben zurückkommen', d: 'Die meisten Aufgaben, die nach den ersten Prüfungen zurückkamen, hatten einen dieser neun Fehler. **Prüf sie, bevor du anfängst und bevor du abschickst.** [Alle neun im Detail](checklist)'
+      t: 'Warum Aufgaben zurückkommen', d: 'Die meisten Aufgaben, die nach den letzten Prüfungen zurückkamen, hatten einen dieser acht Fehler. **Prüf sie, bevor du anfängst und bevor du abschickst.**', all: 'Alle acht im Detail'
     },
     'two-models': {
       t: 'Vorerst keine Aufgaben mit Neon und Shopping Research', d: 'Das sind die Aufgaben mit zwei Modellen. Sie sind für eine Weile abgeschaltet und nicht mehr in der Warteschlange.',

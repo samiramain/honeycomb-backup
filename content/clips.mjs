@@ -162,13 +162,12 @@ export { spans };
 
 /* Screenshots from the recording (scripts/stills.mjs makes media/shots/<name>.webp from them): at which second, what part of
    the picture, and where its numbered markers sit, in percent of the finished picture. */
-const URLS = [[1176, 496, 900, 48, 'the link from the Share button'], [1176, 1060, 900, 48, 'the link from the Share button']];
 export const STILLS = {
   rules: { at: 50, box: [1125, 322, 1700, 700] },
   sidebar: { at: 245, box: [0, 0, 1000, 560], ring: [14, 102, 492, 64] },
   files: { at: 193.5, box: [1125, 196, 1700, 420], marks: [[93, 36.5], [32, 47], [11.5, 71.5]] },
   identity: { at: 222, box: [1125, 196, 1700, 1010], marks: [[27.5, 4.2], [28.5, 32.2], [31, 60.5]] },
-  evidence: { at: 409, box: [1125, 196, 1700, 1140], covers: URLS, marks: [[33.5, 8.6], [62, 28.2]] },
+  evidence: { at: 426.87, box: [1125, 196, 1700, 456], marks: [[31.5, 24.7], [20.5, 69.8]] },
   preference: { at: 446, box: [1125, 196, 1700, 470] },
   rating: { at: 440, box: [1125, 196, 1700, 1200] },
   done: { at: 516.5, box: [1412, 760, 1134, 560] }

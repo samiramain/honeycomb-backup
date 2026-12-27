@@ -22,7 +22,7 @@ const load = async (l, name) => (existsSync(at('content', l, name + '.mjs')) ? (
 
 /* ---------- a translation laid over English ---------- */
 /* These come from English in every language: how a page is built, and the task's own labels, which stay in English. */
-const FIXED = new Set(['kind', 'id', 'icon', 'tone', 'mock', 'shot', 'mode', 'clip', 'clip2', 'route', 'link', 'key', 'cols', 'type', 'date', 'pick', 'to', 'start', 'url', 'name', 'n', 'act']);
+const FIXED = new Set(['kind', 'id', 'icon', 'tone', 'mock', 'shot', 'mode', 'clip', 'clip2', 'route', 'link', 'key', 'cols', 'type', 'date', 'pick', 'to', 'start', 'url', 'name', 'n', 'act', 'list']);
 const official = (path) => /: pages\.examples\.good\.\d+\.(f|c)$/.test(path); /* a finished rating: exact options and English comments */
 const fixed = (path, k, v) => official(`${path}.${k}`) || (/: task$/.test(path) && k !== 'steps') /* the order of the steps */ || (FIXED.has(k) && typeof v !== 'object' && !/: ui\b/.test(path));
 /* Nothing to translate: no words left once labels, numbers and signs are gone. */
@@ -141,6 +141,8 @@ function check(site, lang) {
     };
     for (const name of TEXTS) walk(lang[l][name], `${l} ${name}`);
   }
+  /* A page or part that moved: its old address is free, and the new one exists. */
+  for (const [old, to] of Object.entries(site.moved || {})) { const [p, a] = old.split('/'); links.push([`site.json: moved, ${old}`, to]); if (a ? ids.has(p) && ids.get(p).has(a) : ids.has(p)) warn(`site.json: moved, ${old}: still has something of its own`); }
   for (const [from, r] of links) { const [p, a] = r.split('/'); if (!ids.has(p)) warn(`${from}: no page ${r}`); else if (a && !ids.get(p).has(a)) warn(`${from}: no part ${r}`); }
   for (const t of ['two', 'three']) for (const s of E.task[t]) if (!E.task.steps[s]) warn(`task ${t}: no step ${s}`);
   /* The pop-up's messages: each has its words, and its places and answers are there. */

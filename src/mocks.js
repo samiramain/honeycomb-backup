@@ -67,6 +67,14 @@
       <div class="shr-c yes"><div class="shr-row"><span class="shr-btn">${I('up', 15)} Share</span><i>${I('arrow', 16)}</i><span class="shr-link">${I('link', 13)}<em>gemini.google.com/share/8b…</em></span></div><p>${I('ok', 18)}<span>${esc(w.yes)}</span></p></div></div>`;
   }
 
+  /* A tool that controls the browser, and the three signs that give it away in a recording: the bar the browser shows, the
+     tool's own tag with a Stop button, and a coloured border around the page. The name is made up. */
+  function takeover(o) {
+    const m = o.marks !== false, n = (k) => (m ? mk(k) : ''), line = (w, me) => `<s class="${me ? 'me' : ''}" style="width:${w}%"></s>`;
+    return win('tko', `${bar('chatgpt.com')}<div class="tk-bar">${I('tool', 13)}<span>“AI helper” started debugging this browser</span><b>Cancel</b>${n(1)}</div>`,
+      `<div class="tk-p">${line(46, true)}${line(78)}${line(66)}${line(38, true)}${line(58)}<p class="tk-tag"><i></i><span>AI helper is working here</span><b>Stop</b>${n(2)}</p></div>${n(3)}`);
+  }
+
   /* Five messages at most: a row of cells that fills up. */
   function turns(o) {
     const w = o.words || HC.D.ui.turns;
@@ -79,7 +87,7 @@
     return `<div class="mock dsh"><b>Outlier</b><nav>${['Home', 'Marketplace', 'Earnings', 'Missions', 'Quality', 'Playground'].map((x) => `<span${on[x] ? ' class="on"' : ''}>${x}${mk(on[x])}</span>`).join('')}</nav><span class="dsh-me">${I('users', 16)}${mk(5)}</span></div>`;
   }
 
-  const KINDS = { gemini, gpt, accounts, scenario, chat, share, turns, dash };
+  const KINDS = { gemini, gpt, accounts, scenario, chat, share, takeover, turns, dash };
   HC.mock = (kind, o) => (KINDS[kind] ? KINDS[kind](o || {}) : '');
   HC.mockKinds = Object.keys(KINDS);
 })(window);

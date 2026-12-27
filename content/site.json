@@ -15,12 +15,13 @@
     { "id": "home", "icon": "home", "pages": ["home"] },
     { "id": "onboarding", "icon": "flag", "pages": ["onboarding", "dashboard", "community", "war-room", "qm-team", "accounts", "questions", "first-task"] },
     { "id": "start", "icon": "rocket", "pages": ["start", "videos", "updates"] },
-    { "id": "task", "icon": "task", "pages": ["task", "gemini-agent", "run", "proof", "splitter"] },
+    { "id": "task", "icon": "task", "pages": ["task", "gemini-agent", "run", "record", "proof", "splitter"] },
     { "id": "rate", "icon": "star", "pages": ["compare", "outcome", "drivers", "comment"] },
     { "id": "quality", "icon": "check", "pages": ["rating-check", "mistakes", "checklist", "examples"] },
-    { "id": "troubleshooting", "icon": "tool", "pages": ["troubleshooting", "not-available", "wrong-setup", "no-share-link"] },
+    { "id": "troubleshooting", "icon": "tool", "pages": ["troubleshooting", "not-available", "wrong-setup"] },
     { "id": "help", "icon": "help", "pages": ["help", "guidelines", "glossary", "feedback"] }
   ],
+  "moved": { "no-share-link": "record", "checklist/nine": "checklist/reasons", "checklist/mode": "checklist/chat" },
   "wide": ["home", "onboarding", "qm-team", "videos", "task", "rating-check"],
   "clips": ["overview", "accounts", "evidence", "scenario", "files", "setup", "selection", "conversation", "link", "ratings"],
   "shots": {},
@@ -45,17 +46,21 @@
     "from": "2026-12-20", "to": "2027-01-03"
   },
   "notice": {
-    "about": "Messages for everyone. They pop up together, every time the hub is opened. Each one has its own switch. Problem fixed? Set its on to false: the message goes, and so does every reminder on the pages and in the answers below. When all are off, nothing pops up. date: the day of the last change. thread: where the button leads. pages: a page, a step of the task (task/rating) or a question (questions/q-blocked); task/two is the task guide for two models. own: an answer that is there only while the message is on. list: a page with numbered points, and the message shows their titles. off: this kind of task is switched off, so the hub shows the other kind to everyone who has not chosen one. Their words: content/<lang>/notice.mjs, under the same id. They are never in the one-file version, because copies that were sent around could not take them back.",
+    "about": "Messages for everyone. They pop up together, every time the hub is opened. Each one has its own switch. Problem fixed? Set its on to false: the message goes, and so does every reminder on the pages and in the answers below. When all are off, nothing pops up. date: the day of the last change. thread: where the button leads. pages: a page, a step of the task (task/rating) or a question (questions/q-blocked); task/two is the task guide for two models. own: an answer that is there only while the message is on. list: a page with numbered points, and the message shows their titles. strict: a rule nobody may break, in red. off: this kind of task is switched off, so the hub shows the other kind to everyone who has not chosen one. Their words: content/<lang>/notice.mjs, under the same id. They are never in the one-file version, because copies that were sent around could not take them back.",
     "date": "2026-12-27",
     "thread": "https://community.outlier.ai/t/about-shopping-research-gas-fail/2993857",
     "items": [
       {
-        "id": "critical-error", "on": true, "own": "critical-error",
-        "pages": ["rating-check", "task/rating", "questions/q-blocked"], "answers": []
+        "id": "ai-tools", "on": true, "strict": true,
+        "pages": [], "answers": []
       },
       {
         "id": "sent-back", "on": true, "list": "checklist",
         "pages": [], "answers": []
+      },
+      {
+        "id": "critical-error", "on": true, "own": "critical-error",
+        "pages": ["rating-check", "task/rating", "questions/q-blocked"], "answers": []
       },
       {
         "id": "two-models", "on": true, "off": "two", "thread": "https://community.outlier.ai/t/gemini-neon-shopping-research/2993681",

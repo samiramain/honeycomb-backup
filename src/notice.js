@@ -18,12 +18,13 @@
       <div class="nt-p"><figure><div class="nt-s3">${(x.pictures || []).map(shot(m)).join('')}</div><figcaption class="nt-no">${I('no', 18)}<span>${rich(m.bad)}</span></figcaption></figure><figure>${choices()}<figcaption class="nt-ok">${I('ok', 18)}<span>${rich(m.good)}</span></figcaption></figure>
         <div class="nt-w"><p>${rich(m.where)}</p><p>${rich(m.six)}</p></div></div>
       <p>${HC.ext(x.thread, `${esc(m.go)} ${I('ext', 14)}`, 'lk')}</p></div></details>`;
-  /* Points from a page of the hub (site.json → list): only their titles, each one a click away from its details. */
-  const points = (x) => `<ol class="nt-n">${HC.points(x.list).map((y, i) => `<li><a href="#${esc(x.list)}/${esc(y.id)}">${HC.art.hex(i + 1)}<span>${rich(y.t)}</span></a></li>`).join('')}</ol>`;
-  /* One message: what it is, on the left; what to do, on the right. */
+  /* Points from a page of the hub (site.json → list): only their titles, each one a click away from its details. The rule above
+     them is there too, unless it has a message of its own. */
+  const points = (x) => HC.pointList(x.list, { rule: !ON.some((y) => y.strict), more: words(x).all });
+  /* One message: what it is, on the left; what to do, on the right. strict: a rule nobody may break, in red. */
   const card = (x) => {
-    const w = words(x), what = `<p>${rich(w.d)}</p>${w.say ? says(w.say) : ''}`, todo = (w.do || []).map((y) => line('nt-ok', y.icon, y.t)).join('');
-    return `<section class="nt-c" data-nt="${esc(x.id)}"><h3>${rich(w.t)}</h3>${todo ? `<div class="nt-g"><div>${what}</div><div>${w.known ? `<p>${rich(w.known)}</p>` : ''}${todo}</div></div>` : what}${x.list ? points(x) : ''}${w.more ? more(w.more, x) : ''}</section>`;
+    const w = words(x), what = `<p>${rich(w.d)}</p>${w.say ? says(w.say) : ''}`, todo = (w.do || []).map((y) => line(y.tone === 'no' ? 'nt-no' : 'nt-ok', y.icon, y.t)).join('');
+    return `<section class="nt-c${x.strict ? ' strict' : ''}" data-nt="${esc(x.id)}"><h3>${x.strict ? I('forbid', 21) : ''}<span>${rich(w.t)}</span></h3>${todo ? `<div class="nt-g"><div>${what}</div><div>${w.known ? `<p>${rich(w.known)}</p>` : ''}${todo}</div></div>` : what}${x.list ? points(x) : ''}${w.more ? more(w.more, x) : ''}</section>`;
   };
 
   /* id: the message a reminder belongs to. It comes into view, unfolded. */
@@ -39,7 +40,7 @@
       });
     }
     const w = W();
-    d.innerHTML = `<header role="presentation"><span class="nt-i">${HC.art.hex(I('alert', 24))}</span><div><p class="nt-tag">${esc(HC.fmt(w.tag, { d: HC.date(N.date) }))}</p><h2 id="nt-t" tabindex="-1">${rich(w.t)}</h2></div><button type="button" class="ib" data-x aria-label="${HC.te('close')}">${I('x', 20)}</button></header>
+    d.innerHTML = `<header role="presentation"><span class="nt-i">${HC.art.hex(I('alert', 24))}</span><div><p class="nt-tag">${esc(HC.fmt(w.tag, { d: HC.date(N.date, true) }))}</p><h2 id="nt-t" tabindex="-1">${rich(w.t)}</h2></div><button type="button" class="ib" data-x aria-label="${HC.te('close')}">${I('x', 20)}</button></header>
       <div class="nt-b" tabindex="0" role="group" aria-labelledby="nt-t">${ON.map(card).join('')}${line('nt-l', 'book', w.last)}</div>
       <footer><div class="row">${HC.ext(N.thread, `${esc(w.go)} ${I('ext', 16)}`, 'btn pri big')}<button type="button" class="btn big" data-x>${esc(w.ok)}</button></div><p>${rich(w.foot)}</p></footer>`;
     back = doc.activeElement; d.showModal(); HC.$('h2', d).focus({ preventScroll: true });

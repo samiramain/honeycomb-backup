@@ -100,9 +100,14 @@
   const copyBox = (b) => `<div class="cbox"><pre>${esc(b.text)}</pre><button type="button" class="btn sm" data-copy="${esc(b.text)}">${I('copy', 16)} ${HC.te('copy')}</button></div>`;
   const qa = (items) => `<div class="qa">${items.map((x) => `<details id="q-${esc(x.id)}"><summary><span>${rich(x.q)}</span>${I('chev', 16)}</summary><div><p>${rich(x.a)}</p>${x.steps ? nums(x.steps) : ''}${HC.links(x.links)}</div></details>`).join('')}</div>`;
   /* A list to tick off. Ticks stay in this browser; when all are done, there's a small celebration. num: numbered cells, with
-     each title on a line of its own. An item with an id has its own address (#page/id). */
+     each title on a line of its own. An item with an id has its own address (#page/id). rule: it stands above the numbers, in
+     red, with a sign instead of a number. sub: short points under its text. */
+  const tick = (b, x, i, nr) => {
+    const y = typeof x === 'string' ? { text: x } : x;
+    return `<li${y.id ? ` id="${esc(y.id)}"` : ''}><label><input type="checkbox" data-chk="${esc(b.key)}:${i}"${S.chk[`${b.key}:${i}`] ? ' checked' : ''}><span class="ck">${HC.art.hex(I('tick', 15))}${y.rule ? `<i>${I('forbid', 17)}</i>` : nr ? `<i>${nr}</i>` : ''}</span><span class="ck-t">${y.t ? `<b>${rich(y.t)}</b> ` : ''}${rich(y.text)}${y.sub ? `<span class="ck-s">${y.sub.map((s) => `<span>${rich(s)}</span>`).join('')}</span>` : ''}</span></label>${y.link ? go(y.link, 'lk') : ''}</li>`;
+  };
   const checks = (b) => `<div class="cks${b.num ? ' num' : ''}" data-key="${esc(b.key)}"><p class="cks-h"><span class="chip" data-count="${esc(b.key)}"></span><button type="button" class="btn sm ghost" data-untick="${esc(b.key)}">${I('redo', 15)} ${HC.te('untick')}</button></p>
-    <${b.num ? 'ol' : 'ul'}>${b.items.map((x, i) => { const y = typeof x === 'string' ? { text: x } : x; return `<li${y.id ? ` id="${esc(y.id)}"` : ''}><label><input type="checkbox" data-chk="${esc(b.key)}:${i}"${S.chk[`${b.key}:${i}`] ? ' checked' : ''}><span class="ck">${HC.art.hex(I('tick', 15))}${b.num ? `<i>${i + 1}</i>` : ''}</span><span class="ck-t">${y.t ? `<b>${rich(y.t)}</b> ` : ''}${rich(y.text)}</span></label>${y.link ? go(y.link, 'lk') : ''}</li>`; }).join('')}</${b.num ? 'ol' : 'ul'}></div>`;
+    ${b.items.some((x) => x.rule) ? `<ul class="cks-r">${b.items.map((x, i) => (x.rule ? tick(b, x, i) : '')).join('')}</ul>` : ''}<${b.num ? 'ol' : 'ul'}>${b.items.map((x, i) => (x.rule ? '' : tick(b, x, i, b.num ? i + 1 - b.items.slice(0, i).filter((y) => y.rule).length : 0))).join('')}</${b.num ? 'ol' : 'ul'}></div>`;
   const count = () => HC.$$('[data-count]').forEach((n) => { const k = n.getAttribute('data-count'), all = HC.$$(`input[data-chk^="${k}:"]`); n.textContent = HC.t('ticked', { a: all.filter((c) => c.checked).length, n: all.length }); });
   HC.count = count;
   const ticks = (el) => el.dispatchEvent(new root.CustomEvent('hc:ticks', { bubbles: true })); /* a tick was set or taken away */

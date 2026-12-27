@@ -2,11 +2,15 @@
 // notice, under the same id; the link, the date and the pictures are there too. now, nowD and what are the reminder on the
 // pages and in the answers.
 // Sources: the QM team's posts on the Outlier Community, 26 December 2026 (Project Help) and 25 December 2026 (Announcements),
-// and the project team's message about the first reviews, 27 December 2026. Its nine points are the list on the page checklist
-// (content/en/pages.mjs); the pop-up takes their titles from there.
+// and the project team's two messages about the reviews, 27 December 2026. The rule and the eight points of the second one are the
+// list on the page checklist (content/en/pages.mjs); the pop-up takes the titles of the points from there.
 export default {
-  tag: 'From the QM team, {d}', t: 'Important right now', go: 'Read the thread', ok: 'Got it', last: '**Please check all sections of this hub** before and while you work.', foot: 'This message comes up every time you open the hub, until everything is fixed.',
+  tag: 'From the QM team, {d}', t: 'Important right now', go: 'Read the thread', ok: 'Got it', last: '**Please check all sections of this hub** before and while you work.', foot: 'This message comes up every time you open the hub.',
   items: {
+    'ai-tools': {
+      t: 'New rule: no AI tools that control your browser', d: '**Strictly forbidden** while you run or record a task: AI assistants and extensions that control your browser, such as Claude in Chrome or any “agent” extension, and automation tools.',
+      do: [{ icon: 'pen', t: '**Type every message yourself**, and do and record every run yourself.' }, { icon: 'alert', tone: 'no', t: 'If your recording shows such a tool, **the task gets sent back**. Repeated cases may lead to removal from the project. [What gives it away](run/agents)' }]
+    },
     'critical-error': {
       t: '“Critical” error in step 9', d: 'On the page `Comparative Ratings`, your task may show this error:',
       say: ['`GAS Outcome And Driver Consistency Both Task Types`', '`FAIL: Provide the applicable variant and focal model, comparison or rank context, applicable outcome, primary driver…`'],
@@ -15,7 +19,7 @@ export default {
       now: 'Right now: a known “Critical” error in step 9', nowD: 'Do you get it? Leave your task on pause, even if the protected pause time is over.', what: 'What to do'
     },
     'sent-back': {
-      t: 'Why tasks get sent back', d: 'Most tasks that were sent back in the first reviews had one of these nine mistakes. **Check them before you start and before you submit.** [All nine in detail](checklist)'
+      t: 'Why tasks get sent back', d: 'Most tasks that were sent back in the latest reviews had one of these eight mistakes. **Check them before you start and before you submit.**', all: 'All eight in detail'
     },
     'two-models': {
       t: 'Tasks with Neon and Shopping Research are off for now', d: 'These are the tasks with two models. They’re switched off for a while and no longer in the queue.',

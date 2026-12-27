@@ -48,7 +48,7 @@
     return typeof s === 'string' ? HC.fmt(s, vars) : s;
   };
   HC.te = (path, vars) => HC.esc(HC.t(path, vars));
-  HC.date = (iso) => { const d = new Date(iso + 'T12:00:00'); return isNaN(d) ? iso : d.toLocaleDateString({ en: 'en-GB', de: 'de-DE', ko: 'ko-KR' }[HC.lang], { day: 'numeric', month: 'short', year: 'numeric' }); };
+  HC.date = (iso, short) => { const d = new Date(iso + 'T12:00:00'); return isNaN(d) ? iso : d.toLocaleDateString({ en: 'en-GB', de: 'de-DE', ko: 'ko-KR' }[HC.lang], short ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' }); }; /* short: without the year */
 
   /* Text may hold **bold**, `a label as the task writes it` and [a link](page) or [a link](page/section). */
   HC.rich = (s) => HC.esc(s)
@@ -117,6 +117,7 @@
     ok: '<circle cx="12" cy="12" r="9"/><path d="m8 12.2 2.8 2.8L16.2 9"/>',
     tick: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
     no: '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>',
+    forbid: '<circle cx="12" cy="12" r="9"/><path d="m5.8 5.8 12.4 12.4"/>',
     bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>',
     list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
     redo: '<path d="M3.5 12a8.5 8.5 0 0 1 14.6-5.9L20.5 8.5"/><path d="M20.5 3.5v5h-5"/>',
