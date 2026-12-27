@@ -22,7 +22,7 @@ const load = async (l, name) => (existsSync(at('content', l, name + '.mjs')) ? (
 
 /* ---------- a translation laid over English ---------- */
 /* These come from English in every language: how a page is built, and the task's own labels, which stay in English. */
-const FIXED = new Set(['kind', 'id', 'icon', 'tone', 'mock', 'shot', 'mode', 'clip', 'clip2', 'route', 'link', 'key', 'cols', 'type', 'date', 'pick', 'to', 'start', 'url', 'name', 'n', 'act']);
+const FIXED = new Set(['kind', 'id', 'icon', 'tone', 'mock', 'shot', 'mode', 'clip', 'clip2', 'route', 'link', 'key', 'cols', 'type', 'date', 'pick', 'to', 'start', 'url', 'name', 'n', 'act', 'list']);
 const official = (path) => /: pages\.examples\.good\.\d+\.(f|c)$/.test(path); /* a finished rating: exact options and English comments */
 const fixed = (path, k, v) => official(`${path}.${k}`) || (/: task$/.test(path) && k !== 'steps') /* the order of the steps */ || (FIXED.has(k) && typeof v !== 'object' && !/: ui\b/.test(path));
 /* Nothing to translate: no words left once labels, numbers and signs are gone. */
@@ -112,7 +112,7 @@ export async function collect() {
     for (const id of by.keys()) if (!F.entries.some((e) => e.id === id)) warn(`${l} faq: ${id} is not in English`);
     D.faq = {
       topics: F.topics.map((t) => ({ id: t.id, label: l === 'en' ? t.label : (T && T.topics[t.id]) || (warn(`${l} faq: topic ${t.id} not translated`), t.label) })), popular: F.popular, examples: (T || F).examples, synonyms: (T || F).synonyms,
-      entries: F.entries.map((e) => { const t = by.get(e.id) || (T && warn(`${l} faq: ${e.id} not translated`), e); where = `${l} faq ${e.id}`; const html = md.parse(t.a); e.links.forEach((r) => links.push([where, r])); return { id: e.id, topic: e.topic, q: t.q, ph: t.ph, html, x: text(html), links: e.links }; })
+      entries: F.entries.map((e) => { const t = by.get(e.id) || (T && warn(`${l} faq: ${e.id} not translated`), e); where = `${l} faq ${e.id}`; const html = md.parse(t.a); e.links.forEach((r) => links.push([where, r])); return { id: e.id, topic: e.topic, q: t.q, ph: t.ph, html, x: text(html), links: e.links, ...(e.mock ? { mock: e.mock } : {}) }; })
     };
     const g = guidelines(l) || lang.en.guidelines; D.guidelines = g;
     if (l !== 'en' && g.toc.map((x) => x.id).join() !== lang.en.guidelines.toc.map((x) => x.id).join()) warn(`content/${l}/guidelines.md: other sections than in English`);
@@ -141,6 +141,10 @@ function check(site, lang) {
     };
     for (const name of TEXTS) walk(lang[l][name], `${l} ${name}`);
   }
+  /* A page or part that moved: its old address is free, and the new one exists. */
+  for (const [old, to] of Object.entries(site.moved || {})) { const [p, a] = old.split('/'); links.push([`site.json: moved, ${old}`, to]); if (a ? ids.has(p) && ids.get(p).has(a) : ids.has(p)) warn(`site.json: moved, ${old}: still has something of its own`); }
+  /* The pop-up's big button, and the link of a message. */
+  links.push(['site.json: notice, page', site.notice.page]); for (const x of site.notice.items) if (x.more) links.push([`site.json: notice, ${x.id}`, x.more]);
   for (const [from, r] of links) { const [p, a] = r.split('/'); if (!ids.has(p)) warn(`${from}: no page ${r}`); else if (a && !ids.get(p).has(a)) warn(`${from}: no part ${r}`); }
   for (const t of ['two', 'three']) for (const s of E.task[t]) if (!E.task.steps[s]) warn(`task ${t}: no step ${s}`);
   /* The pop-up's messages: each has its words, and its places and answers are there. */
@@ -148,7 +152,7 @@ function check(site, lang) {
     if (!E.notice.items[x.id]) warn(`notice ${x.id}: no words in content/en/notice.mjs`);
     if (x.list && !(E.pages[x.list] && flat(E.pages[x.list].blocks).some((b) => b.num && b.items.every((y) => y.id && y.t)))) warn(`notice ${x.id}: no numbered points on the page ${x.list}`);
     for (const r of x.pages) { const [p, a] = r.split('/'); if (!ids.has(p) || (a && !ids.get(p).has(a) && !(p === 'task' && E.task[a]))) warn(`notice ${x.id}: no place ${r}`); }
-    for (const id of [...x.answers, ...(x.own ? [x.own] : [])]) if (!E.faq.entries.some((e) => e.id === id)) warn(`notice ${x.id}: no answer ${id}`);
+    for (const id of x.answers) if (!E.faq.entries.some((e) => e.id === id)) warn(`notice ${x.id}: no answer ${id}`);
   }
   for (const id of Object.keys(E.notice.items)) if (!site.notice.items.some((x) => x.id === id)) warn(`notice ${id}: not in site.json`);
   for (const k of E.faq.popular) if (!E.faq.entries.some((e) => e.id === k)) warn(`faq popular: no answer ${k}`);

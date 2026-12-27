@@ -61,8 +61,11 @@
 
   /* ---------- addresses ---------- */
   const at = { id: '', anchor: '', hash: '' };
+  /* Pages and parts that have a new address (content/site.json → moved): the old one still leads there. */
+  const MOVED = new Map(Object.entries(HC.site.moved || {}));
   const parse = () => {
     let h = ''; try { h = root.decodeURIComponent((root.location.hash || '').replace(/^#\/?/, '')); } catch (e) { h = ''; }
+    const old = h.split('/')[0], to = MOVED.get(h) || (MOVED.has(old) ? MOVED.get(old) + h.slice(old.length) : ''); if (to) { h = to; HC.setHash(h); }
     const i = h.indexOf('/'), id = i < 0 ? h : h.slice(0, i);
     return HC.ORDER.indexOf(id) >= 0 ? { id, anchor: i < 0 ? '' : h.slice(i + 1) } : { id: 'home', anchor: '' };
   };

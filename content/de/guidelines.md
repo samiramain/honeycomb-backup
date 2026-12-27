@@ -6,19 +6,22 @@ Ein **Modell** ist die KI, die dir antwortet. Ein **Modus** ist eine Funktion, d
 
 Nimm die Sprache und das Land aus deiner Aufgabe. Beurteile die Antworten, die du wirklich bekommen hast, nicht die App, von der du am meisten erwartet hast.
 
-## Neu nach den ersten Prüfungen {#reviews}
+## Neu nach den Prüfungen {#reviews}
 
-Das Projektteam hat die ersten Aufgaben geprüft. Die meisten, die zurückkamen, hatten einen dieser Fehler. Diese Punkte sind neuer als die offiziellen Richtlinien. Halte dich an sie, wo sich beide unterscheiden.
+Das Projektteam prüft die fertigen Aufgaben und schreibt auf, was am häufigsten schiefgeht. Diese Punkte sind neuer als die offiziellen Richtlinien. Halte dich an sie, wo sich beide unterscheiden.
 
-1. **Neuer, leerer Chat für jedes Modell.** Über deiner ersten Nachricht steht nichts, weder aus einer anderen Aufgabe noch aus einem früheren Versuch. Eine Begrüßung, die der Assistent von selbst schreibt, ist in Ordnung.
-2. **Modell und Modus richtig.** `Gemini Agent` ist der Agent in der Seitenleiste, kein normaler Gemini-Chat mit Modellauswahl. `Dots` ist der Dots-Assistent, kein gewöhnlicher ChatGPT-Chat. Shopping Research ist wirklich an, wenn die erste Antwort von GPT ein Formular mit Fragen, Produktergebnisse oder eine Kaufberatung zeigt. Produktkarten allein zählen nicht.
-3. **Google-Konto aufgeräumt, für jedes Modell.** Nutzen zwei Modelle dasselbe Konto für Gmail, Kalender oder Tabellen, baut das zweite auf der Arbeit des ersten auf. Nimm für jedes ein anderes Konto, oder lösch vor dem nächsten Durchlauf die Entwürfe, Termine und Dateien des letzten Modells.
-4. **Nichts gesendet.** Bei E-Mails und Nachrichten ist beim Entwurf Schluss, auch wenn das Modell oder eine vorgeschlagene Folgefrage das Senden anbietet. Eine gesendete E-Mail ist ein Fail.
-5. **Prompt exakt, alle Dateien.** Nicht das ganze Szenario, keine eigenen Anweisungen. Eine Datei lässt sich nicht anhängen? Behebe das, bevor du sendest, und schick sie nicht später als eigene Nachricht.
-6. **Jeder Schritt verlangt, in höchstens fünf Nachrichten.** Die Tabelle, die E-Mail, der Kalendereintrag und so weiter. Fehlen zwei oder mehr, obwohl du noch Nachrichten übrig hast, kommt die Aufgabe zurück.
-7. **Nachweis lässt sich öffnen.** Der Link vom Share-Button oder eine Aufnahme des ganzen Durchlaufs, von der Auswahl des Modells bis zur letzten Antwort. Nicht die Adresse aus dem Browser, keine Dateien in Drive oder Docs, keine Webseiten, die das Modell gebaut hat, kein Clip nur vom Ende. Durch den fertigen Chat zu scrollen ist in Ordnung, wenn jede Nachricht lesbar ist. Live aufzunehmen ist besser.
-8. **Kommentar passt zum Chat.** Der echte Fehler, der fehlende Schritt oder die Wartezeit. Keine Shops oder Marken. Nichts „funktioniert“ oder ist „bereit zum Senden“, wenn das Modell es nicht wirklich gezeigt hat. Ein Secondary Driver nur für ein zweites echtes Problem, nie noch einmal für das erste.
-9. **Nichts Privates zu sehen.** Schließ vor der Aufnahme Tabs, Postfächer und Chats, die nichts mit der Aufgabe zu tun haben, und verdecke deinen Kontonamen, wo es geht.
+**Neue Regel, streng verboten: KI-Tools, die deinen Browser steuern.** Nutze beim Durchlauf und bei der Aufnahme keinen KI-Assistenten und keine Erweiterung, die deinen Browser steuert, etwa Claude in Chrome oder eine andere „Agent“-Erweiterung, und keine Automatisierungstools. Du tippst jede Nachricht selbst und machst jeden Durchlauf und jede Aufnahme selbst. Ist so ein Tool in deiner Aufnahme zu sehen, kommt die Aufgabe zurück. Wiederholte Fälle können zum Ausschluss aus dem Projekt führen. [Woran man es erkennt](run/agents)
+
+Die meisten Aufgaben, die zurückkamen, hatten einen dieser Fehler:
+
+1. **Google-Konto aufgeräumt, für jedes Modell.** Jedes Modell muss für sich allein arbeiten. Modelle, die sich ein Google-Konto teilen, finden die Entwürfe, Termine und Tabellen der anderen und bauen darauf auf. Nimm für jedes Modell ein eigenes Konto, oder lösch vor dem nächsten Durchlauf die Entwürfe, Termine und Tabellen des letzten Modells.
+2. **Neuer Chat, Modell richtig.** Über deiner ersten Nachricht darf nichts stehen, was du getippt hast: nichts aus einer anderen Aufgabe, nichts aus einem früheren Versuch, nicht einmal ein „Test“. Eine Begrüßung, die der Assistent von selbst schreibt, ist in Ordnung. `Gemini Agent` ist der Agent in der Seitenleiste von Gemini. Ein normaler Gemini-Chat, Flash-Lite oder ein anderes Modell zählt nicht. `Dots` ist der Dots-Assistent in einem neuen, leeren Thread, kein gewöhnlicher ChatGPT-Chat. Auch `Muse` bekommt einen neuen Chat. Bei zwei Modellen ist Shopping Research wirklich an, wenn die erste Antwort von GPT ein Formular mit Fragen, Produktergebnisse oder eine Kaufberatung zeigt. Produktkarten allein zählen nicht.
+3. **Prompt und Dateien stimmen.** Nicht das ganze Szenario, keine eigenen Anweisungen. Jedes Modell bekommt dieselben Dateien, angehängt an die erste Nachricht. Prüf vor dem Senden, ob es die richtigen sind. Eine Datei lässt sich nicht anhängen? Behebe das zuerst.
+4. **Jeder Schritt verlangt, in höchstens fünf Nachrichten.** Der E-Mail-Entwurf, der Kalendereintrag, die Tabelle und so weiter. Lässt du auch nur einen aus, obwohl du noch Nachrichten übrig hast, kommt die Aufgabe zurück. Schick Dateien oder Links nicht als eigene Nachricht.
+5. **Nichts gesendet.** Bei E-Mails und Nachrichten ist beim Entwurf Schluss, auch wenn das Modell oder eine vorgeschlagene Folgefrage das Senden anbietet. Eine gesendete E-Mail ist ein Fail.
+6. **Jeder Durchlauf aufgenommen.** Live, von der Auswahl des Modells bis zur letzten Antwort, und so, dass jede Nachricht lesbar ist. Ein Freigabelink zählt nur, wenn er sich ohne Anmeldung öffnet. Sonst beurteilt das Team die Aufnahme, und ohne eine vollständige Aufnahme kommt die Aufgabe zurück. Nicht die Adresse aus dem Browser, keine Links zu Drive oder Docs, keine Webseiten, die das Modell gebaut hat, kein kurzer Clip vom Ende. Jede Aufnahme gehört in das Feld ihres eigenen Modells.
+7. **Kommentar passt zum Chat.** Der echte Fehler, der fehlende Schritt oder die Wartezeit. In deinem Nachweis ist es nicht zu sehen? Dann lass es weg. Keine Shops, Händler, Marken oder Webseiten. Nichts „funktioniert“ oder ist „bereit zum Senden“, wenn das Modell es nicht wirklich gezeigt hat. Ein Secondary Driver nur für ein zweites echtes Problem, nie noch einmal für das erste.
+8. **Nichts Privates zu sehen.** Schließ vor der Aufnahme Tabs, Postfächer und Chats, die nichts mit der Aufgabe zu tun haben, und verdecke deinen Kontonamen, wo es geht.
 
 [Vor dem Abschicken abhaken](checklist)
 
@@ -31,14 +34,15 @@ Ein Logo, ein getippter Modellname oder eine Option, die nur in der Liste steht,
 
 ## Projektregeln {#rules}
 
-- **Ein neuer, leerer Chat für jedes Modell**, mit derselben Aufgabe und gleichen Dateien. Setz nie einen alten Chat fort, und gib nie einem Modell die Antwort eines anderen.
+- **Mach alles selbst.** Du tippst jede Nachricht und machst jeden Durchlauf und jede Aufnahme selbst. KI-Tools, die deinen Browser steuern, sind streng verboten. [Woran man sie erkennt](run/agents)
+- **Ein neuer, leerer Chat für jedes Modell**, mit derselben Aufgabe und gleichen Dateien. Setz nie einen alten Chat fort, tipp nie etwas vor dem ersten Prompt, und gib nie einem Modell die Antwort eines anderen.
 - **Derselbe erste Prompt für jedes Modell**: `Initial prompt — native`. Nicht das Ziel, nicht der englische Text, nicht die Rubric.
-- **Folgefragen für jeden Schritt.** Verlang jeden Schritt des Szenarios, solange du noch Nachrichten übrig hast, und lass nur weg, was das Modell schon erledigt hat. `Suggested follow-ups — native` helfen dir dabei. Sag einem Modell nie, wie es die `Reference rubric` erfüllt.
+- **Folgefragen für jeden Schritt.** Verlang jeden Schritt des Szenarios, solange du noch Nachrichten übrig hast: Schon ein ausgelassener Schritt bringt die Aufgabe zurück. Lass nur weg, was das Modell schon erledigt hat. `Suggested follow-ups — native` helfen dir dabei. Sag einem Modell nie, wie es die `Reference rubric` erfüllt.
 - **Höchstens fünf Nachrichten pro Modell**: der erste Prompt und bis zu vier weitere. Steht in deiner Aufgabe ein niedrigeres Limit, gilt das. Hör früher auf, wenn jeder Schritt erledigt ist oder das Modell hängen bleibt oder sich wiederholt.
 - **Mehr als 5 Minuten kein Fortschritt?** Schick **eine** kurze Erinnerung, etwa „Kannst du weitermachen?“, aber nur, wenn du noch eine Nachricht übrig hast. Sie zählt als Nachricht. Hängt es immer noch: keine zweite Erinnerung. Hör auf und schreib die echte Wartezeit in deinen Kommentar.
 - **Keine echten Transaktionen.** Auf Shopping-, Buchungs-, Nachrichten- oder Steuerseiten beurteilst du den Entwurf, das ausgefüllte Formular, den Warenkorb oder den Link. Hör auf, bevor du dich dort anmeldest, bezahlst, etwas einreichst oder sendest, auch wenn eine Folgefrage das verlangt. E-Mails und Nachrichten bleiben ein Entwurf. Die Anmeldung in den Apps der Modelle selbst ist in Ordnung.
 - **Schütz private Daten.** Lade nie echte persönliche, vertrauliche, Zahlungs- oder Steuerdaten hoch. Nimm realistische erfundene Dateien, wo die Aufgabe welche braucht.
-- **Nachweise für jedes Modell**: der Link, den sein **Share**-Button erstellt, oder eine Aufnahme des ganzen Chats, wenn es keinen Share-Button gibt. Dazu immer beide Screenshots.
+- **Nachweise für jedes Modell**: eine Aufnahme des ganzen Durchlaufs, live von der Auswahl des Modells bis zur letzten Antwort, und beide Screenshots. Der Link, den sein **Share**-Button erstellt, zählt nur, wenn er sich ohne Anmeldung öffnet.
 - **Bewerte, was passiert ist.** Vergleich die Modelle, sag, wie gut `Task` oder Gemini Agent war, wähle das Hauptproblem und schreib einen kurzen Vergleich. Keine eigenen Listen mit Problemen der anderen Modelle.
 - **Lass die Aufgabe, wie sie ist.** Ändere weder Prompt noch Ziel, Quellenangaben oder andere Angaben, die nur zum Lesen da sind.
 
@@ -54,10 +58,13 @@ Ein Logo, ein getippter Modellname oder eine Option, die nur in der Liste steht,
 
 Alles andere ist gleich: der genaue erste Prompt, neue Chats, sichere und gleiche Dateien, die Limits, die Driver und der Kommentar. Richte dich immer nach den Beschriftungen in deiner aktuellen Aufgabe, nicht nach der letzten.
 
-## Freigabelink oder Aufnahme {#links}
+## Aufnahme und Freigabelink {#links}
 
-- **Es gibt einen Share-Button (Teilen):** Öffne die Unterhaltung, erstell den Link mit **Share** und füg ihn in das Feld desselben Modells ein. Prüfe, dass er auch für andere die richtige, vollständige Unterhaltung öffnet.
-- **Es gibt keinen Share-Button:** Lade eine Videodatei der ganzen Unterhaltung hoch. Sie zeigt das ausgewählte Modell und den Modus, den genauen ersten Prompt, jede Folgefrage, jede Antwort und Tool-Aktion und das Ende, oder wo es hängen blieb. Die Schrift muss lesbar sein. Nicht live aufgenommen? Dann scroll durch den ganzen fertigen Chat, so dass jede Nachricht lesbar ist.
+Die offiziellen Richtlinien verlangen eine Aufnahme nur, wenn es keinen Share-Button gibt. Die Nachricht des Projektteams ist neuer: Nimm jeden Durchlauf auf.
+
+- **Die Aufnahme:** eine Videodatei des ganzen Durchlaufs, live von der Auswahl des Modells bis zur letzten Antwort. Sie zeigt das ausgewählte Modell und den Modus, den genauen ersten Prompt, jede Folgefrage, jede Antwort und Tool-Aktion und das Ende, oder wo es hängen blieb. Die Schrift muss lesbar sein. Jede Aufnahme gehört in das Feld ihres eigenen Modells. [So nimmst du auf](record)
+- **Ein Freigabelink** zählt nur, wenn er sich ohne Anmeldung öffnet. Erstell ihn mit **Share** (Teilen) und öffne ihn in einem privaten Fenster: Ist es die richtige, vollständige Unterhaltung? Öffnet er sich nicht, beurteilt das Team deine Aufnahme. Ohne eine vollständige kommt die Aufgabe zurück.
+- **Nicht live aufgenommen?** Dann nimm den fertigen Chat auf und scroll ganz durch, so dass jede Nachricht lesbar ist. Das ist in Ordnung, aber eine Live-Aufnahme ist am sichersten.
 - **Nie** die Adresse oben aus dem Browser, eine Startseite, eine private Chat-Adresse, ein Link zu einer Videoseite, eine Datei in Drive oder Docs oder eine Webseite, die das Modell gebaut hat. Auch im Feld `Shareable Conversation URL` ist der Link von Share gemeint.
 
 ## Jede Seite deiner Aufgabe {#steps}
@@ -89,7 +96,7 @@ Alles andere ist gleich: der genaue erste Prompt, neue Chats, sichere und gleich
 
 ### 4. Gemini Agent, nur bei drei Modellen
 
-- **Gemini Agent** ist der **Agent** in der Seitenleiste von Gemini. Neon mit Task, Flash, Carbon, Hydrogen, Auto oder ein anderes Modell aus der Liste ist nicht Gemini Agent. [So öffnest du ihn, Schritt für Schritt](gemini-agent)
+- **Gemini Agent** ist der **Agent** in der Seitenleiste von Gemini. Neon mit Task, Flash, Flash-Lite, Carbon, Hydrogen, Auto oder ein anderes Modell aus der Liste ist nicht Gemini Agent. [So öffnest du ihn, Schritt für Schritt](gemini-agent)
 - Mach einen Screenshot vom ausgewählten Agent vor dem ersten Prompt und einen von der Unterhaltung danach. Das NEW-Schild darf fehlen. Ein Stern oder „Working on it“ beweist nichts.
 - Dein Bildschirm sieht anders aus? Zeig die echten Bedienelemente, die du siehst. Die Handybilder in den Richtlinien sind nur Beispiele.
 - Richte `Dots` und `Muse` einzeln so ein, wie es in deiner Aufgabe steht, je in einem neuen, leeren Chat. Dots ist der Dots-Assistent in ChatGPT, kein gewöhnlicher Chat. Die Regel mit Shopping Research gilt nur für GPT, nicht für Dots.
@@ -97,17 +104,17 @@ Alles andere ist gleich: der genaue erste Prompt, neue Chats, sichere und gleich
 
 ### 5. Conversation Links and Screen Recordings
 
-- Prüfe **vor** dem Start, ob jede App einen Share-Button hat. Wenn nicht, nimm auf, von der Auswahl von Modell und Modus bis ganz zum Ende.
-- Du brauchst beide Screenshots, auch mit einer Aufnahme.
-- Schließ vor der Aufnahme Tabs, Postfächer und Chats, die nichts mit der Aufgabe zu tun haben.
+- Nimm jeden Durchlauf auf, von der Auswahl von Modell und Modus bis zur letzten Antwort, auch wenn die App einen Share-Button hat.
+- Du brauchst außerdem beide Screenshots.
+- Schließ vor der Aufnahme Tabs, Postfächer und Chats, die nichts mit der Aufgabe zu tun haben, und schalte KI-Tools aus, die deinen Browser steuern.
 - Verdecke Passwörter, private Angaben, Zahlungs- und Steuerdaten und, wo es geht, deinen Kontonamen. Die Unterhaltung und die Bedienelemente des Modells bleiben sichtbar.
 
 ### 6. Assigned Scenario
 
 - Lies `User goal — native`. Schick nur den Text unter `Initial prompt — native`, und vergleich ihn vor dem Senden mit dem Original.
-- Links unter `Attachment links`: Lade die Dateien herunter und häng sie alle an deine erste Nachricht an. Eine Datei lässt sich nicht anhängen? Behebe das, bevor du sendest. Dateien unter `Required artifacts`, aber kein Link: Erstell realistische Dateien mit erfundenen Daten, für jedes Modell dieselben.
+- Links unter `Attachment links`: Lade die Dateien herunter und häng sie alle an deine erste Nachricht an. Prüf vor dem Senden, ob es die richtigen sind. Eine Datei lässt sich nicht anhängen? Behebe das zuerst. Dateien unter `Required artifacts`, aber kein Link: Erstell realistische Dateien mit erfundenen Daten, für jedes Modell dieselben.
 - Lies jede Antwort, bevor du wieder schreibst. Lass weg, was das Modell schon beantwortet hat.
-- Zähl deine Nachrichten, Erinnerungen eingeschlossen. Du musst nicht alle fünf nutzen, aber verlang jeden Schritt des Szenarios.
+- Zähl deine Nachrichten, Erinnerungen eingeschlossen. Du musst nicht alle fünf nutzen, aber verlang jeden Schritt des Szenarios. Schick Dateien oder Links nicht als eigene Nachricht.
 - Das Modell sagt, es habe eine Aktion erledigt? Prüfe es. Belohne nichts, was nicht passiert ist.
 - Nutze die Rubric danach: zuerst richtige Fakten für das Land, dann Tools, Tempo und Dateien, dann natürliche Sprache. Achte auf alte Preise und Regeln, Fakten aus dem falschen Land, erfundene Links und kaputte Dateien.
 
@@ -124,7 +131,7 @@ Alles andere ist gleich: der genaue erste Prompt, neue Chats, sichere und gleich
 
 ### 9. Conversation Evidence
 
-- Wähle für jedes Modell `Shareable conversation link` oder `No shareable link — upload screen recording`.
+- Am sichersten ist für jedes Modell `No shareable link — upload screen recording`, mit der vollständigen Aufnahme des Durchlaufs. Wähle `Shareable conversation link` nur, wenn sich der Link ohne Anmeldung öffnet.
 - Aufnahmen: die Videodatei selbst, als MP4, WebM oder QuickTime. Kein Link zu einer Videoseite.
 - Der Nachweis muss deine Bewertung stützen, auch wenn das Modell gescheitert ist.
 
@@ -135,7 +142,7 @@ Alles andere ist gleich: der genaue erste Prompt, neue Chats, sichere und gleich
 - **Outcome:** `Goal met well`, `Partially met` oder `Failed`, nur für `Task` oder Gemini Agent, auch bei einer Niederlage.
 - **Primary Driver:** das Problem, das am wichtigsten war. `None` nur, wenn es gewonnen hat oder auf Platz eins liegt **und** das Outcome `Goal met well` ist **und** es keinen wichtigen Fehler gab. Ein Unentschieden ist kein Sieg.
 - **Secondary Driver:** nur ein anderes Problem, das auch wichtig war. Sonst leer lassen.
-- **Kommentar:** 2 bis 4 Sätze, 50 bis 1.500 Zeichen. Schreib, was der Sieger besser gemacht hat oder warum es unentschieden ist, und nenn den genauen Fehler, das fehlende Detail, die Wartezeit oder die kaputte Datei. Nur was die Chats zeigen, und keine Shops oder Marken.
+- **Kommentar:** 2 bis 4 Sätze, 50 bis 1.500 Zeichen. Schreib, was der Sieger besser gemacht hat oder warum es unentschieden ist, und nenn den genauen Fehler, das fehlende Detail, die Wartezeit oder die kaputte Datei. Nur was die Chats zeigen, und keine Shops, Händler, Marken oder Webseiten.
 - Sieger oder Outcome geändert? Prüfe die anderen Ränge und die Driver noch einmal.
 
 ## Die Driver {#drivers}
@@ -156,6 +163,7 @@ Nicht sicher, welcher passt? [Tipp ein, was schiefging](drivers/find).
 
 - **Ein Modell oder Modus ist nicht verfügbar:** Hör auf und melde dich beim Projektteam. Nimm keinen normalen Chat und kein anderes Modell als Ersatz.
 - **Falsche Einrichtung erst später bemerkt:** Wiederhole nur dieses Modell. Richtige Durchläufe können bleiben.
+- **Ein KI-Tool hat bei einem Durchlauf deinen Browser gesteuert:** Schalte es aus und wiederhol diesen Durchlauf selbst, in einem neuen Chat.
 - **Du erkennst die Bedienelemente auf deinem Bildschirm nicht:** Lass sie sichtbar und bitte das Team, sie sich anzusehen. Rate nicht.
 - **Der erste Prompt fehlt oder ist unklar:** Schreib keinen eigenen. Melde dich beim Projektteam.
 - **Kein vollständiger Nachweis möglich:** Melde dich beim Projektteam. Nimm stattdessen keine private Adresse.

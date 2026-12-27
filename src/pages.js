@@ -12,7 +12,7 @@
   const arrow = (n) => I('arrow', n || 16);
 
   /* ---------- every place in the hub, for the search and for the names on buttons ---------- */
-  const SKIP = new Set(['kind', 'id', 'icon', 'tone', 'mock', 'shot', 'mode', 'alt', 'key', 'route', 'link', 'links', 'clip', 'clip2', 'cols', 'type', 'date', 'nodes', 'start', 'pick', 'n', 'act']);
+  const SKIP = new Set(['kind', 'id', 'icon', 'tone', 'mock', 'shot', 'mode', 'alt', 'key', 'route', 'link', 'links', 'clip', 'clip2', 'cols', 'type', 'date', 'nodes', 'start', 'pick', 'n', 'act', 'list']);
   const words = (x) => (typeof x === 'string' ? HC.plain(x) : Array.isArray(x) ? x.map(words).join(' ') : x && typeof x === 'object' ? Object.keys(x).filter((k) => !SKIP.has(k)).map((k) => words(x[k])).join(' ') : '');
   const flat = (list) => (list || []).reduce((a, b) => a.concat(b, b.kind === 'byType' ? flat(b.two.concat(b.three)) : []), []);
   HC.places = () => {
@@ -20,7 +20,7 @@
     ORDER.forEach((id) => {
       const p = P(id), bl = flat(p.blocks), name = HC.plain(p.title);
       add(id, name, sec(id), [p.summary, p.nav, id === 'home' ? [p.hero.p, p.how.items] : bl.filter((b) => !(b.id && b.title)), id === 'glossary' ? p.items : '', id === 'qm-team' ? HC.site.qms.team.map((q) => '@' + q.name) : '', id === 'examples' ? [p.good, p.bad] : '']);
-      bl.forEach((b) => { if (b.id && b.title) add(`${id}/${b.id}`, b.title, name, b.kind === 'finder' ? p.drivers : b.num ? '' : b); if (b.num) b.items.forEach((x) => add(`${id}/${x.id}`, x.t, name, x.text)); if (b.kind === 'qa') b.items.forEach((q) => add(`${id}/q-${q.id}`, q.q, name, [q.a, q.steps])); });
+      bl.forEach((b) => { if (b.id && b.title) add(`${id}/${b.id}`, b.title, name, b.kind === 'finder' ? p.drivers : b.num ? '' : b); if (b.num) b.items.forEach((x) => add(`${id}/${x.id}`, x.t, name, [x.text, x.sub])); if (b.kind === 'qa') b.items.forEach((q) => add(`${id}/q-${q.id}`, q.q, name, [q.a, q.steps])); });
       if (p.helper) add(id, p.helper.title, name, [p.helper.intro]);
       if (id === 'task') [...new Set(T.two.concat(T.three))].forEach((k) => { const s = T.steps[k]; add('task/' + k, s.title, name, [s.name, s.do, s.note, s.more]); });
       if (id === 'videos') HC.site.clipOrder.forEach((k) => add('videos/' + k, HC.clip(k).title, name, ''));
@@ -36,8 +36,11 @@
     const b = a && flat(p.blocks).filter((x) => x.id === a && x.title)[0], n = a && !b && HC.points(id).filter((x) => x.id === a)[0];
     return HC.plain(b ? b.title : n ? n.t : p.title);
   };
-  /* The points of a page's numbered list: the nine reasons why tasks get sent back. */
+  /* The points of a page's numbered list: why tasks get sent back. As a short list, there are only their titles, each one a
+     click away from its details. o.rule: also the rule above the numbers. o.more: the words of a last link, to the whole page. */
   HC.points = (id) => flat(P(id).blocks).reduce((l, b) => (b.num ? l.concat(b.items) : l), []);
+  HC.pointList = (id, o) => { let n = 0; return `<ol class="pts">${HC.points(id).filter((x) => o.rule || !x.rule).map((x) => `<li${x.rule ? ' class="rule"' : ''}><a href="#${esc(id)}/${esc(x.id)}">${A.hex(x.rule ? I('forbid', 16) : ++n)}<span>${rich(x.t)}</span></a></li>`).join('')}${o.more ? `<li class="more"><a href="#${esc(id)}"><span>${rich(o.more)}</span>${arrow()}</a></li>` : ''}</ol>`; };
+  HC.addBlock('points', (b) => HC.pointList(b.list, { rule: true }));
 
   /* ---------- the top of a page ---------- */
   const head = (id, o) => {
@@ -171,7 +174,7 @@
   M['rating-check'] = (host) => HC.ratingCheck(HC.$('.rc-host', host));
   R.splitter = () => `${head('splitter')}<div class="vsp"></div>`;
   M.splitter = (host) => HC.splitterPage(HC.$('.vsp', host));
-  R.troubleshooting = (p) => `${head('troubleshooting')}<div class="faq-host"></div><section class="blk"><h2>${rich(p.fixes)}</h2><div class="cards c3">${HC.sectionOf('troubleshooting').pages.slice(1).map((id) => `<a class="card" href="#${id}"><span class="cd-ic">${A.hex(I(P(id).icon, 19), 'soft')}</span><span><b>${rich(P(id).title)}</b><small>${rich(P(id).summary)}</small></span></a>`).join('')}</div></section><p class="links"><a class="lk" href="#help">${HC.te('faq.still')} ${arrow(14)}</a></p>`;
+  R.troubleshooting = (p) => `${head('troubleshooting')}<div class="faq-host"></div><section class="blk"><h2>${rich(p.fixes)}</h2><div class="cards c3">${HC.sectionOf('troubleshooting').pages.slice(1).concat('record').map((id) => `<a class="card" href="#${id}"><span class="cd-ic">${A.hex(I(P(id).icon, 19), 'soft')}</span><span><b>${rich(P(id).title)}</b><small>${rich(P(id).summary)}</small></span></a>`).join('')}</div></section><p class="links"><a class="lk" href="#help">${HC.te('faq.still')} ${arrow(14)}</a></p>`;
   M.troubleshooting = (host, p, anchor) => { HC.anchor = anchor; const f = HC.selfHelp(HC.$('.faq-host', host)); if (HC.faqFocus) { HC.faqFocus = false; f.focus(); } };
 
   /* ---------- Examples ---------- */

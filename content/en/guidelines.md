@@ -6,19 +6,22 @@ A **model** is the AI that answers you. A **mode** is a feature you switch on in
 
 Use the language and country of your task. Judge the answers you really got, not the app you expected to be best.
 
-## New from the first reviews {#reviews}
+## New from the reviews {#reviews}
 
-The project team has reviewed the first batches. Most tasks that were sent back had one of these mistakes. These points are newer than the official guidelines, so follow them where the two differ.
+The project team reviews the finished tasks and writes down what goes wrong most. These points are newer than the official guidelines, so follow them where the two differ.
 
-1. **New, empty chat for every model.** Nothing above your first message, not from another task and not from an earlier try. A greeting the assistant posts by itself is fine.
-2. **Right model and mode.** `Gemini Agent` is the Agent in the sidebar, not a normal Gemini chat with a model picker. `Dots` is the Dots assistant, not an ordinary ChatGPT chat. Shopping Research is really on if GPT’s first reply shows a question form, product results or a buyer’s guide. Product cards alone don’t count.
-3. **Clean Google account for every model.** Two models that share one Gmail, Calendar or Sheets account build on each other’s work. Use a different account for each, or delete the last model’s drafts, events and files before the next run.
-4. **Nothing sent.** Emails and messages stop at the draft, even if the model or a suggested follow-up offers to send them. A sent email is a Fail.
-5. **Exact prompt, every file.** Not the whole scenario, no instructions of your own. A file doesn’t attach? Fix that before you send, don’t send it later as an extra message.
-6. **Every step asked for, within five messages.** The sheet, the email, the calendar entry and so on. Two or more left out while you still have messages: the task gets sent back.
-7. **Proof we can open.** The link from the Share button, or a recording of the whole run, from selecting the model to the last reply. Not the address from your browser, no Drive or Docs files, no web pages the model made, no clip of only the end. Scrolling through the finished chat is OK if every message is readable, but recording live is better.
-8. **Comment fits the chat.** The real error, the missing step or the waiting time. No shops or brands. Nothing is “working” or “ready to send” unless the model really showed it. A Secondary Driver only for a second real problem, never the Primary again.
-9. **Nothing private in view.** Close unrelated tabs, inboxes and chats before you record, and hide your account name where you can.
+**New rule, strictly forbidden: AI tools that control your browser.** While you run a task or record it, don’t use any AI assistant or extension that controls your browser, such as Claude in Chrome or any “agent” extension, and no automation tools. You type every message yourself, and you do and record every run yourself. If your recording shows such a tool, the task gets sent back. Repeated cases may lead to removal from the project. [What gives it away](run/agents)
+
+Most tasks that were sent back had one of these mistakes:
+
+1. **Clean Google account for every model.** Each model must work on its own. Models that share one Google account find each other’s drafts, events and sheets and build on them. Use a separate account for each model, or delete the last model’s drafts, events and sheets before you start the next run.
+2. **New chat, right model.** Nothing you typed may stand above your first message: nothing from another task, nothing from an earlier try, not even a “test”. A greeting the assistant posts by itself is fine. `Gemini Agent` is the Agent in Gemini’s sidebar. A normal Gemini chat, Flash-Lite or another model doesn’t count. `Dots` is the Dots assistant in a new, empty thread, not an ordinary ChatGPT chat. `Muse` gets a new chat too. With two models, Shopping Research is really on if GPT’s first reply shows a question form, product results or a buyer’s guide. Product cards alone don’t count.
+3. **Exact prompt, right files.** Not the whole scenario, no instructions of your own. Every model gets the same files, attached to the first message. Check that they’re the right ones before you send. A file doesn’t attach? Fix that first.
+4. **Every step asked for, within five messages.** The email draft, the calendar entry, the sheet and so on. Skip even one while you still have messages left, and the task gets sent back. Don’t send files or links as an extra message on their own.
+5. **Nothing sent.** Emails and messages stop at the draft, even if the model or a suggested follow-up offers to send them. A sent email is a Fail.
+6. **A recording of every run.** Live, from selecting the model to the last reply, with every message readable. A Share link only counts if it opens without logging in. If it doesn’t, the team judges from the recording, and without a full recording the task gets sent back. Not the address from your browser, no Drive or Docs links, no web pages the model made, no short clip of the end. Each recording goes into its own model’s field.
+7. **Comment fits the chat.** The real error, the missing step or the waiting time. You can’t point to it in your proof? Leave it out. No shops, dealers, brands or websites. Nothing is “working” or “ready to send” unless the model really showed it. A Secondary Driver only for a second real problem, never the Primary again.
+8. **Nothing private in view.** Close unrelated tabs, inboxes and chats before you record, and hide your account name where you can.
 
 [Tick them off before you submit](checklist)
 
@@ -31,14 +34,15 @@ A logo, a typed model name or an option that is only listed doesn’t prove what
 
 ## Project rules {#rules}
 
-- **A new, empty chat for every model**, with the same task and matching files. Never continue an old chat, and never give one model another model’s answer.
+- **Do it all yourself.** You type every message, and you do and record every run. AI tools that control your browser are strictly forbidden. [What gives them away](run/agents)
+- **A new, empty chat for every model**, with the same task and matching files. Never continue an old chat, never type anything before the first prompt, and never give one model another model’s answer.
 - **The same first prompt for every model**: `Initial prompt — native`. Not the goal, not the English reference, not the rubric.
-- **Follow-ups for every step.** Ask for each step of the scenario while you have messages left, and skip only what the model already did. `Suggested follow-ups — native` help you. Never tell a model how to pass the `Reference rubric`.
+- **Follow-ups for every step.** Ask for each step of the scenario while you have messages left: even one skipped step sends the task back. Skip only what the model already did. `Suggested follow-ups — native` help you. Never tell a model how to pass the `Reference rubric`.
 - **Five messages at most per model**: the first prompt plus up to four more. A lower limit in your task counts first. Stop earlier when every step is done, or when the model stays stuck or repeats itself.
 - **No progress for more than 5 minutes?** Send **one** short reminder, such as “Can you continue?”, but only if you have a message left. It counts as a message. Still stuck: no second reminder. Stop, and give the real waiting time in your comment.
 - **No real transactions.** On shopping, booking, messaging or tax sites, judge the draft, the filled-in form, the cart or the link. Stop before you sign in there, pay, file or send, even if a follow-up asks for it. Emails and messages stay a draft. Signing in to the model apps themselves is fine.
 - **Protect private information.** Never upload real personal, payment, tax or confidential data. Use realistic made-up files where the task needs them.
-- **Proof for every model**: the link its **Share** button makes, or a recording of the whole chat if there is no Share button. Plus both screenshots, always.
+- **Proof for every model**: a recording of the whole run, live from selecting the model to the last reply, plus both screenshots. The link its **Share** button makes counts only if it opens without logging in.
 - **Rate what happened.** Compare the models, say how well `Task` or Gemini Agent did, choose the main problem, and write a short comparison. No separate lists of the other models’ problems.
 - **Leave the task as it is.** Don’t edit the prompt, the goal, the source details or anything else that is read only.
 
@@ -54,10 +58,13 @@ A logo, a typed model name or an option that is only listed doesn’t prove what
 
 Everything else is the same: the exact first prompt, new chats, safe and matching files, the limits, the drivers and the comment. Always go by the labels in your current task, not by the last one you did.
 
-## Share link or recording {#links}
+## Recording and Share link {#links}
 
-- **There is a Share button:** open the conversation, make the link with **Share**, and paste it into the field of the same model. Check that it opens the right, complete conversation for someone else too.
-- **There is no Share button:** upload a video file of the whole conversation. It shows the selected model and mode, the exact first prompt, every follow-up, every reply and tool action, and the end, or where it got stuck. The text must be readable. Not recorded live? Then scroll through the whole finished chat, so that every message can be read.
+The official guidelines ask for a recording only if there is no Share button. The project team’s message is newer: record every run.
+
+- **The recording:** a video file of the whole run, live from selecting the model to the last reply. It shows the selected model and mode, the exact first prompt, every follow-up, every reply and tool action, and the end, or where it got stuck. The text must be readable. Each recording goes into the field of its own model. [How to record](record)
+- **A Share link** only counts if it opens without logging in. Make it with **Share** and open it in a private window: is it the right, complete conversation? If it doesn’t open, the team judges from your recording. Without a full one, the task gets sent back.
+- **Not recorded live?** Then record the finished chat and scroll through all of it, so that every message can be read. That’s OK, but a live recording is the safest.
 - **Never** the address at the top of the browser, a homepage, a private chat address, a link to a video site, a file in Drive or Docs, or a web page the model made. The field `Shareable Conversation URL` also means the link from Share.
 
 ## Every page of your task {#steps}
@@ -89,7 +96,7 @@ Everything else is the same: the exact first prompt, new chats, safe and matchin
 
 ### 4. Gemini Agent, three models only
 
-- **Gemini Agent** is the **Agent** in Gemini’s sidebar. Neon with Task, Flash, Carbon, Hydrogen, Auto or another model from the list is not Gemini Agent. [How to open it, step by step](gemini-agent)
+- **Gemini Agent** is the **Agent** in Gemini’s sidebar. Neon with Task, Flash, Flash-Lite, Carbon, Hydrogen, Auto or another model from the list is not Gemini Agent. [How to open it, step by step](gemini-agent)
 - Take a screenshot of the selected Agent before the first prompt, and one of the conversation after it. The NEW badge may be missing. A star or “Working on it” proves nothing.
 - Your screen looks different? Show the real controls you see. The phone pictures in the guidelines are only examples.
 - Set up `Dots` and `Muse` separately, as your task says, each in a new, empty chat. Dots is the Dots assistant in ChatGPT, not an ordinary chat. GPT’s Shopping Research rule is not for Dots.
@@ -97,17 +104,17 @@ Everything else is the same: the exact first prompt, new chats, safe and matchin
 
 ### 5. Conversation Links and Screen Recordings
 
-- Check **before** you start whether each app has a Share button. If not, record from selecting the model and mode to the very end.
-- You need both screenshots, even with a recording.
-- Before you record, close tabs, inboxes and chats that have nothing to do with the task.
+- Record every run, from selecting the model and mode to the last reply, even if the app has a Share button.
+- You need both screenshots, too.
+- Before you record, close tabs, inboxes and chats that have nothing to do with the task, and switch off AI tools that control your browser.
 - Hide passwords, private details, payment and tax data, and your account name where you can. Keep the conversation and the model controls visible.
 
 ### 6. Assigned Scenario
 
 - Read `User goal — native`. Send only the text under `Initial prompt — native`, and compare it with the original before you send it.
-- Links under `Attachment links`: download the files and attach them all to your first message. A file doesn’t attach? Fix that before you send. Files under `Required artifacts` but no link: make realistic files with invented data, the same for every model.
+- Links under `Attachment links`: download the files and attach them all to your first message. Check that they’re the right ones before you send. A file doesn’t attach? Fix that first. Files under `Required artifacts` but no link: make realistic files with invented data, the same for every model.
 - Read each reply before you write again. Skip what the model already answered.
-- Count your messages, reminders included. You don’t have to use all five, but ask for every step of the scenario.
+- Count your messages, reminders included. You don’t have to use all five, but ask for every step of the scenario. Don’t send files or links as an extra message on their own.
 - The model says it finished an action? Check it. Don’t give credit for something that didn’t happen.
 - Use the rubric afterwards: first correct local facts, then tools, speed and files, then natural language. Watch for old prices and rules, facts from the wrong country, invented links and broken files.
 
@@ -124,7 +131,7 @@ Everything else is the same: the exact first prompt, new chats, safe and matchin
 
 ### 9. Conversation Evidence
 
-- For each model, choose `Shareable conversation link`, or `No shareable link — upload screen recording`.
+- The safest choice for every model: `No shareable link — upload screen recording`, with the full recording of its run. Choose `Shareable conversation link` only if the link opens without logging in.
 - Recordings: the video file itself, in MP4, WebM or QuickTime. Not a link to a video site.
 - The proof must support your rating, even if the model failed.
 
@@ -135,7 +142,7 @@ Everything else is the same: the exact first prompt, new chats, safe and matchin
 - **Outcome:** `Goal met well`, `Partially met` or `Failed`, for `Task` or Gemini Agent only, even if it lost.
 - **Primary Driver:** the problem that mattered most. `None` only if it won or ranked first, **and** the outcome is `Goal met well`, **and** there was no flaw that mattered. A tie is not a win.
 - **Secondary Driver:** only a different problem that also mattered. Otherwise leave it blank.
-- **Comment:** 2 to 4 sentences, 50 to 1,500 characters. Say what the winner did better, or why it’s a tie, and name the exact error, missing detail, waiting time or broken file. Only what the chats show, and no shops or brands.
+- **Comment:** 2 to 4 sentences, 50 to 1,500 characters. Say what the winner did better, or why it’s a tie, and name the exact error, missing detail, waiting time or broken file. Only what the chats show, and no shops, dealers, brands or websites.
 - Changed the winner or the outcome? Check the other ranks and the drivers again.
 
 ## The drivers {#drivers}
@@ -156,6 +163,7 @@ Not sure which one? [Type what went wrong](drivers/find).
 
 - **A model or mode isn’t available:** stop and contact the project team. Don’t replace it with ordinary chat or another model.
 - **Wrong setup noticed later:** repeat only that model. Runs that were right can stay.
+- **An AI tool controlled your browser during a run:** switch it off, and repeat that run yourself in a new chat.
 - **You don’t recognise the controls on your screen:** keep them visible and ask the team to look. Don’t guess.
 - **The first prompt is missing or unclear:** don’t write your own. Contact the project team.
 - **No complete proof possible:** contact the project team. Don’t use a private address instead.
