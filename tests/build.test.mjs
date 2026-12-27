@@ -100,6 +100,7 @@ test('the notice: what the QM team announced, in every language, each message wi
   };
   for (const l of LANGS) for (const id of Object.keys(by)) { const t = texts(W(l, id)).map((x) => x[1]).join(' '); for (const r of SAYS[id][l]) assert.match(t, r, `${l} ${id}`); for (const k of ['t', 'd', 'now', 'nowD', 'what']) assert.ok(W(l, id)[k], `${l} ${id} ${k}`); }
   for (const [l, r] of Object.entries({ en: /every time you open the hub/, de: /bei jedem Öffnen des Hubs/, ko: /허브를 열 때마다/ })) assert.match(lang[l].notice.foot, r);
+  for (const [l, r] of Object.entries({ en: /all sections of this hub\*\* before and while you work/, de: /alle Bereiche dieses Hubs an\*\*, vor der Arbeit und währenddessen/, ko: /작업 전에도, 작업 중에도 \*\*이 허브의 모든 메뉴를/ })) assert.match(lang[l].notice.last, r);
   /* The error, word for word as the task shows it and the team quoted it: people compare it with their screen. Its answer says the same as the message. */
   const NAME = 'GAS Outcome And Driver Consistency Both Task Types', TASK = { en: /on pause<\/strong>, even if the protected pause time is over.*<strong>one<\/strong> QM in chat with your <strong>task ID/s, de: /auf Pause<\/strong>, auch wenn die geschützte Pausenzeit vorbei ist.*<strong>einem<\/strong> QM im Chat und nenn deine <strong>Aufgaben-ID/s, ko: /보호되는 일시 정지 시간이 끝났더라도 <strong>작업을 일시 정지 상태로 두세요.*<strong>한 명<\/strong>에게 채팅으로 <strong>작업 ID/s };
   for (const l of LANGS) { assert.deepEqual(W(l, 'critical-error').say, ['`' + NAME + '`', '`FAIL: Provide the applicable variant and focal model, comparison or rank context, applicable outcome, primary driver…`'], l); assert.ok(answer(l, 'critical-error').includes(NAME), l); assert.match(answer(l, 'critical-error'), TASK[l], l); }
@@ -114,6 +115,17 @@ test('the holiday note has a first and a last day, and words in every language',
   const S = site.season; for (const d of [S.from, S.to]) assert.match(d, /^20\d\d-\d\d-\d\d$/); assert.ok(S.from < S.to); assert.ok((Date.parse(S.to) - Date.parse(S.from)) / 864e5 < 60, 'a season, not forever');
   const W = { en: /off or reply more slowly, especially on weekends/, de: /frei oder antworten langsamer, besonders am Wochenende/, ko: /쉬는 사람이 많아.*주말에는/ }; for (const l of LANGS) { const w = lang[l].pages['qm-team'].w; assert.ok(w.seasonT); assert.match(w.season, W[l], l); }
   for (const d of site.qms.days) assert.match(d, /^(0[1-9]|1[0-2])-([0-2]\d|3[01])$/);
+});
+test('Dots: the age check has its steps, and stands where people set Dots up, get ready and get stuck', () => {
+  const AGE = { en: /your age isn’t confirmed/, de: /Alter ist (in ChatGPT )?noch nicht bestätigt/, ko: /아직 나이 인증을 하지 않은 것/ }, DEMO = { en: /demo account/, de: /Demokonto/, ko: /데모 계정/ }, EIGHT = { en: /^Eight /, de: /^Acht /, ko: /^여덟 / }, to = (x) => JSON.stringify(x).includes('not-available/q-dots');
+  for (const l of LANGS) {
+    const P = lang[l].pages, q = P['not-available'].blocks[0].items.find((x) => x.id === 'dots'), a = answer(l, 'dots-age');
+    for (const [where, t] of [['page', [q.a, ...q.steps].join('\n')], ['self-help', a]]) for (const r of [AGE[l], /18/, /chatgpt\.com/, /Settings.*Account.*Verify age/, DEMO[l], TEAM[l]]) { const s = t.replace(/<[^>]+>/g, ''); assert.match(s, r, `${l} ${where}`); assert.ok(s.search(DEMO[l]) < s.indexOf('Settings') && s.search(TEAM[l]) < s.indexOf('Settings'), `${l} ${where}: a demo account stops before any setting is touched`); }
+    for (const [where, x] of [['accounts', P.accounts], ['first task', P['first-task']], ['start', P.start], ['glossary', P.glossary], ['step agent', lang[l].task.steps.agent.do], ['guidelines', lang[l].guidelines.html], ['self-help', lang[l].faq.entries.find((e) => e.id === 'dots-age').links]]) assert.ok(to(x), `${l}: ${where} leads there`);
+    assert.equal(P['first-task'].blocks[0].items.length, 8); for (const t of [P['first-task'].short, P['first-task'].summary]) assert.match(t, EIGHT[l], l);
+    assert.match(P['not-available'].blocks[1].text, / Agent \/ Dots \//, l);
+  }
+  assert.match(site.links.age.url, /^https:\/\/help\.openai\.com\//); assert.ok(lang.en.faq.popular.includes('dots-age'));
 });
 test('the War Room has its address, and every page that names it leads there', () => {
   assert.equal(site.links.warRoom.url, 'https://meet.google.com/nmj-vgss-ohb'); assert.equal(lang.en.pages['war-room'].open.link, 'warRoom'); assert.ok(lang.en.faq.entries.find((e) => e.id === 'war-room-join').links.includes('war-room'));
@@ -145,9 +157,9 @@ test('no Share button: record from choosing the model to the end, and still take
 test('the checklist and the splitter say what the task really asks for', () => {
   const shots = (l) => lang[l].pages.checklist.blocks[0].items[6].text;
   assert.match(shots('de'), /zwei eigene Screenshots.*Auswahl.*Unterhaltung/); assert.match(shots('en'), /selection screenshot, conversation screenshot/); assert.match(shots('ko'), /선택 화면 스크린샷, 대화 스크린샷/);
-  /* No part may be left out, and the size of a part stands in one place only: the words follow it. */
-  assert.equal(site.splitter.max, 10); const S = (l) => lang[l].tools.splitter; assert.match(S('en').leaveNone, /Leave none out/); assert.match(S('de').leaveNone, /Lass keinen Teil weg/); assert.match(S('ko').leaveNone, /하나도 빠뜨리지/);
-  for (const l of LANGS) { assert.doesNotMatch(JSON.stringify(S(l)), /\d+ ?[MG]B/, l); for (const k of ['fitsText', 'sameParts', 'parts', 'one']) assert.match(S(l)[k], /\{max\}/, `${l} ${k}`); assert.match(S(l).why[0], /\{max\}/, l); }
+  /* No part may be left out, and the sizes to choose from stand in one place only: the words follow them. */
+  const { sizes, usual } = site.splitter; assert.ok(sizes.length > 1 && sizes.every((x, i) => x > (i ? sizes[i - 1] : 0)), 'from small to big'); assert.ok(sizes.includes(usual)); const S = (l) => lang[l].tools.splitter; assert.match(S('en').leaveNone, /Leave none out/); assert.match(S('de').leaveNone, /Lass keinen Teil weg/); assert.match(S('ko').leaveNone, /하나도 빠뜨리지/);
+  for (const l of LANGS) { assert.doesNotMatch(JSON.stringify(S(l)), /\d+ ?[MG]B/, l); for (const k of ['fitsText', 'sameParts', 'parts', 'one']) assert.match(S(l)[k], /\{max\}/, `${l} ${k}`); assert.match(S(l).sizeHint, /\{n\}/, l); assert.ok(S(l).good.items.some((x) => /\{usual\}/.test(x[1])), l); }
 });
 test('the walkthrough’s other model is only for the demo: said on the page and under each of its clips', () => {
   const DEMO = { en: /[Oo]nly for th(e|is) demo/, de: /[Nn]ur für (die|diese) Demo/, ko: /시연/ }, NEVER = { en: /never/, de: /nie/, ko: /대신할 수 없습니다|뜻이 아닙니다/ };

@@ -7,7 +7,8 @@
     "dashboard": { "label": "Outlier Dashboard", "url": "https://app.outlier.ai/dashboard" },
     "community": { "label": "Outlier Community", "url": "https://community.outlier.ai/" },
     "channel": { "label": "Honeycomb channel", "url": null },
-    "warRoom": { "label": "War Room", "url": "https://meet.google.com/nmj-vgss-ohb" }
+    "warRoom": { "label": "War Room", "url": "https://meet.google.com/nmj-vgss-ohb" },
+    "age": { "label": "Verify your age, OpenAI Help Center", "url": "https://help.openai.com/en/articles/8411987-why-am-i-being-asked-to-verify-my-age" }
   },
   "sections": [
     { "id": "home", "icon": "home", "pages": ["home"] },
@@ -59,8 +60,8 @@
     ]
   },
   "splitter": {
-    "about": "The Video splitter. max: how big a part may be at most, in MB; the page and its words follow this number. The recording is only cut, so its quality stays the same. fewer: with more parts than this, the page also offers to make the recording smaller, for fewer parts. 0: it never does.",
-    "max": 10, "fewer": 10
+    "about": "The Video splitter. sizes: how big a part may be at most, in MB; people choose one of them. usual: the one that is chosen at first. The page remembers the choice, and its words follow these numbers. The recording is only cut, so its quality stays the same. fewer: with more parts than this, the page also offers to make the recording smaller, for fewer parts. 0: it never does.",
+    "sizes": [10, 500, 1000, 2000, 5000], "usual": 10, "fewer": 10
   },
   "feedback": {
     "about": "Honeycomb feedback only. Use this project’s dedicated Google Form submission URL and the entry key for its single paragraph question. Keep the form editor and response sheet private. See support/README.md.",

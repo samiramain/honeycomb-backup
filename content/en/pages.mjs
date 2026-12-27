@@ -5,7 +5,7 @@
 export default {
   home: {
     title: 'Home',
-    hero: { h: 'Your Honeycomb task, one clear step at a time.', p: 'You send the same prompt to two or three AI models, save proof of each chat, and say which one helped the user most.', go: 'Start now', help: 'I’m stuck', video: 'Recording too big? Get parts of {n} MB' },
+    hero: { h: 'Your Honeycomb task, one clear step at a time.', p: 'You send the same prompt to two or three AI models, save proof of each chat, and say which one helped the user most.', go: 'Start now', help: 'I’m stuck', video: 'Recording too big? Get parts from {a} to {b}' },
     pick: { h: 'What does your task compare?', two: { t: 'Two models', d: '`Task` and `GPT_ShoppingResearch`. A tie is allowed.' }, three: { t: 'Three models', d: '`Gemini Agent`, `Dots` and `Muse`. Rank them, no ties.' } },
     ob: { t: 'New here? Start with Onboarding', d: 'Seven short steps: the platform, where to get help, your accounts, and your first task.', cont: 'Continue Onboarding', go: 'Start Onboarding' },
     how: { h: 'How a task works', items: [
@@ -70,6 +70,7 @@ export default {
     blocks: [
       { kind: 'media', clip: 'accounts', picture: { mock: 'accounts', alt: 'The step Demo Account Login in the task', marks: ['**Gemini** (`Task` or Gemini Agent): sign in with the **main** Google account.', 'The **backup** only if the main one can’t sign in. Not for any other reason.', '**GPT, Dots and Muse**: your own personal account, says the onboarding course. The PDF guidelines say something else, see below.'] } },
       { kind: 'callout', id: 'which', tone: 'warn', title: 'GPT, Dots and Muse: two instructions disagree', text: '**The onboarding course** says: your own personal account, never a demo account. **The PDF guidelines** (Step 3) say: the account from your task, not your own. So look at `Demo Account Login` in your task and do what it says there. Not clear, or still a conflict? Ask the project team **before** you sign in or pay.' },
+      { kind: 'callout', id: 'age', title: 'Dots: confirm your age before you start', text: 'Dots is only for people aged 18 or over. If your age isn’t confirmed in ChatGPT, it may not work, and you’re stuck in the middle of a task.', links: [{ label: 'How to confirm your age', route: 'not-available/q-dots' }] },
       { kind: 'dd', do: ['Stop and contact the project team if the logins are missing, or if neither account works.', 'Keep passwords and account details out of screenshots, recordings, links and comments.'], dont: ['Change the demo account’s password or settings.', 'Share the logins, guess a password, or use an account from another task.'] },
       { kind: 'nums', id: 'money', title: 'If a model needs a paid subscription', items: [{ t: 'You pay first', d: 'With your own account, and only for models that are not from Google. That’s what the onboarding course says; the PDF guidelines don’t mention subscriptions. Does your task say something else? Ask the project team before you pay.' }, { t: 'Ask for the money back', d: 'With the `Subscription Reimbursement Form`. The link is in your task, on the page `Demo Account Login`.' }, { t: 'Allow about 7 days', d: 'That’s an estimate, not a fixed payment date.' }] },
       { kind: 'callout', tone: 'warn', title: 'A subscription is not a purchase in a scenario', text: 'Inside a scenario you never pay, book, file or submit anything.' }
@@ -90,7 +91,7 @@ export default {
     ] }]
   },
   'first-task': {
-    title: 'Before your first task', short: 'Seven checks, then you’re ready', icon: 'check', summary: 'Seven quick checks. Tick them off, then go.',
+    title: 'Before your first task', short: 'Eight checks, then you’re ready', icon: 'check', summary: 'Eight quick checks. Tick them off, then go.',
     blocks: [{ kind: 'checks', key: 'ob', items: [
       'I finished the onboarding course.',
       'I bookmarked this hub, and I know where to ask for help.',
@@ -98,7 +99,8 @@ export default {
       'I can open the models in my browser.',
       'I can take a screenshot and record my screen.',
       { text: 'I watched a whole task.', link: { label: 'Videos', route: 'videos' } },
-      { text: 'I can tell a two-model task from a three-model task.', link: { label: 'The task, step by step', route: 'task' } }
+      { text: 'I can tell a two-model task from a three-model task.', link: { label: 'The task, step by step', route: 'task' } },
+      { text: 'For tasks with three models: my age is confirmed in ChatGPT, so Dots works.', link: { label: 'How to confirm it', route: 'not-available/q-dots' } }
     ] }],
     fin: { t: 'You’re ready', d: 'Something unclear? Ask before you start. The project team is there to help.', go: 'Go to Start now' }
   },
@@ -107,7 +109,7 @@ export default {
     title: 'Start now', icon: 'rocket', summary: 'Four steps from here to your first task.',
     items: [
       { id: 'watch', t: 'Watch a whole task', d: 'Ten short clips, five and a half minutes in all.', links: [{ label: 'Watch the clips', route: 'videos' }], clip: 'overview' },
-      { id: 'accounts', t: 'Get your accounts ready', d: 'Open each model in your browser and sign in. Gemini: the Google account from your task. The others: check first which account your task wants.', links: [{ label: 'Which account for which model', route: 'accounts' }] },
+      { id: 'accounts', t: 'Get your accounts ready', d: 'Open each model in your browser and sign in. Gemini: the Google account from your task. The others: check first which account your task wants.', links: [{ label: 'Which account for which model', route: 'accounts' }, { label: 'Dots doesn’t work?', route: 'not-available/q-dots' }] },
       { id: 'type', t: 'See which task you have', d: 'Look at the model names at the top of your task, and choose here. The hub then shows you the right steps everywhere.', type: true },
       { id: 'first', t: 'Do your first task', d: 'Keep this hub open next to your task and follow it step by step.', links: [{ label: 'The task, step by step', route: 'task' }, { label: 'Rating check', route: 'rating-check' }, { label: 'Before you submit', route: 'checklist' }] }
     ]
@@ -119,8 +121,9 @@ export default {
   updates: {
     title: 'What’s new', icon: 'news', summary: 'Changes to the project and to this hub, newest first.',
     items: [
+      { date: '2026-12-26', t: 'Dots doesn’t work? Confirm your age', d: 'Dots only works once your age is confirmed in ChatGPT. Do that before your next task: [how to confirm it](not-available/q-dots).' },
       { date: '2026-12-26', t: 'A “Critical” error in step 9, and no tasks with Neon for now', d: 'The team knows about the error: leave your task on pause if you get it. And the tasks with Neon and Shopping Research are switched off for a while. A message says what to do each time you open the hub, until everything is fixed.' },
-      { date: '2026-12-26', t: 'A better Video splitter', d: 'Drop your recording in, and the [Video splitter](splitter) cuts it into parts of 10 MB at most, each with a clear name. The quality stays the same. The glowing button takes you there from every page.' },
+      { date: '2026-12-26', t: 'A better Video splitter', d: 'Choose how big a part may be, from 10 MB to 5 GB, and drop your recording in. The [Video splitter](splitter) cuts it into parts with clear names. The quality stays the same. The glowing button takes you there from every page.' },
       { date: '2026-12-25', t: 'Neon and Shopping Research: a known problem', d: 'Some accounts can’t use one of them yet. A message tells you what to do each time you open the hub, until the problem is fixed.' },
       { date: '2026-12-24', t: 'A tour, the War Room and a Feedback button', d: 'Take the one-minute tour: it starts from [Onboarding](onboarding). The [War Room](war-room) is one click away. And you can send feedback from every page.' },
       { date: '2026-12-24', t: 'Gemini Agent has its own page', d: 'New: [How to open Gemini Agent](gemini-agent), step by step.' },
@@ -197,7 +200,7 @@ export default {
       { kind: 'dd', id: 'private', title: 'Hide what’s private, keep what proves', do: ['Hide passwords, emails, payment and tax data, and other personal details.', 'Keep the model, the mode and the conversation readable.', 'Use one PNG, JPEG or WebP picture per field.'], dont: ['Crop away the top of the page or the model picker.', 'Use a picture of one model in another model’s field.'] }
     ]
   },
-  splitter: { title: 'Video splitter', icon: 'scissors', summary: 'Is your screen recording too big to upload? Drop it in, and you get small parts with clear names, in the same quality. It never leaves your device.' },
+  splitter: { title: 'Video splitter', icon: 'scissors', summary: 'Is your screen recording too big to upload? Get it in parts with clear names, in the same quality. It never leaves your device.' },
 
   compare: {
     title: 'Which model was better?', nav: 'Better or tie', icon: 'ranking', summary: 'Compare what the models really gave you, not which app you expected to win.',
@@ -342,10 +345,11 @@ export default {
         { id: 'neon', q: 'Neon or Task isn’t there, or Neon shows a lock', a: 'First check your account:', steps: ['Are you signed in with the **main** Google account from your task, not your own?', 'Open a new chat and look again: the model name is in the message box, `Chat / Task` is just under it.', 'Still missing or locked? Stop and contact the project team.'] },
         { id: 'shopping', q: 'Shopping Research doesn’t turn on', a: 'It belongs to GPT, not to Gemini:', steps: ['Open a new, empty GPT chat.', 'Type `/shoppingresearch` or `@shopping research` in the message box and select it.', 'Is it visibly active? The typed command alone doesn’t count.', 'Neither works? Stop and contact the project team. Don’t use ordinary GPT chat.'] },
         { id: 'agent', q: 'Gemini Agent isn’t in the sidebar', a: 'You only need it in tasks with three models:', steps: ['Open Gemini in your browser with the main Google account from your task.', 'Open the sidebar. **Agent** is at the top. The NEW badge may be missing.', 'Not there, or not sure? Stop and contact the project team. Neon, Flash or another model doesn’t replace it.'], links: [{ label: 'How to open Gemini Agent', route: 'gemini-agent' }] },
+        { id: 'dots', q: 'Dots doesn’t work', a: 'You only need it in tasks with three models. A known reason: your age isn’t confirmed in ChatGPT yet. Dots is only for people aged 18 or over.', steps: ['Open **chatgpt.com** in your browser, with the account you use for Dots. [Which one?](accounts/which) Is it a demo account from your task? Stop here and ask the project team.', 'Open `Settings`, then `Account`, and choose `Verify age`. Follow the steps: ChatGPT may ask for a selfie, an ID or both.', 'Open Dots again. It can take a little while until it works.', 'There’s no `Verify age`, or Dots still doesn’t work? Stop and contact the project team.'], links: [{ label: 'Verify your age: OpenAI’s help page', link: 'age' }] },
         { id: 'login', q: 'I can’t sign in', a: 'For the Google accounts in your task:', steps: ['Try the main account first.', 'Only if it can’t sign in: use the backup.', 'Neither works, or the logins are missing? Stop and contact the project team. Don’t guess or change a password.'] },
         { id: 'prompt', q: 'The first prompt is missing or unclear', a: 'Don’t write your own and don’t use the English reference. Contact the project team, so they can clear it up.' }
       ] },
-      { kind: 'copy', id: 'message', title: 'Copy this message for the project team', text: 'Task: [two or three models]\nModel: [Task / GPT_ShoppingResearch / Gemini Agent / Dots / Muse]\nWhat is missing: [Neon / Task / Shopping Research / Agent / login]\nAccount: [main or backup, never the password]\nWhat I tried: [one line]\nScreenshot: [with nothing private in it]' }
+      { kind: 'copy', id: 'message', title: 'Copy this message for the project team', text: 'Task: [two or three models]\nModel: [Task / GPT_ShoppingResearch / Gemini Agent / Dots / Muse]\nWhat is missing: [Neon / Task / Shopping Research / Agent / Dots / login]\nAccount: [main or backup, never the password]\nWhat I tried: [one line]\nScreenshot: [with nothing private in it]' }
     ]
   },
   'wrong-setup': {
@@ -382,7 +386,7 @@ export default {
       ['Task, or Gemini Task', 'In a task with two models: Gemini with **Neon** selected and **Task** on. Not Chat, and not Gemini Agent.'],
       ['GPT_ShoppingResearch', 'The other model in a two-model task: GPT with **Shopping Research** active. You don’t need to choose Astra or another model.'],
       ['Gemini Agent', 'In a task with three models: the **Agent** in Gemini’s sidebar. Not Neon with Task. [How to open it](gemini-agent)'],
-      ['Dots and Muse', 'The other two models in a three-model task. Use the setup your task gives for each. GPT’s Shopping Research rule is not for Dots.'],
+      ['Dots and Muse', 'The other two models in a three-model task. Use the setup your task gives for each. GPT’s Shopping Research rule is not for Dots. For Dots, your age must be confirmed: [how to do it](not-available/q-dots)'],
       ['Mode', 'A feature you switch on inside an app, such as Task or Shopping Research. The right app alone isn’t enough.'],
       ['User turn', 'One message you send to a model. The first prompt is turn 1. A reminder is a turn too.'],
       ['Fresh conversation', 'A new chat, with nothing from an earlier task in it.'],

@@ -26,7 +26,7 @@ export default {
     },
     agent: {
       short: 'Gemini Agent', title: 'Gemini Agent 열기',
-      do: ['브라우저에서 **gemini.google.com**을 열고 작업에 나오는 기본(main) Google 계정으로 로그인하세요.', '사이드바의 첫 번째 항목인 **Agent**를 누르세요(1). 이것이 Gemini Agent입니다.', '**선택 화면 스크린샷**을 찍으세요. Agent가 선택된 상태로 보여야 합니다. 그다음 새 대화를 시작하세요.', '**Dots**와 **Muse**는 작업에 적힌 대로 따로 설정하고, 각각 선택 화면 스크린샷을 찍으세요.'],
+      do: ['브라우저에서 **gemini.google.com**을 열고 작업에 나오는 기본(main) Google 계정으로 로그인하세요.', '사이드바의 첫 번째 항목인 **Agent**를 누르세요(1). 이것이 Gemini Agent입니다.', '**선택 화면 스크린샷**을 찍으세요. Agent가 선택된 상태로 보여야 합니다. 그다음 새 대화를 시작하세요.', '**Dots**와 **Muse**는 작업에 적힌 대로 따로 설정하고, 각각 선택 화면 스크린샷을 찍으세요. Dots가 작동하지 않나요? [먼저 나이 인증을 하세요](not-available/q-dots).'],
       note: { text: 'Task를 켠 Neon, Flash, Carbon, Hydrogen, Auto는 Gemini Agent가 아닙니다. NEW 표시가 없어도 괜찮습니다.' },
       picture: [{ alt: '웹의 Gemini: 사이드바 맨 위의 Agent가 선택되어 있음', caption: '그림이라서 실제 화면과 조금 다를 수 있습니다.' }, { alt: '웹에 있는 실제 Gemini 사이드바. 맨 위에 Agent가 있음', caption: '찾는 위치: Agent는 사이드바의 첫 번째 항목입니다.' }],
       more: ['Gemini 별 모양이나 “Working on it”만으로는 Agent였다는 증거가 되지 않습니다. 선택된 항목을 보여 주세요.', '가이드라인의 휴대폰 그림은 예시일 뿐입니다. 작업은 웹에서 합니다. 실제로 보이는 버튼을 보여 주세요.', 'Shopping Research 규칙은 GPT에만 해당하고 Dots에는 해당하지 않습니다.', 'Agent가 없거나 맞는 것인지 확실하지 않나요? 프로젝트 팀에 연락하세요.'],

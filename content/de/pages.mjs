@@ -3,7 +3,7 @@
 export default {
   home: {
     title: 'Start',
-    hero: { h: 'Deine Honeycomb-Aufgabe, Schritt für Schritt.', p: 'Du schickst zwei oder drei KI-Modellen denselben Prompt, sicherst Nachweise für jede Unterhaltung und sagst, welches Modell am meisten geholfen hat.', go: 'Loslegen', help: 'Ich komme nicht weiter', video: 'Aufnahme zu groß? Teile von {n} MB' },
+    hero: { h: 'Deine Honeycomb-Aufgabe, Schritt für Schritt.', p: 'Du schickst zwei oder drei KI-Modellen denselben Prompt, sicherst Nachweise für jede Unterhaltung und sagst, welches Modell am meisten geholfen hat.', go: 'Loslegen', help: 'Ich komme nicht weiter', video: 'Aufnahme zu groß? Teile von {a} bis {b}' },
     pick: { h: 'Was vergleicht deine Aufgabe?', two: { t: 'Zwei Modelle', d: '`Task` und `GPT_ShoppingResearch`. Unentschieden ist erlaubt.' }, three: { t: 'Drei Modelle', d: '`Gemini Agent`, `Dots` und `Muse`. Rangfolge, kein Unentschieden.' } },
     ob: { t: 'Neu hier? Beginn mit dem Onboarding', d: 'Sieben kurze Schritte: die Plattform, wo du Hilfe bekommst, deine Konten und deine erste Aufgabe.', cont: 'Onboarding fortsetzen', go: 'Onboarding starten' },
     how: { h: 'So läuft eine Aufgabe ab', items: [
@@ -68,6 +68,7 @@ export default {
     blocks: [
       { picture: { alt: 'Der Schritt Demo Account Login in der Aufgabe', marks: ['**Gemini** (`Task` oder Gemini Agent): Melde dich mit dem **Hauptkonto** von Google an.', 'Das **Ersatzkonto** nur, wenn die Anmeldung mit dem Hauptkonto nicht klappt. Aus keinem anderen Grund.', '**GPT, Dots und Muse**: laut Onboarding-Kurs dein eigenes Konto. In den PDF-Richtlinien steht etwas anderes, siehe unten.'] } },
       { title: 'GPT, Dots und Muse: Zwei Anleitungen widersprechen sich', text: '**Der Onboarding-Kurs** sagt: dein eigenes Konto, nie ein Demokonto. **Die PDF-Richtlinien** (Step 3) sagen: das Konto aus deiner Aufgabe, nicht dein eigenes. Sieh darum in deiner Aufgabe unter `Demo Account Login` nach und halte dich daran. Unklar, oder immer noch ein Widerspruch? Frag das Projektteam, **bevor** du dich anmeldest oder bezahlst.' },
+      { title: 'Dots: Bestätige dein Alter, bevor du anfängst', text: 'Dots ist erst ab 18. Ist dein Alter in ChatGPT nicht bestätigt, geht es vielleicht nicht, und du steckst mitten in der Aufgabe fest.', links: [{ label: 'So bestätigst du dein Alter' }] },
       { do: ['Hör auf und melde dich beim Projektteam, wenn die Zugangsdaten fehlen oder beide Konten nicht funktionieren.', 'Halte Passwörter und Kontodaten aus Screenshots, Aufnahmen, Links und Kommentaren heraus.'], dont: ['Das Passwort oder die Einstellungen des Demokontos ändern.', 'Zugangsdaten weitergeben, ein Passwort raten oder ein Konto aus einer anderen Aufgabe nehmen.'] },
       { title: 'Wenn ein Modell ein bezahltes Abo braucht', items: [{ t: 'Du zahlst zuerst', d: 'Mit deinem eigenen Konto und nur für Modelle, die nicht von Google sind. So steht es im Onboarding-Kurs; die PDF-Richtlinien erwähnen keine Abos. Steht in deiner Aufgabe etwas anderes? Frag das Projektteam, bevor du bezahlst.' }, { t: 'Hol dir das Geld zurück', d: 'Mit dem `Subscription Reimbursement Form`. Der Link steht in deiner Aufgabe, auf der Seite `Demo Account Login`.' }, { t: 'Rechne mit etwa 7 Tagen', d: 'Das ist eine Schätzung, kein fester Termin.' }] },
       { title: 'Ein Abo ist kein Kauf in einem Szenario', text: 'In einem Szenario bezahlst, buchst, beantragst oder sendest du nie etwas.' }
@@ -88,7 +89,7 @@ export default {
     ] }]
   },
   'first-task': {
-    title: 'Vor deiner ersten Aufgabe', short: 'Sieben Punkte, dann bist du bereit', summary: 'Sieben kurze Punkte. Hak sie ab, dann geht es los.',
+    title: 'Vor deiner ersten Aufgabe', short: 'Acht Punkte, dann bist du bereit', summary: 'Acht kurze Punkte. Hak sie ab, dann geht es los.',
     blocks: [{ items: [
       'Ich habe den Onboarding-Kurs abgeschlossen.',
       'Ich habe diesen Hub als Lesezeichen gespeichert und weiß, wo ich Hilfe bekomme.',
@@ -96,7 +97,8 @@ export default {
       'Ich kann die Modelle in meinem Browser öffnen.',
       'Ich kann einen Screenshot machen und meinen Bildschirm aufnehmen.',
       { text: 'Ich habe mir eine ganze Aufgabe angesehen.', link: { label: 'Videos' } },
-      { text: 'Ich kann eine Aufgabe mit zwei Modellen von einer mit drei Modellen unterscheiden.', link: { label: 'Die Aufgabe, Schritt für Schritt' } }
+      { text: 'Ich kann eine Aufgabe mit zwei Modellen von einer mit drei Modellen unterscheiden.', link: { label: 'Die Aufgabe, Schritt für Schritt' } },
+      { text: 'Für Aufgaben mit drei Modellen: Mein Alter ist in ChatGPT bestätigt, damit Dots geht.', link: { label: 'So bestätigst du es' } }
     ] }],
     fin: { t: 'Du bist bereit', d: 'Noch etwas unklar? Frag, bevor du anfängst. Das Projektteam hilft dir gern.', go: 'Weiter zu Loslegen' }
   },
@@ -105,7 +107,7 @@ export default {
     title: 'Loslegen', summary: 'Vier Schritte von hier bis zu deiner ersten Aufgabe.',
     items: [
       { t: 'Sieh dir eine ganze Aufgabe an', d: 'Zehn kurze Clips, zusammen fünfeinhalb Minuten.', links: [{ label: 'Clips ansehen' }] },
-      { t: 'Mach deine Konten bereit', d: 'Öffne jedes Modell im Browser und melde dich an. Gemini: mit dem Google-Konto aus deiner Aufgabe. Die anderen: Sieh zuerst nach, welches Konto deine Aufgabe verlangt.', links: [{ label: 'Welches Konto für welches Modell' }] },
+      { t: 'Mach deine Konten bereit', d: 'Öffne jedes Modell im Browser und melde dich an. Gemini: mit dem Google-Konto aus deiner Aufgabe. Die anderen: Sieh zuerst nach, welches Konto deine Aufgabe verlangt.', links: [{ label: 'Welches Konto für welches Modell' }, { label: 'Dots geht nicht?' }] },
       { t: 'Finde heraus, welche Aufgabe du hast', d: 'Sieh dir die Modellnamen oben in deiner Aufgabe an und wähle hier. Der Hub zeigt dir dann überall die passenden Schritte.' },
       { t: 'Mach deine erste Aufgabe', d: 'Lass diesen Hub neben deiner Aufgabe offen und folge ihm Schritt für Schritt.', links: [{ label: 'Die Aufgabe, Schritt für Schritt' }, { label: 'Bewertungs-Check' }, { label: 'Vor dem Abschicken' }] }
     ]
@@ -117,8 +119,9 @@ export default {
   updates: {
     title: 'Was ist neu', summary: 'Änderungen am Projekt und an diesem Hub, das Neueste zuerst.',
     items: [
+      { t: 'Dots geht nicht? Bestätige dein Alter', d: 'Dots geht erst, wenn dein Alter in ChatGPT bestätigt ist. Mach das am besten vor deiner nächsten Aufgabe: [so geht es](not-available/q-dots).' },
       { t: 'Ein „Critical“-Fehler in Schritt 9, und vorerst keine Aufgaben mit Neon', d: 'Das Team kennt den Fehler: Lass deine Aufgabe auf Pause, wenn du ihn bekommst. Und die Aufgaben mit Neon und Shopping Research sind für eine Weile abgeschaltet. Bei jedem Öffnen des Hubs sagt dir eine Nachricht, was du tun kannst, bis alles behoben ist.' },
-      { t: 'Ein besserer Video-Teiler', d: 'Leg deine Aufnahme ab, und der [Video-Teiler](splitter) schneidet sie in Teile von höchstens 10 MB, jeder mit einem klaren Namen. Die Qualität bleibt gleich. Der leuchtende Knopf bringt dich von jeder Seite dorthin.' },
+      { t: 'Ein besserer Video-Teiler', d: 'Wähle, wie groß ein Teil sein darf, von 10 MB bis 5 GB, und leg deine Aufnahme ab. Der [Video-Teiler](splitter) schneidet sie in Teile mit klaren Namen. Die Qualität bleibt gleich. Der leuchtende Knopf bringt dich von jeder Seite dorthin.' },
       { t: 'Neon und Shopping Research: ein bekanntes Problem', d: 'Manche Konten können eines davon noch nicht nutzen. Bei jedem Öffnen des Hubs sagt dir eine Nachricht, was du tun kannst, bis das Problem behoben ist.' },
       { t: 'Ein Rundgang, der War Room und ein Feedback-Knopf', d: 'Mach den Rundgang von einer Minute: Er startet beim [Onboarding](onboarding). In den [War Room](war-room) kommst du mit einem Klick. Und Feedback geht jetzt von jeder Seite aus.' },
       { t: 'Gemini Agent hat eine eigene Seite', d: 'Neu: [So öffnest du Gemini Agent](gemini-agent), Schritt für Schritt.' },
@@ -195,7 +198,7 @@ export default {
       { title: 'Privates verdecken, Beweise zeigen', do: ['Verdecke Passwörter, E-Mails, Zahlungs- und Steuerdaten und andere persönliche Angaben.', 'Lass Modell, Modus und Unterhaltung lesbar.', 'Nimm pro Feld ein Bild: PNG, JPEG oder WebP.'], dont: ['Den oberen Teil der Seite oder die Modellauswahl abschneiden.', 'Ein Bild von einem Modell im Feld eines anderen verwenden.'] }
     ]
   },
-  splitter: { title: 'Video-Teiler', summary: 'Ist deine Bildschirmaufnahme zu groß zum Hochladen? Leg sie hier ab, und du bekommst kleine Teile mit klaren Namen, in gleicher Qualität. Sie verlässt nie dein Gerät.' },
+  splitter: { title: 'Video-Teiler', summary: 'Ist deine Bildschirmaufnahme zu groß zum Hochladen? Hier bekommst du sie in Teilen mit klaren Namen, in gleicher Qualität. Sie verlässt nie dein Gerät.' },
 
   compare: {
     title: 'Welches Modell war besser?', nav: 'Besser oder gleich', summary: 'Vergleich, was die Modelle dir wirklich geliefert haben, nicht, wen du vorn erwartet hast.',
@@ -339,10 +342,11 @@ export default {
         { q: 'Neon oder Task ist nicht da, oder Neon ist gesperrt', a: 'Prüfe zuerst dein Konto:', steps: ['Bist du mit dem **Hauptkonto** von Google aus deiner Aufgabe angemeldet, nicht mit deinem eigenen?', 'Öffne einen neuen Chat und sieh noch einmal nach: Der Modellname steht im Nachrichtenfeld, `Chat / Task` direkt darunter.', 'Fehlt es immer noch oder ist es gesperrt? Hör auf und melde dich beim Projektteam.'] },
         { q: 'Shopping Research lässt sich nicht einschalten', a: 'Es gehört zu GPT, nicht zu Gemini:', steps: ['Öffne einen neuen, leeren GPT-Chat.', 'Tipp `/shoppingresearch` oder `@shopping research` in das Nachrichtenfeld und wähle es aus.', 'Ist es sichtbar aktiv? Der getippte Befehl allein zählt nicht.', 'Klappt beides nicht? Hör auf und melde dich beim Projektteam. Nimm keinen normalen GPT-Chat.'] },
         { q: 'Gemini Agent ist nicht in der Seitenleiste', a: 'Du brauchst ihn nur in Aufgaben mit drei Modellen:', steps: ['Öffne Gemini im Browser mit dem Hauptkonto von Google aus deiner Aufgabe.', 'Öffne die Seitenleiste. **Agent** steht ganz oben. Das NEW-Schild darf fehlen.', 'Nicht da, oder unsicher? Hör auf und melde dich beim Projektteam. Neon, Flash oder ein anderes Modell ist kein Ersatz.'], links: [{ label: 'So öffnest du Gemini Agent' }] },
+        { q: 'Dots geht nicht', a: 'Du brauchst es nur in Aufgaben mit drei Modellen. Ein bekannter Grund: Dein Alter ist in ChatGPT noch nicht bestätigt. Dots ist erst ab 18.', steps: ['Öffne **chatgpt.com** im Browser, mit dem Konto, das du für Dots nimmst. [Welches?](accounts/which) Ist es ein Demokonto aus deiner Aufgabe? Dann hör hier auf und frag das Projektteam.', 'Öffne `Settings` (Einstellungen), dann `Account` (Konto), und wähle `Verify age` (Alter bestätigen). Folge den Schritten: ChatGPT fragt vielleicht nach einem Selfie, einem Ausweis oder beidem.', 'Öffne Dots noch einmal. Es kann ein bisschen dauern, bis es geht.', 'Es gibt kein `Verify age`, oder Dots geht immer noch nicht? Hör auf und melde dich beim Projektteam.'], links: [{ label: 'Alter bestätigen: Hilfeseite von OpenAI' }] },
         { q: 'Ich kann mich nicht anmelden', a: 'Für die Google-Konten aus deiner Aufgabe:', steps: ['Versuch es zuerst mit dem Hauptkonto.', 'Nur wenn das nicht klappt: Nimm das Ersatzkonto.', 'Beide gehen nicht, oder die Zugangsdaten fehlen? Hör auf und melde dich beim Projektteam. Rate kein Passwort und ändere keins.'] },
         { q: 'Der erste Prompt fehlt oder ist unklar', a: 'Schreib keinen eigenen und nimm nicht den englischen Text. Melde dich beim Projektteam, damit es das klärt.' }
       ] },
-      { title: 'Kopier diese Nachricht für das Projektteam', text: 'Aufgabe: [zwei oder drei Modelle]\nModell: [Task / GPT_ShoppingResearch / Gemini Agent / Dots / Muse]\nWas fehlt: [Neon / Task / Shopping Research / Agent / Anmeldung]\nKonto: [Haupt- oder Ersatzkonto, nie das Passwort]\nWas ich versucht habe: [eine Zeile]\nScreenshot: [ohne etwas Privates]' }
+      { title: 'Kopier diese Nachricht für das Projektteam', text: 'Aufgabe: [zwei oder drei Modelle]\nModell: [Task / GPT_ShoppingResearch / Gemini Agent / Dots / Muse]\nWas fehlt: [Neon / Task / Shopping Research / Agent / Dots / Anmeldung]\nKonto: [Haupt- oder Ersatzkonto, nie das Passwort]\nWas ich versucht habe: [eine Zeile]\nScreenshot: [ohne etwas Privates]' }
     ]
   },
   'wrong-setup': {
@@ -379,7 +383,7 @@ export default {
       ['Task oder Gemini Task', 'In einer Aufgabe mit zwei Modellen: Gemini mit **Neon** ausgewählt und **Task** eingeschaltet. Nicht Chat und nicht Gemini Agent.'],
       ['GPT_ShoppingResearch', 'Das andere Modell in einer Aufgabe mit zwei Modellen: GPT mit aktivem **Shopping Research**. Du musst nicht Astra oder ein anderes Modell wählen.'],
       ['Gemini Agent', 'In einer Aufgabe mit drei Modellen: der **Agent** in der Seitenleiste von Gemini. Nicht Neon mit Task. [So öffnest du ihn](gemini-agent)'],
-      ['Dots und Muse', 'Die beiden anderen Modelle in einer Aufgabe mit drei Modellen. Richte sie so ein, wie es in deiner Aufgabe steht. Die Regel mit Shopping Research gilt nur für GPT, nicht für Dots.'],
+      ['Dots und Muse', 'Die beiden anderen Modelle in einer Aufgabe mit drei Modellen. Richte sie so ein, wie es in deiner Aufgabe steht. Die Regel mit Shopping Research gilt nur für GPT, nicht für Dots. Für Dots muss dein Alter bestätigt sein: [so geht es](not-available/q-dots)'],
       ['Modus', 'Eine Funktion, die du in einer App einschaltest, etwa Task oder Shopping Research. Die richtige App allein reicht nicht.'],
       ['User turn', 'Eine Nachricht von dir an ein Modell. Der erste Prompt ist Turn 1. Auch eine Erinnerung zählt.'],
       ['Fresh conversation', 'Ein neuer Chat, in dem nichts aus einer früheren Aufgabe steht.'],
