@@ -56,7 +56,7 @@ English holds the whole structure. German and Korean hold the same shape with on
 | "Made by" at the end of every page | `credit` in `content/site.json`: the name. Without it, the line is gone. |
 | What's new | `updates.items` in `content/<lang>/pages.mjs`, and `updated` in `content/site.json` |
 | Colours and layout | `src/styles.css`, first lines |
-| Drawings | `src/art.js` (honeycomb, bee), `src/mocks.js` (drawn screens of Gemini, GPT and the task) |
+| Drawings | `src/art.js` (honeycomb, bee), `src/mocks.js` (drawn screens of Gemini, GPT and the task). A drawing with `play: true` gets a button that plays its clicks one after the other: the numbers are the clicks, and `data-s` says from which click on a part is there. |
 
 In texts, `**bold**` is bold, `` `Label` `` is a label exactly as the task shows it (it stays English in every language), and `[text](page/part)` is a link inside the hub.
 

@@ -15,7 +15,7 @@ The project team reviews the finished tasks and writes down what goes wrong most
 Most tasks that were sent back had one of these mistakes:
 
 1. **Clean Google account for every model.** Each model must work on its own. Models that share one Google account find each other’s drafts, events and files and build on them. Choose one way before you start. The safest: a separate Google account for each model, with its own Gmail, Calendar, Drive and Sheets. Or clean up between the runs: delete the drafts and sent emails, events, Sheets and Docs the last model made. Check that Gmail’s drafts and the day of the event in the calendar are empty before the next model starts. A model says “I see you already have a draft for this”? Stop, clean up, and start that model again in a new chat. [How to do it](accounts/clean)
-2. **New chat, right model.** Nothing you typed may stand above your first message: nothing from another task, nothing from an earlier try, not even a “test”. A greeting the assistant posts by itself is fine. `Gemini Agent` is the Agent in Gemini’s sidebar. A normal Gemini chat, Flash-Lite or another model doesn’t count. `Dots` is the Dots assistant in a new, empty thread, not an ordinary ChatGPT chat. `Muse` gets a new chat too. With two models, Shopping Research is really on if GPT’s first reply shows a question form, product results or a buyer’s guide. Product cards alone don’t count.
+2. **New chat, right model.** Nothing you typed may stand above your first message: nothing from another task, nothing from an earlier try, not even a “test”. A greeting the assistant posts by itself is fine. `Gemini Agent` is the Agent in Gemini’s sidebar. A normal Gemini chat, Flash-Lite or another model doesn’t count. `Dots` is the Dots assistant in a new, empty thread, not an ordinary ChatGPT chat. `Muse` gets a new chat too. All three keep their old chat, so [reset them](reset) before every run. With two models, Shopping Research is really on if GPT’s first reply shows a question form, product results or a buyer’s guide. Product cards alone don’t count.
 3. **Exact prompt, right files.** Not the whole scenario, no instructions of your own. Every model gets the same files, attached to the first message. Check that they’re the right ones before you send. A file doesn’t attach? Fix that first.
 4. **Every step asked for, within five messages.** The email draft, the calendar entry, the sheet and so on. Skip even one while you still have messages left, and the task gets sent back. Don’t send files or links as an extra message on their own.
 5. **Nothing sent.** Emails and messages stop at the draft, even if the model or a suggested follow-up offers to send them. A sent email is a Fail.
@@ -35,7 +35,7 @@ A logo, a typed model name or an option that is only listed doesn’t prove what
 ## Project rules {#rules}
 
 - **Do it all yourself.** You type every message, and you do and record every run. AI tools that control your browser are strictly forbidden. [What gives them away](run/agents)
-- **A new, empty chat for every model**, with the same task and matching files. Never continue an old chat, never type anything before the first prompt, and never give one model another model’s answer.
+- **A new, empty chat for every model**, with the same task and matching files. Never continue an old chat, never type anything before the first prompt, and never give one model another model’s answer. With three models, [reset the agents](reset) first.
 - **The same first prompt for every model**: `Initial prompt — native`. Not the goal, not the English reference, not the rubric.
 - **Follow-ups for every step.** Ask for each step of the scenario while you have messages left: even one skipped step sends the task back. Skip only what the model already did. `Suggested follow-ups — native` help you. Never tell a model how to pass the `Reference rubric`.
 - **Five messages at most per model**: the first prompt plus up to four more. A lower limit in your task counts first. Stop earlier when every step is done, or when the model stays stuck or repeats itself.
@@ -99,6 +99,7 @@ The official guidelines ask for a recording only if there is no Share button. Th
 - **Gemini Agent** is the **Agent** in Gemini’s sidebar. Neon with Task, Flash, Flash-Lite, Carbon, Hydrogen, Auto or another model from the list is not Gemini Agent. [How to open it, step by step](gemini-agent)
 - Take a screenshot of the selected Agent before the first prompt, and one of the conversation after it. The NEW badge may be missing. A star or “Working on it” proves nothing.
 - Your screen looks different? Show the real controls you see. The phone pictures in the guidelines are only examples.
+- Reset Gemini Agent, Dots and Muse before every run: they keep their old chat and what they remember. [How to do it](reset)
 - Set up `Dots` and `Muse` separately, as your task says, each in a new, empty chat. Dots is the Dots assistant in ChatGPT, not an ordinary chat. GPT’s Shopping Research rule is not for Dots.
 - From the project team: Dots doesn’t work? Your age may not be confirmed in ChatGPT yet. [How to confirm it](not-available/q-dots)
 

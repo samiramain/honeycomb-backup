@@ -76,6 +76,22 @@
       <div class="shr-c yes"><div class="sh-3">${['Gemini Agent', 'Dots', 'Muse'].map((m, i) => box(HC.fmt(w.own, { n: i + 1 }), who(m) + things)).join('')}</div><p>${I('ok', 18)}<span>${esc(w.yes)}</span></p></div></div></div>`;
   }
 
+  /* Resetting an agent: where to click, in this order. o.who: gemini, dots or muse. data-s: from which click on a part is
+     there, so a drawing can play its clicks (blocks.js). The labels are the apps' own, for people to find; behind Gemini's
+     go names from inside Google, so "…" stands for them. */
+  function reset(o) {
+    const it = (ic, t, cls, k) => `<span class="${cls || ''}">${ic ? I(ic, 15) : ''}<b>${t}</b>${mk(k)}</span>`, menu = (s, body) => `<div class="rs-m" data-s="${s}">${body}</div>`, line = (w, me) => `<s class="${me ? 'me' : ''}" style="width:${w}%"></s>`;
+    const old = `<div class="rs-old">${line(64)}${line(36, true)}${line(76)}${line(48)}</div>`, empty = `<p class="rs-ok">${I('ok', 18)} <span>${esc((o.words || HC.D.ui.reset).empty)}</span></p>`;
+    if (o.who === 'dots') return win('gpt rst', bar('chatgpt.com'), `<div class="rs-t"><b class="rs-who"><i></i> Dot</b><span class="rs-b">${I('more', 19)}${mk(1)}</span>${I('clock', 16)}</div>
+      <div class="rs-r">${menu(3, it('redo', 'Reboot') + it('trash', 'Delete', 'bad', 3))}${menu(2, it('window', 'Open browser') + it('pause', 'Pause') + it('gear', 'Advanced', 'on', 2))}</div>${old}${empty}`);
+    if (o.who === 'muse') return win('mus rst', bar('Muse'), `<div class="rs-rail">${['chat', 'search', 'bulb', 'check'].map((x) => I(x, 16)).join('')}<span class="rs-b">${I('lines', 18)}${mk(1)}</span></div>
+      <div class="rs-st"><div class="rs-set" data-s="3"><div>${it('', 'General', 'x')}${it('', 'Connectors', 'x')}${it('lock', 'Data controls', 'on', 3)}${it('', 'Legal info', 'x')}</div><div><em class="x">Data controls</em>${it('', 'Import memory')}${it('', 'Reset Muse', 'bad', 4)}</div></div>
+        <div class="rs-r">${menu(2, it('bug', 'Report an issue') + it('gear', 'Settings', 'on', 2))}<div class="rs-m rs-q" data-s="5"><em>Reset Muse</em><small>Type your agent’s name below to confirm.</small><span class="rs-in"><b>Muse</b>${mk(5)}</span><span class="rs-go"><b>Reset</b>${mk(6)}</span></div></div></div>${empty}`);
+    return win('gem is-agent rst', bar('gemini.google.com'), `<aside class="gm-side"><strong>Gemini</strong><span class="on">${I('sparkle', 14)}<b>Agent</b>${mk(1)}</span>${it('pen', 'New chat')}${it('list', 'Library')}${it('eye', 'Images')}</aside>
+      <div class="gm-stage"><div class="rs-t"><span class="rs-dbg">[debug] No Heartbeat connected</span><span class="rs-b">${I('bug', 19)}${mk(2)}</span></div>
+        <div class="rs-r">${menu(3, it('trash', 'Delete Everything …', 'on', 3) + it('trash', '[dev only] Delete …', 'dim'))}</div>${old}</div>${empty}`);
+  }
+
   /* A tool that controls the browser, and the three signs that give it away in a recording: the bar the browser shows, the
      tool's own tag with a Stop button, and a coloured border around the page. The name is made up. */
   function takeover(o) {
@@ -102,7 +118,8 @@
     return `<div class="mock dsh"><b>Outlier</b><nav>${['Home', 'Marketplace', 'Earnings', 'Missions', 'Quality', 'Playground'].map((x) => `<span${on[x] ? ' class="on"' : ''}>${x}${mk(on[x])}</span>`).join('')}</nav><span class="dsh-me">${I('users', 16)}${mk(5)}</span></div>`;
   }
 
-  const KINDS = { gemini, gpt, accounts, scenario, chat, share, shared, takeover, flag, turns, dash };
-  HC.mock = (kind, o) => (KINDS[kind] ? KINDS[kind](o || {}) : '');
+  const KINDS = { gemini, gpt, accounts, scenario, chat, share, shared, reset, takeover, flag, turns, dash };
+  /* "reset:dots" is the drawing reset with who: dots. */
+  HC.mock = (name, o) => { const [kind, who] = String(name).split(':'); return KINDS[kind] ? KINDS[kind](who ? Object.assign({ who }, o) : o || {}) : ''; };
   HC.mockKinds = Object.keys(KINDS);
 })(window);
