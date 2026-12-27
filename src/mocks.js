@@ -18,7 +18,7 @@
   function gemini(o) {
     const agent = o.mode === 'agent', m = o.marks !== false;
     return win('gem' + (agent ? ' is-agent' : ''), bar('gemini.google.com'), `
-      <aside class="gm-side"><strong>Gemini</strong>${it('sparkle', 'Agent', agent ? 'on' : '', agent ? (m ? mk(1) : '') : '<em>NEW</em>') /* selected: the word stays readable, and the badge isn't needed */}${it('pen', 'New chat', agent ? '' : 'on')}${it('list', 'Library')}${it('eye', 'Images')}${it('clock', 'Scheduled')}</aside>
+      <div class="gm-side"><strong>Gemini</strong>${it('sparkle', 'Agent', agent ? 'on' : '', agent ? (m ? mk(1) : '') : '<em>NEW</em>') /* selected: the word stays readable, and the badge isn't needed */}${it('pen', 'New chat', agent ? '' : 'on')}${it('list', 'Library')}${it('eye', 'Images')}${it('clock', 'Scheduled')}</div>
       <div class="gm-stage"><p class="gm-hi">${agent ? 'Agent' : 'Hello, Demo!'}</p>
         <div class="gm-box"><i class="gm-plus">+</i><span>${agent ? 'Ask Gemini' : 'Describe a task'}</span>${agent ? '' : `<b class="gm-model">Neon <i></i>${m ? mk(1) : ''}</b>`}</div>
         ${agent ? '' : taskOn(m ? 2 : 0)}</div>`, o.shot);
@@ -87,7 +87,7 @@
     if (o.who === 'muse') return win('mus rst', bar('Muse'), `<div class="rs-rail">${['chat', 'search', 'bulb', 'check'].map((x) => I(x, 16)).join('')}<span class="rs-b">${I('lines', 18)}${mk(1)}</span></div>
       <div class="rs-st"><div class="rs-set" data-s="3"><div>${it('', 'General', 'x')}${it('', 'Connectors', 'x')}${it('lock', 'Data controls', 'on', 3)}${it('', 'Legal info', 'x')}</div><div><em class="x">Data controls</em>${it('', 'Import memory')}${it('', 'Reset Muse', 'bad', 4)}</div></div>
         <div class="rs-r">${menu(2, it('bug', 'Report an issue') + it('gear', 'Settings', 'on', 2))}<div class="rs-m rs-q" data-s="5"><em>Reset Muse</em><small>Type your agent’s name below to confirm.</small><span class="rs-in"><b>Muse</b>${mk(5)}</span><span class="rs-go"><b>Reset</b>${mk(6)}</span></div></div></div>${empty}`);
-    return win('gem is-agent rst', bar('gemini.google.com'), `<aside class="gm-side"><strong>Gemini</strong><span class="on">${I('sparkle', 14)}<b>Agent</b>${mk(1)}</span>${it('pen', 'New chat')}${it('list', 'Library')}${it('eye', 'Images')}</aside>
+    return win('gem is-agent rst', bar('gemini.google.com'), `<div class="gm-side"><strong>Gemini</strong><span class="on">${I('sparkle', 14)}<b>Agent</b>${mk(1)}</span>${it('pen', 'New chat')}${it('list', 'Library')}${it('eye', 'Images')}</div>
       <div class="gm-stage"><div class="rs-t"><span class="rs-dbg">[debug] No Heartbeat connected</span><span class="rs-b">${I('bug', 19)}${mk(2)}</span></div>
         <div class="rs-r">${menu(3, it('trash', 'Delete Everything …', 'on', 3) + it('trash', '[dev only] Delete …', 'dim'))}</div>${old}</div>${empty}`);
   }
