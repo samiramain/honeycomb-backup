@@ -128,7 +128,7 @@ function check(site, lang) {
   const flat = (list) => (list || []).flatMap((b) => [b, ...(b.kind === 'byType' ? flat([...b.two, ...b.three]) : [])]);
   for (const id of pages) {
     const p = E.pages[id]; if (!p) { warn(`page ${id}: no content`); continue; }
-    for (const b of flat(p.blocks)) { if (b.id) ids.get(id).add(b.id); if (b.kind === 'qa') b.items.forEach((q) => ids.get(id).add('q-' + q.id)); }
+    for (const b of flat(p.blocks)) { if (b.id) ids.get(id).add(b.id); if (b.kind === 'qa') b.items.forEach((q) => ids.get(id).add('q-' + q.id)); if (b.num) b.items.forEach((x) => ids.get(id).add(x.id)); }
   }
   for (const id of Object.keys(E.pages)) if (!ids.has(id)) warn(`page ${id}: not in site.json`);
   Object.keys(E.task.steps).forEach((k) => ids.get('task').add(k)); site.clipOrder.forEach((k) => ids.get('videos').add(k));
@@ -146,6 +146,7 @@ function check(site, lang) {
   /* The pop-up's messages: each has its words, and its places and answers are there. */
   for (const x of site.notice.items) {
     if (!E.notice.items[x.id]) warn(`notice ${x.id}: no words in content/en/notice.mjs`);
+    if (x.list && !(E.pages[x.list] && flat(E.pages[x.list].blocks).some((b) => b.num && b.items.every((y) => y.id && y.t)))) warn(`notice ${x.id}: no numbered points on the page ${x.list}`);
     for (const r of x.pages) { const [p, a] = r.split('/'); if (!ids.has(p) || (a && !ids.get(p).has(a) && !(p === 'task' && E.task[a]))) warn(`notice ${x.id}: no place ${r}`); }
     for (const id of [...x.answers, ...(x.own ? [x.own] : [])]) if (!E.faq.entries.some((e) => e.id === id)) warn(`notice ${x.id}: no answer ${id}`);
   }

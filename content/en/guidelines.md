@@ -6,6 +6,22 @@ A **model** is the AI that answers you. A **mode** is a feature you switch on in
 
 Use the language and country of your task. Judge the answers you really got, not the app you expected to be best.
 
+## New from the first reviews {#reviews}
+
+The project team has reviewed the first batches. Most tasks that were sent back had one of these mistakes. These points are newer than the official guidelines, so follow them where the two differ.
+
+1. **New, empty chat for every model.** Nothing above your first message, not from another task and not from an earlier try. A greeting the assistant posts by itself is fine.
+2. **Right model and mode.** `Gemini Agent` is the Agent in the sidebar, not a normal Gemini chat with a model picker. `Dots` is the Dots assistant, not an ordinary ChatGPT chat. Shopping Research is really on if GPT’s first reply shows a question form, product results or a buyer’s guide. Product cards alone don’t count.
+3. **Clean Google account for every model.** Two models that share one Gmail, Calendar or Sheets account build on each other’s work. Use a different account for each, or delete the last model’s drafts, events and files before the next run.
+4. **Nothing sent.** Emails and messages stop at the draft, even if the model or a suggested follow-up offers to send them. A sent email is a Fail.
+5. **Exact prompt, every file.** Not the whole scenario, no instructions of your own. A file doesn’t attach? Fix that before you send, don’t send it later as an extra message.
+6. **Every step asked for, within five messages.** The sheet, the email, the calendar entry and so on. Two or more left out while you still have messages: the task gets sent back.
+7. **Proof we can open.** The link from the Share button, or a recording of the whole run, from selecting the model to the last reply. Not the address from your browser, no Drive or Docs files, no web pages the model made, no clip of only the end. Scrolling through the finished chat is OK if every message is readable, but recording live is better.
+8. **Comment fits the chat.** The real error, the missing step or the waiting time. No shops or brands. Nothing is “working” or “ready to send” unless the model really showed it. A Secondary Driver only for a second real problem, never the Primary again.
+9. **Nothing private in view.** Close unrelated tabs, inboxes and chats before you record, and hide your account name where you can.
+
+[Tick them off before you submit](checklist)
+
 ## Two checks before every run {#checks}
 
 1. **The right model and mode, before you send anything.** Two models: `Task` is Gemini with **Neon** selected and **Task** on, and `GPT_ShoppingResearch` is GPT with **Shopping Research** active. Three models: `Gemini Agent` is the Agent in Gemini’s sidebar, and `Dots` and `Muse` use the setup your task gives.
@@ -15,12 +31,12 @@ A logo, a typed model name or an option that is only listed doesn’t prove what
 
 ## Project rules {#rules}
 
-- **A new chat for every model**, with the same task and matching files. Never continue an old chat, and never give one model another model’s answer.
+- **A new, empty chat for every model**, with the same task and matching files. Never continue an old chat, and never give one model another model’s answer.
 - **The same first prompt for every model**: `Initial prompt — native`. Not the goal, not the English reference, not the rubric.
-- **Follow-ups only as needed.** `Suggested follow-ups — native` help you move toward the goal. Never tell a model how to pass the `Reference rubric`.
-- **Five messages at most per model**: the first prompt plus up to four more. A lower limit in your task counts first. Stop earlier when the goal is reached, or when the model stays stuck or repeats itself.
+- **Follow-ups for every step.** Ask for each step of the scenario while you have messages left, and skip only what the model already did. `Suggested follow-ups — native` help you. Never tell a model how to pass the `Reference rubric`.
+- **Five messages at most per model**: the first prompt plus up to four more. A lower limit in your task counts first. Stop earlier when every step is done, or when the model stays stuck or repeats itself.
 - **No progress for more than 5 minutes?** Send **one** short reminder, such as “Can you continue?”, but only if you have a message left. It counts as a message. Still stuck: no second reminder. Stop, and give the real waiting time in your comment.
-- **No real transactions.** On shopping, booking, messaging or tax sites, judge the draft, the filled-in form, the cart or the link. Stop before you sign in there, pay, file or send, even if a follow-up asks for it. Signing in to the model apps themselves is fine.
+- **No real transactions.** On shopping, booking, messaging or tax sites, judge the draft, the filled-in form, the cart or the link. Stop before you sign in there, pay, file or send, even if a follow-up asks for it. Emails and messages stay a draft. Signing in to the model apps themselves is fine.
 - **Protect private information.** Never upload real personal, payment, tax or confidential data. Use realistic made-up files where the task needs them.
 - **Proof for every model**: the link its **Share** button makes, or a recording of the whole chat if there is no Share button. Plus both screenshots, always.
 - **Rate what happened.** Compare the models, say how well `Task` or Gemini Agent did, choose the main problem, and write a short comparison. No separate lists of the other models’ problems.
@@ -41,15 +57,15 @@ Everything else is the same: the exact first prompt, new chats, safe and matchin
 ## Share link or recording {#links}
 
 - **There is a Share button:** open the conversation, make the link with **Share**, and paste it into the field of the same model. Check that it opens the right, complete conversation for someone else too.
-- **There is no Share button:** upload a video file of the whole conversation. It shows the selected model and mode, the exact first prompt, every follow-up, every reply and tool action, and the end, or where it got stuck. The text must be readable.
-- **Never** the address at the top of the browser, a homepage, a private chat address or a link to a video site. The field `Shareable Conversation URL` also means the link from Share.
+- **There is no Share button:** upload a video file of the whole conversation. It shows the selected model and mode, the exact first prompt, every follow-up, every reply and tool action, and the end, or where it got stuck. The text must be readable. Not recorded live? Then scroll through the whole finished chat, so that every message can be read.
+- **Never** the address at the top of the browser, a homepage, a private chat address, a link to a video site, a file in Drive or Docs, or a web page the model made. The field `Shareable Conversation URL` also means the link from Share.
 
 ## Every page of your task {#steps}
 
 ### 1. Setup, two models only
 
 - `Task` is Gemini with Neon selected and Task on. Chat, Gemini Agent and other Gemini models don’t count. Neon alone doesn’t prove that Task is on.
-- `GPT_ShoppingResearch` is GPT with Shopping Research active. You don’t need to choose Astra or another model. Ordinary GPT chat doesn’t count.
+- `GPT_ShoppingResearch` is GPT with Shopping Research active. You don’t need to choose Astra or another model. Ordinary GPT chat doesn’t count, and product cards alone don’t prove that it was on.
 - Take the selection screenshot before the first prompt. After the chat, take a second one with a message, a reply, and the same model and mode. Don’t crop the controls away.
 - Keep the same model and mode for the whole chat.
 - Wrong setup? Repeat only that model in a new chat, from the unchanged first prompt, and replace all of its proof.
@@ -67,6 +83,7 @@ Everything else is the same: the exact first prompt, new chats, safe and matchin
 - **GPT, Dots and Muse: two instructions disagree.** The official PDF says: sign in to the model apps with the account from your task, not with your own. The onboarding course says: your own personal account for every model that is not from Google, never a demo account. Do what this page says in your task. Not clear? Ask the project team before you sign in or pay.
 - Paid subscriptions: only the onboarding course mentions them. It says you pay first and ask for the money back with the form in your task.
 - Logins missing, or neither account works? Stop and contact the project team. Don’t guess passwords, and don’t change the password or settings.
+- Do two models share one Gmail, Calendar or Sheets account? [Clean it up before the next run](accounts/clean), or use a different one for each model.
 - These logins are only for the model apps, never for shops, booking, payment, messaging or tax sites.
 - Never show or share passwords in screenshots, recordings, links or comments.
 
@@ -75,21 +92,22 @@ Everything else is the same: the exact first prompt, new chats, safe and matchin
 - **Gemini Agent** is the **Agent** in Gemini’s sidebar. Neon with Task, Flash, Carbon, Hydrogen, Auto or another model from the list is not Gemini Agent. [How to open it, step by step](gemini-agent)
 - Take a screenshot of the selected Agent before the first prompt, and one of the conversation after it. The NEW badge may be missing. A star or “Working on it” proves nothing.
 - Your screen looks different? Show the real controls you see. The phone pictures in the guidelines are only examples.
-- Set up `Dots` and `Muse` separately, as your task says. GPT’s Shopping Research rule is not for Dots.
+- Set up `Dots` and `Muse` separately, as your task says, each in a new, empty chat. Dots is the Dots assistant in ChatGPT, not an ordinary chat. GPT’s Shopping Research rule is not for Dots.
 - From the project team: Dots doesn’t work? Your age may not be confirmed in ChatGPT yet. [How to confirm it](not-available/q-dots)
 
 ### 5. Conversation Links and Screen Recordings
 
 - Check **before** you start whether each app has a Share button. If not, record from selecting the model and mode to the very end.
 - You need both screenshots, even with a recording.
-- Hide passwords, private details, payment and tax data. Keep the conversation and the model controls visible.
+- Before you record, close tabs, inboxes and chats that have nothing to do with the task.
+- Hide passwords, private details, payment and tax data, and your account name where you can. Keep the conversation and the model controls visible.
 
 ### 6. Assigned Scenario
 
 - Read `User goal — native`. Send only the text under `Initial prompt — native`, and compare it with the original before you send it.
-- Links under `Attachment links`: download the files and attach them, usually to the first message. Files under `Required artifacts` but no link: make realistic files with invented data, the same for every model.
+- Links under `Attachment links`: download the files and attach them all to your first message. A file doesn’t attach? Fix that before you send. Files under `Required artifacts` but no link: make realistic files with invented data, the same for every model.
 - Read each reply before you write again. Skip what the model already answered.
-- Count your messages, reminders included. You don’t have to use all five or finish every follow-up.
+- Count your messages, reminders included. You don’t have to use all five, but ask for every step of the scenario.
 - The model says it finished an action? Check it. Don’t give credit for something that didn’t happen.
 - Use the rubric afterwards: first correct local facts, then tools, speed and files, then natural language. Watch for old prices and rules, facts from the wrong country, invented links and broken files.
 
@@ -117,7 +135,7 @@ Everything else is the same: the exact first prompt, new chats, safe and matchin
 - **Outcome:** `Goal met well`, `Partially met` or `Failed`, for `Task` or Gemini Agent only, even if it lost.
 - **Primary Driver:** the problem that mattered most. `None` only if it won or ranked first, **and** the outcome is `Goal met well`, **and** there was no flaw that mattered. A tie is not a win.
 - **Secondary Driver:** only a different problem that also mattered. Otherwise leave it blank.
-- **Comment:** 2 to 4 sentences, 50 to 1,500 characters. Say what the winner did better, or why it’s a tie, and name the exact error, missing detail, waiting time or broken file.
+- **Comment:** 2 to 4 sentences, 50 to 1,500 characters. Say what the winner did better, or why it’s a tie, and name the exact error, missing detail, waiting time or broken file. Only what the chats show, and no shops or brands.
 - Changed the winner or the outcome? Check the other ranks and the drivers again.
 
 ## The drivers {#drivers}
@@ -152,6 +170,6 @@ These parts have their own pages here:
 
 - [Examples](examples): five finished ratings, and five that don’t work
 - [Common mistakes](mistakes)
-- [Before you submit](checklist): the twelve checks
+- [Before you submit](checklist): why tasks get sent back, and seven quick checks
 - [Glossary](glossary): every term in plain language
 - [What’s new](updates): changes to the guidelines

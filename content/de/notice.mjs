@@ -8,6 +8,9 @@ export default {
       do: [{ t: '**Lass deine Aufgabe auf Pause**, auch wenn die geschützte Pausenzeit vorbei ist.' }, { t: '**Ist deine Aufgabe deswegen abgelaufen?** Schreib **einem** QM im Chat und nenn deine **Aufgaben-ID**. [Wer ist gerade da?](qm-team)' }],
       now: 'Im Moment: ein bekannter „Critical“-Fehler in Schritt 9', nowD: 'Du bekommst ihn auch? Lass deine Aufgabe auf Pause, auch wenn die geschützte Pausenzeit vorbei ist.', what: 'Was du tun kannst'
     },
+    'sent-back': {
+      t: 'Warum Aufgaben zurückkommen', d: 'Die meisten Aufgaben, die nach den ersten Prüfungen zurückkamen, hatten einen dieser neun Fehler. **Prüf sie, bevor du anfängst und bevor du abschickst.** [Alle neun im Detail](checklist)'
+    },
     'two-models': {
       t: 'Vorerst keine Aufgaben mit Neon und Shopping Research', d: 'Das sind die Aufgaben mit zwei Modellen. Sie sind für eine Weile abgeschaltet und nicht mehr in der Warteschlange.',
       now: 'Im Moment: keine Aufgaben mit Neon und Shopping Research', nowD: 'Sie sind für eine Weile abgeschaltet. Du hast noch eine offen, und eines von beiden geht nicht? Überspring die Aufgabe.', what: 'Was du tun kannst',

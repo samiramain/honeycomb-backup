@@ -79,6 +79,12 @@ test('a waiting time is a number with a unit, in three languages', () => {
   assert.ok(slow('GPT answered on the second attempt and gave the right total. Task never came back with an answer.'));
   for (const c of ['GPT answered at once and was right. Task made no progress for 7 minutes and stayed stuck.', 'GPT war sofort fertig und lag richtig. Task hing 7 Minuten lang und lieferte nichts.', 'GPT는 바로 답했고 결과도 맞았습니다. Task는 7분 동안 멈춰 있었고 끝내 아무 결과도 내지 못했습니다.']) assert.ok(!slow(c), c);
 });
+test('“working” and “ready to send” get a question, in three languages; the same words after a “not” don’t', () => {
+  for (const t of ['The email was ready to send.', 'Gemini Agent gave a working link.', 'The spreadsheet works.', 'It is ready-to-send', 'Die E-Mail war bereit zum Senden.', 'Der Link funktioniert.', 'eine funktionierende Tabelle', 'Der Entwurf ist versandfertig.', '링크가 작동합니다.', '이메일은 보낼 준비가 되었습니다.', '바로 전송할 준비가 됨']) assert.ok(HC.claims(t), t);
+  for (const t of ['The link was not working.', 'The sheet isn’t really working', 'It stopped working after a minute.', 'It stayed on “Working on it” for 7 minutes.', 'Dots did the work well.', 'None of them worked.', 'a network error', 'Der Link funktioniert nicht.', 'Die Tabelle funktionierte leider nicht.', 'Der Link hat nicht funktioniert', '링크가 작동하지 않았습니다.', '작업을 끝냈습니다', '']) assert.ok(!HC.claims(t), t);
+  const c = 'GPT_ShoppingResearch wrote an email that was ready to send. Task left out the address the user asked for.'; assert.deepEqual(two({ comment: c }).filter((r) => r.s === 'warn').map((r) => r.k), ['comment.claims']); assert.equal(HC.ratingState(two({ comment: c })), 'review');
+  for (const l of ['en', 'de', 'ko']) { assert.match(data.lang[l].tools.check.say.comment.claims, /\?/, `${l}: it is a question`); assert.match(data.lang[l].tools.check.hint, { en: /shops or brands/, de: /Shops oder Marken/, ko: /쇼핑몰이나 브랜드/ }[l], l); }
+});
 test('warnings are a state of their own: neither wrong nor finished', () => {
   const state = (r) => HC.ratingState(r); assert.equal(state(two()), 'good');
   assert.equal(state(two({ primary: 'Latency / slow response' })), 'review'); assert.equal(state(two({ pref: 1, outcome: 'Goal met well' })), 'review');

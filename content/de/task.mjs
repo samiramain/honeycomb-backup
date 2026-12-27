@@ -7,27 +7,27 @@ export default {
       do: ['**Gemini**: Melde dich mit dem Google-Konto aus deiner Aufgabe an, wähle **Neon** (1) und schalte dann **Task** ein (2).', '**GPT**: Melde dich an ([mit welchem Konto?](accounts/which)) und öffne einen neuen, leeren Chat. Tipp `/shoppingresearch` oder `@shopping research` ein und prüfe, dass es aktiv ist (1).', 'Mach jetzt von beiden den **Screenshot der Auswahl**, bevor du etwas schickst.'],
       note: { text: 'Neon mit aktivem Chat zählt nicht. Auch nicht Gemini Agent, ein anderes Gemini-Modell oder ein normaler GPT-Chat.' },
       picture: [{ alt: 'Gemini im Web: Neon ist im Nachrichtenfeld ausgewählt, darunter ist Task eingeschaltet', caption: 'Gemini, bereit für `Task`. Eine Zeichnung: Bei dir kann es etwas anders aussehen.' }, { alt: 'GPT mit aktivem Shopping Research unter dem Nachrichtenfeld', caption: 'GPT, bereit für `GPT_ShoppingResearch`. Du musst nicht Astra oder ein anderes Modell wählen.' }],
-      more: ['Lass Modell und Modus für den ganzen Chat gleich, und lass die Bedienelemente auf deinen Screenshots lesbar und ganz im Bild.', 'Neon, Task oder Shopping Research ist nicht verfügbar? Hör auf und melde dich beim Projektteam. Nimm nichts anderes.', 'Du hast das Falsche genommen? Wiederhole dieses Modell in einem neuen Chat, mit dem unveränderten ersten Prompt, und ersetze seine Nachweise.'],
+      more: ['Shopping Research ist wirklich an, wenn die erste Antwort von GPT ein Formular mit Fragen, Produktergebnisse oder eine Kaufberatung zeigt. Produktkarten allein zählen nicht.', 'Lass Modell und Modus für den ganzen Chat gleich, und lass die Bedienelemente auf deinen Screenshots lesbar und ganz im Bild.', 'Neon, Task oder Shopping Research ist nicht verfügbar? Hör auf und melde dich beim Projektteam. Nimm nichts anderes.', 'Du hast das Falsche genommen? Wiederhole dieses Modell in einem neuen Chat, mit dem unveränderten ersten Prompt, und ersetze seine Nachweise.'],
       links: [{ label: 'Ein Modell oder Modus fehlt' }]
     },
     rules: {
       short: 'Lesen', title: 'Die Anleitung lesen',
-      do: ['Prüfe den **Markt** und genau, **welche Modelle** du vergleichst.', 'Du chattest in den Apps der Modelle, in deinem Browser. Danach kommst du hierher zurück, lädst die Nachweise hoch und bewertest.', 'Merk dir drei Regeln: ein neuer Chat für jedes Modell, derselbe erste Prompt, höchstens fünf Nachrichten.'],
+      do: ['Prüfe den **Markt** und genau, **welche Modelle** du vergleichst.', 'Du chattest in den Apps der Modelle, in deinem Browser. Danach kommst du hierher zurück, lädst die Nachweise hoch und bewertest.', 'Merk dir drei Regeln: ein neuer, leerer Chat für jedes Modell, derselbe erste Prompt, höchstens fünf Nachrichten.', 'Lies, [warum Aufgaben zurückkommen](checklist). Das meiste muss von Anfang an stimmen.'],
       note: { text: 'Deine letzte Aufgabe war vielleicht anders. Richte dich immer nach den Modellnamen und Bewertungsfeldern dieser Aufgabe.' },
       picture: { alt: 'Die Seite Rater Instructions mit den sieben Regeln für einen Durchlauf' },
       more: ['Ein User turn ist eine Nachricht, die du an ein Modell schickst. Das Klicken durch die Aufgabe zählt nicht.', 'Jedes Modell bekommt dieselben Dateien und verfolgt dasselbe Ziel. Ändere die Aufgabe nicht, um es einem Modell leichter zu machen.', 'Füg keine Listen mit Problemen der anderen Modelle hinzu, und ändere nichts unter Traceability.']
     },
     login: {
       short: 'Anmelden', title: 'Anmelden',
-      do: ['**Gemini**: Nimm das **Hauptkonto** von Google, das auf dieser Seite steht (1). Das **Ersatzkonto** nur, wenn die Anmeldung mit dem Hauptkonto nicht klappt (2).', '**GPT, Dots und Muse**: Halte dich an diese Seite in deiner Aufgabe. Laut Kurs nimmst du dein eigenes Konto (3), laut PDF-Richtlinien das Konto aus deiner Aufgabe. Unklar? Frag zuerst das Projektteam.', 'Melde dich an, bevor du neue Chats öffnest und Screenshots machst.'],
+      do: ['**Gemini**: Nimm das **Hauptkonto** von Google, das auf dieser Seite steht (1). Das **Ersatzkonto** nur, wenn die Anmeldung mit dem Hauptkonto nicht klappt (2).', '**GPT, Dots und Muse**: Halte dich an diese Seite in deiner Aufgabe. Laut Kurs nimmst du dein eigenes Konto (3), laut PDF-Richtlinien das Konto aus deiner Aufgabe. Unklar? Frag zuerst das Projektteam.', 'Melde dich an, bevor du neue Chats öffnest und Screenshots machst.', 'Nutzen zwei Modelle dasselbe Google-Konto? Dann [räum dazwischen auf](accounts/clean).'],
       note: { text: 'Gib diese Zugangsdaten nie weiter, ändere weder Passwort noch Einstellungen, und lass sie auf keinem Screenshot sehen.' },
       picture: { alt: 'Die Seite Demo Account Login: das Hauptkonto, das Ersatzkonto und dein eigenes Konto für Modelle, die nicht von Google sind' },
-      more: ['Zugangsdaten fehlen, oder beide Konten funktionieren nicht? Hör auf und melde dich beim Projektteam. Rate keine Passwörter.', 'Das Hauptkonto funktioniert, aber eine Funktion fehlt: Das ist kein Grund, zum Ersatzkonto zu wechseln.', 'Diese Zugangsdaten sind nur für die Apps der Modelle, nicht für Shops, Buchungs-, Zahlungs-, Nachrichten- oder Steuerseiten.', 'Ein Modell braucht ein bezahltes Abo? Du zahlst zuerst und holst dir das Geld mit dem Formular zurück, das auf dieser Seite verlinkt ist. Rechne mit etwa 7 Tagen.'],
+      more: ['Zugangsdaten fehlen, oder beide Konten funktionieren nicht? Hör auf und melde dich beim Projektteam. Rate keine Passwörter.', 'Das Hauptkonto funktioniert, aber eine Funktion fehlt: Das ist kein Grund, zum Ersatzkonto zu wechseln.', 'Diese Zugangsdaten sind nur für die Apps der Modelle, nicht für Shops, Buchungs-, Zahlungs-, Nachrichten- oder Steuerseiten.', 'Ein Modell braucht ein bezahltes Abo? Der Onboarding-Kurs sagt: Du zahlst zuerst und holst dir das Geld mit dem Formular zurück, das auf dieser Seite verlinkt ist. Rechne mit etwa 7 Tagen. Unsicher? Frag das Projektteam, bevor du bezahlst.'],
       links: [{ label: 'Konten und Abos' }]
     },
     agent: {
       short: 'Gemini Agent', title: 'Gemini Agent öffnen',
-      do: ['Öffne **gemini.google.com** im Browser und melde dich mit dem Hauptkonto von Google aus deiner Aufgabe an.', 'Klicke auf **Agent**, den ersten Eintrag in der Seitenleiste (1). Das ist Gemini Agent.', 'Mach den **Screenshot der Auswahl**: Er zeigt Agent, ausgewählt. Starte dann eine neue Unterhaltung mit ihm.', 'Richte **Dots** und **Muse** einzeln so ein, wie es in deiner Aufgabe steht, je mit einem Screenshot der Auswahl. Dots geht nicht? [Bestätige zuerst dein Alter](not-available/q-dots).'],
+      do: ['Öffne **gemini.google.com** im Browser und melde dich mit dem Hauptkonto von Google aus deiner Aufgabe an.', 'Klicke auf **Agent**, den ersten Eintrag in der Seitenleiste (1). Das ist Gemini Agent.', 'Mach den **Screenshot der Auswahl**: Er zeigt Agent, ausgewählt. Starte dann eine neue, leere Unterhaltung mit ihm.', 'Richte **Dots** und **Muse** einzeln so ein, wie es in deiner Aufgabe steht: je in einem neuen, leeren Chat und mit einem eigenen Screenshot der Auswahl. Dots ist der **Dots-Assistent** in ChatGPT, kein gewöhnlicher Chat. Er geht nicht? [Bestätige zuerst dein Alter](not-available/q-dots).'],
       note: { text: 'Neon mit Task, Flash, Carbon, Hydrogen oder Auto ist nicht Gemini Agent. Fehlt das NEW-Schild, ist das in Ordnung.' },
       picture: [{ alt: 'Gemini im Web: Oben in der Seitenleiste ist Agent ausgewählt', caption: 'Eine Zeichnung: Bei dir kann es etwas anders aussehen.' }, { alt: 'Die echte Seitenleiste von Gemini im Web, mit Agent ganz oben', caption: 'Hier findest du ihn: Agent ist der erste Eintrag in der Seitenleiste.' }],
       more: ['Ein Gemini-Stern oder „Working on it“ allein beweist nicht, dass es der Agent war. Zeig den ausgewählten Eintrag.', 'Die Handybilder in den Richtlinien sind nur Beispiele. Deine Aufgabe bleibt im Web: Zeig die echten Bedienelemente, die du siehst.', 'Die Regel mit Shopping Research gilt nur für GPT, nicht für Dots.', 'Agent ist nicht da, oder du bist unsicher, ob es der richtige ist? Melde dich beim Projektteam.'],
@@ -35,7 +35,7 @@ export default {
     },
     plan: {
       short: 'Nachweis planen', title: 'Plane deine Nachweise, bevor du startest',
-      do: ['Sieh in jeder App nach: Gibt es einen **Share**-Button (Teilen)?', '**Ja**: Du fügst später den Link ein, den er erstellt.', '**Nein**: Nimm deinen Bildschirm auf, **von der Auswahl von Modell und Modus bis ganz zum Ende**, und lade die Videodatei später hoch.'],
+      do: ['Sieh in jeder App nach: Gibt es einen **Share**-Button (Teilen)?', '**Ja**: Du fügst später den Link ein, den er erstellt.', '**Nein**: Nimm deinen Bildschirm auf, **von der Auswahl von Modell und Modus bis ganz zum Ende**, und lade die Videodatei später hoch.', 'Schließ vor der Aufnahme Tabs, Postfächer und Chats, die nichts mit der Aufgabe zu tun haben. Verdecke deinen Kontonamen, wo es geht.'],
       note: { text: 'Die Adresse oben in deinem Browser ist nie der Freigabelink.' },
       picture: { alt: 'Links die Adresszeile: falsch. Rechts der Share-Button und der Link, den er erstellt: richtig.' },
       more: ['Die Aufnahme zeigt das ausgewählte Modell und den Modus, den genauen ersten Prompt, jede Folgefrage, Antwort und Tool-Aktion und das Ende, oder wo es hängen blieb.', 'Du brauchst für jedes Modell beide Screenshots, auch mit einer Aufnahme.', 'Verdecke Passwörter, private Angaben, Zahlungs- und Steuerdaten. Die Unterhaltung und die Bedienelemente des Modells bleiben sichtbar.'],
@@ -43,10 +43,10 @@ export default {
     },
     scenario: {
       short: 'Szenario', title: 'Szenario lesen, dann chatten',
-      do: ['Lies das **Ziel** und prüfe, ob du **Dateien** brauchst.', 'Kopier `Initial prompt — native` und schick ihn an jedes Modell, **genau so, wie er dasteht**.', 'Mach natürlich weiter, bis das Ziel erreicht ist: **höchstens fünf Nachrichten** pro Modell.'],
+      do: ['Lies das **Ziel** und prüfe, ob du **Dateien** brauchst.', 'Kopier `Initial prompt — native` und schick ihn an jedes Modell, in einem neuen, leeren Chat, **genau so, wie er dasteht**, und mit **allen Dateien**.', 'Verlang **jeden Schritt des Szenarios**, etwa die Tabelle, die E-Mail oder den Kalendereintrag: **höchstens fünf Nachrichten** pro Modell.', 'Bei E-Mails und Nachrichten ist **beim Entwurf Schluss**. Eine gesendete E-Mail ist ein Fail.', 'Sichere vor dem nächsten Modell deine Nachweise und lösch dann die Entwürfe, Termine und Dateien des letzten. Oder nimm ein anderes Google-Konto. [Warum?](accounts/clean)'],
       note: { text: 'Heb dir die `Reference rubric` für später auf. Sie hilft dir beim Beurteilen und ist nie eine Nachricht.' },
       picture: { alt: 'Die Seite Assigned Scenario mit einem erfundenen Beispiel' },
-      more: ['Links unter Attachment links: Lade die Dateien herunter und häng sie an, meistens an die erste Nachricht. Kein Link, aber Dateien unter Required artifacts: Erstell realistische Dateien mit erfundenen Daten, für jedes Modell dieselben.', 'Prüfe jede Datei, bevor du sie hochlädst: keine echten privaten Daten, keine Zahlungs- oder Steuerdaten.', 'Lies jede Antwort, bevor du wieder schreibst. Auch eine Erinnerung zählt als Nachricht.', 'Mehr als 5 Minuten kein Fortschritt: Schick **eine** kurze Erinnerung, aber nur, wenn du noch eine Nachricht übrig hast. Keine übrig, oder es hängt immer noch: Hör auf und notier dir die Wartezeit.', 'Auf Shopping-, Buchungs-, Nachrichten- oder Steuerseiten hörst du auf, bevor du dich anmeldest, bezahlst, etwas einreichst oder sendest.', 'Beurteile danach in dieser Reihenfolge: gelöst mit richtigen Fakten für das Land, alles hat funktioniert, natürliche Sprache.'],
+      more: ['Links unter Attachment links: Lade die Dateien herunter und häng sie alle an deine erste Nachricht an. Eine Datei lässt sich nicht anhängen? Behebe das, bevor du sendest, und schick sie nicht später. Kein Link, aber Dateien unter Required artifacts: Erstell realistische Dateien mit erfundenen Daten, für jedes Modell dieselben.', 'Prüfe jede Datei, bevor du sie hochlädst: keine echten privaten Daten, keine Zahlungs- oder Steuerdaten.', 'Lies jede Antwort, bevor du wieder schreibst. Auch eine Erinnerung zählt als Nachricht.', 'Mehr als 5 Minuten kein Fortschritt: Schick **eine** kurze Erinnerung, aber nur, wenn du noch eine Nachricht übrig hast. Keine übrig, oder es hängt immer noch: Hör auf und notier dir die Wartezeit.', 'Lässt du zwei oder mehr Schritte aus, obwohl du noch Nachrichten übrig hast, kommt die Aufgabe zurück. Lass nur weg, was das Modell schon erledigt hat.', 'Auf Shopping-, Buchungs-, Nachrichten- oder Steuerseiten hörst du auf, bevor du dich anmeldest, bezahlst, etwas einreichst oder sendest.', 'Beurteile danach in dieser Reihenfolge: gelöst mit richtigen Fakten für das Land, alles hat funktioniert, natürliche Sprache.'],
       links: [{ label: 'Die Unterhaltung führen' }]
     },
     files: {
@@ -66,14 +66,14 @@ export default {
     evidence: {
       short: 'Link', title: 'Link oder Aufnahme hinzufügen',
       do: ['Wähle für jedes Modell `Shareable conversation link` und füg den Link von seinem **Share**-Button ein.', 'Kein Share-Button? Wähle `No shareable link — upload screen recording` und lade das Video hoch: MP4, WebM oder QuickTime.', 'Öffne jeden Link noch einmal: die richtige Unterhaltung, vollständig?'],
-      note: { text: 'Nicht die Adresse oben aus dem Browser, keine Startseite, kein Link zu einer Videoseite.' },
+      note: { text: 'Nicht die Adresse oben aus dem Browser, keine Datei in Drive oder Docs, keine Webseite, die das Modell gebaut hat, kein Link zu einer Videoseite.' },
       picture: { alt: 'Die Seite Conversation Evidence mit den zwei Optionen für jedes Modell', marks: ['Wähle für jedes Modell die Art des Nachweises.', 'Füg den Link ein, den der Share-Button erstellt hat.'] },
-      more: ['Das Feld heißt Shareable Conversation URL. Gemeint ist trotzdem der Link von Share.', 'Die Aufnahme zeigt das ausgewählte Modell mit dem Modus und die ganze Unterhaltung vom ersten Prompt bis zum Ende.', 'Der Nachweis muss zu dem Chat passen, den du bewertest, auch wenn das Modell gescheitert ist.'],
+      more: ['Das Feld heißt Shareable Conversation URL. Gemeint ist trotzdem der Link von Share.', 'Die Aufnahme zeigt das ausgewählte Modell mit dem Modus und die ganze Unterhaltung vom ersten Prompt bis zum Ende. Nicht live aufgenommen? Durch den ganzen fertigen Chat zu scrollen ist in Ordnung, wenn jede Nachricht lesbar ist.', 'Der Nachweis muss zu dem Chat passen, den du bewertest, auch wenn das Modell gescheitert ist.'],
       links: [{ label: 'Kein Freigabelink' }, { label: 'Video zu groß?' }]
     },
     rating: {
       short: 'Bewerten', title: 'Bewerten',
-      do: ['**Vergleichen**: Welches Modell war besser, oder in welcher Reihenfolge?', '**Outcome**: Hat `Task` oder Gemini Agent das Ziel erreicht?', '**Driver**: Was war sein Hauptproblem?', '**Kommentar**: Warum, in 2 bis 4 Sätzen.'],
+      do: ['**Vergleichen**: Welches Modell war besser, oder in welcher Reihenfolge?', '**Outcome**: Hat `Task` oder Gemini Agent das Ziel erreicht?', '**Driver**: Was war sein Hauptproblem?', '**Kommentar**: Warum, in 2 bis 4 Sätzen. Nur was die Chats zeigen, und keine Shops oder Marken.'],
       note: { text: 'Trag alles zuerst im [Bewertungs-Check](rating-check) ein. Er sagt dir, ob alles zusammenpasst.' },
       picture: { alt: 'Die Seite Comparative Ratings mit allen Feldern', caption: 'Was in diesem Bild ausgewählt ist, sind nur Platzhalter.' },
       more: ['Beurteile, was wirklich passiert ist. Gewinnen und das Ziel erreichen sind zwei verschiedene Fragen.', 'In den Kommentar passen 50 bis 1.500 Zeichen.', 'Für die Rubric vergibst du keine eigenen Punkte.'],
@@ -81,7 +81,7 @@ export default {
     },
     submit: {
       short: 'Abschicken', title: 'Abschicken',
-      do: ['Geh [Vor dem Abschicken](checklist) durch: zwölf Punkte, eine Minute.', 'Klicke auf `Submit task`.'],
+      do: ['Geh [Vor dem Abschicken](checklist) durch: die neun Gründe, warum Aufgaben zurückkommen, und sieben kurze Punkte.', 'Klicke auf `Submit task`.'],
       note: { text: 'Fertig! Mach eine kurze Pause vor der nächsten.' },
       picture: { alt: 'Die letzte Seite der Aufgabe: All steps complete, mit dem Button Submit task' }
     }

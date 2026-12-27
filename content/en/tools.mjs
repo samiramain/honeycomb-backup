@@ -2,7 +2,7 @@
 export default {
   check: {
     choose: 'Choose…', blank: '(leave blank)', chars: 'Characters: {n} (50 to 1,500)', sentences: 'Sentences: {n} (2 to 4)', clear: 'Clear all',
-    ph: 'Paste or write your comment here.',
+    ph: 'Paste or write your comment here.', hint: 'Only what the chats show. No names of shops or brands.',
     verdict: { empty: ['Fill in your ratings', 'The check runs as you go.'], bad: ['Not yet', '{n} to fix'], open: ['So far, so good', '{n} still open'], review: ['Look at this again', 'To check: {n}'], good: ['No contradictions found', 'That’s no guarantee. Go through the checklist before you submit.'] },
     say: {
       pref: { todo: 'Choose the preference.', ok: 'Preference chosen.' },
@@ -16,7 +16,8 @@ export default {
       secondary: { same: 'The `Secondary Driver` repeats the first one. Choose another problem, or leave it blank.', withNone: 'With `None`, leave the `Secondary Driver` blank.', ok: 'Secondary driver: fine.' },
       comment: {
         todo: 'Write the comment.', short: 'Too short: at least 50 characters.', long: 'Too long: at most 1,500 characters.', few: 'Write at least 2 sentences.', many: 'Keep it to 4 sentences at most.', ok: 'The length is right.',
-        names: 'Is it clear which model you mean? Not mentioned by name: {m}.', wait: 'Your driver is `Latency / slow response`. If a model got stuck, say how long you waited, for example “7 minutes”.'
+        names: 'Is it clear which model you mean? Not mentioned by name: {m}.', wait: 'Your driver is `Latency / slow response`. If a model got stuck, say how long you waited, for example “7 minutes”.',
+        claims: 'You write that something works or is ready to send. Did the model really show it? If not, say what was missing.'
       }
     }
   },
