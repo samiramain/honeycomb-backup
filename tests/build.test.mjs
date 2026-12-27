@@ -92,13 +92,16 @@ test('the notice: what the QM team announced, in every language, each message wi
       de: [/Schritt 9/, /Comparative Ratings/, /den Admins gemeldet/, /Lass deine Aufgabe auf Pause\*\*, auch wenn die geschützte Pausenzeit vorbei ist/, /deswegen abgelaufen\?\*\* Schreib \*\*einem\*\* QM im Chat und nenn deine \*\*Aufgaben-ID/],
       ko: [/9단계/, /Comparative Ratings/, /관리자에게 이미 알렸습니다/, /보호되는 일시 정지 시간이 끝났더라도 \*\*작업을 일시 정지 상태로 두세요/, /작업이 만료되었나요\?\*\* QM \*\*한 명\*\*에게 채팅으로 \*\*작업 ID/]
     },
+    'sent-back': {
+      en: [/sent back/, /first reviews.*nine mistakes/, /before you start and before you submit/], de: [/zurückkommen/, /ersten Prüfungen.*neun Fehler/, /bevor du anfängst und bevor du abschickst/], ko: [/반려/, /첫 검토.*아홉 가지 실수/, /시작하기 전에, 그리고 제출하기 전에/]
+    },
     'two-models': {
       en: [/off for now/, /two models.*no longer in the queue/, /skip the task/i, /missing or locked.*both Google accounts/, /Don’t buy it/, /reason for skipping/, /works in Germany and Canada.*doesn’t work in the US and Korea/, /6 messages instead of 5/],
       de: [/Vorerst keine Aufgaben mit Neon/, /zwei Modellen.*nicht mehr in der Warteschlange/, /überspring die Aufgabe/i, /fehlt oder ist gesperrt.*beiden Google-Konten/, /Kauf es nicht/, /Grund für das Überspringen/, /geht in Deutschland und Kanada.*USA und in Korea geht es nicht/, /6 statt 5 Nachrichten/],
       ko: [/당분간 중단되었습니다/, /두 모델.*대기열에 없습니다/, /작업을 건너뛰/, /없거나 잠겨 있음.*두 Google 계정/, /구매하지 마세요/, /건너뛰는 이유/, /독일과 캐나다에서 됩니다.*미국과 한국에서는 안 됩니다/, /5개가 아니라 6개/]
     }
   };
-  for (const l of LANGS) for (const id of Object.keys(by)) { const t = texts(W(l, id)).map((x) => x[1]).join(' '); for (const r of SAYS[id][l]) assert.match(t, r, `${l} ${id}`); for (const k of ['t', 'd', 'now', 'nowD', 'what']) assert.ok(W(l, id)[k], `${l} ${id} ${k}`); }
+  for (const l of LANGS) for (const id of Object.keys(by)) { const t = texts(W(l, id)).map((x) => x[1]).join(' '); for (const r of SAYS[id][l]) assert.match(t, r, `${l} ${id}`); for (const k of ['t', 'd', ...(by[id].pages.length + by[id].answers.length ? ['now', 'nowD', 'what'] : [])]) assert.ok(W(l, id)[k], `${l} ${id} ${k}`); }
   for (const [l, r] of Object.entries({ en: /every time you open the hub/, de: /bei jedem Öffnen des Hubs/, ko: /허브를 열 때마다/ })) assert.match(lang[l].notice.foot, r);
   for (const [l, r] of Object.entries({ en: /all sections of this hub\*\* before and while you work/, de: /alle Bereiche dieses Hubs an\*\*, vor der Arbeit und währenddessen/, ko: /작업 전에도, 작업 중에도 \*\*이 허브의 모든 메뉴를/ })) assert.match(lang[l].notice.last, r);
   /* The error, word for word as the task shows it and the team quoted it: people compare it with their screen. Its answer says the same as the message. */
@@ -117,12 +120,12 @@ test('the holiday note has a first and a last day, and words in every language',
   for (const d of site.qms.days) assert.match(d, /^(0[1-9]|1[0-2])-([0-2]\d|3[01])$/);
 });
 test('Dots: the age check has its steps, and stands where people set Dots up, get ready and get stuck', () => {
-  const AGE = { en: /your age isn’t confirmed/, de: /Alter ist (in ChatGPT )?noch nicht bestätigt/, ko: /아직 나이 인증을 하지 않은 것/ }, DEMO = { en: /demo account/, de: /Demokonto/, ko: /데모 계정/ }, EIGHT = { en: /^Eight /, de: /^Acht /, ko: /^여덟 / }, to = (x) => JSON.stringify(x).includes('not-available/q-dots');
+  const AGE = { en: /your age isn’t confirmed/, de: /Alter ist (in ChatGPT )?noch nicht bestätigt/, ko: /아직 나이 인증을 하지 않은 것/ }, DEMO = { en: /demo account/, de: /Demokonto/, ko: /데모 계정/ }, NINE = { en: /^Nine /, de: /^Neun /, ko: /^아홉 / }, to = (x) => JSON.stringify(x).includes('not-available/q-dots');
   for (const l of LANGS) {
     const P = lang[l].pages, q = P['not-available'].blocks[0].items.find((x) => x.id === 'dots'), a = answer(l, 'dots-age');
     for (const [where, t] of [['page', [q.a, ...q.steps].join('\n')], ['self-help', a]]) for (const r of [AGE[l], /18/, /chatgpt\.com/, /Settings.*Account.*Verify age/, DEMO[l], TEAM[l]]) { const s = t.replace(/<[^>]+>/g, ''); assert.match(s, r, `${l} ${where}`); assert.ok(s.search(DEMO[l]) < s.indexOf('Settings') && s.search(TEAM[l]) < s.indexOf('Settings'), `${l} ${where}: a demo account stops before any setting is touched`); }
     for (const [where, x] of [['accounts', P.accounts], ['first task', P['first-task']], ['start', P.start], ['glossary', P.glossary], ['step agent', lang[l].task.steps.agent.do], ['guidelines', lang[l].guidelines.html], ['self-help', lang[l].faq.entries.find((e) => e.id === 'dots-age').links]]) assert.ok(to(x), `${l}: ${where} leads there`);
-    assert.equal(P['first-task'].blocks[0].items.length, 8); for (const t of [P['first-task'].short, P['first-task'].summary]) assert.match(t, EIGHT[l], l);
+    assert.equal(P['first-task'].blocks[0].items.length, 9); for (const t of [P['first-task'].short, P['first-task'].summary]) assert.match(t, NINE[l], l);
     assert.match(P['not-available'].blocks[1].text, / Agent \/ Dots \//, l);
   }
   assert.match(site.links.age.url, /^https:\/\/help\.openai\.com\//); assert.ok(lang.en.faq.popular.includes('dots-age'));
@@ -155,11 +158,36 @@ test('no Share button: record from choosing the model to the end, and still take
   }
 });
 test('the checklist and the splitter say what the task really asks for', () => {
-  const shots = (l) => lang[l].pages.checklist.blocks[0].items[6].text;
-  assert.match(shots('de'), /zwei eigene Screenshots.*Auswahl.*Unterhaltung/); assert.match(shots('en'), /selection screenshot, conversation screenshot/); assert.match(shots('ko'), /선택 화면 스크린샷, 대화 스크린샷/);
+  const shots = (l) => lang[l].pages.checklist.blocks.find((b) => b.id === 'rest').items[3].text;
+  assert.match(shots('de'), /zwei eigene Screenshots.*Auswahl.*Unterhaltung/); assert.match(shots('en'), /own selection screenshot.*own conversation screenshot/); assert.match(shots('ko'), /선택 화면 스크린샷, 대화 스크린샷/);
   /* No part may be left out, and the sizes to choose from stand in one place only: the words follow them. */
   const { sizes, usual } = site.splitter; assert.ok(sizes.length > 1 && sizes.every((x, i) => x > (i ? sizes[i - 1] : 0)), 'from small to big'); assert.ok(sizes.includes(usual)); const S = (l) => lang[l].tools.splitter; assert.match(S('en').leaveNone, /Leave none out/); assert.match(S('de').leaveNone, /Lass keinen Teil weg/); assert.match(S('ko').leaveNone, /하나도 빠뜨리지/);
   for (const l of LANGS) { assert.doesNotMatch(JSON.stringify(S(l)), /\d+ ?[MG]B/, l); for (const k of ['fitsText', 'sameParts', 'parts', 'one']) assert.match(S(l)[k], /\{max\}/, `${l} ${k}`); assert.match(S(l).sizeHint, /\{n\}/, l); assert.ok(S(l).good.items.some((x) => /\{usual\}/.test(x[1])), l); }
+});
+const NINE = ['chat', 'mode', 'google', 'send', 'prompt', 'steps', 'proof', 'comment', 'private'], points = (l) => lang[l].pages.checklist.blocks.find((b) => b.id === 'nine').items;
+test('sent back: the team’s nine points, in its order and in every language, on the list and in the guidelines', () => {
+  const SAYS = {
+    en: { chat: [/above your first message/, /another task/, /earlier try/, /greeting.*fine/], mode: [/sidebar/, /model picker/, /Dots assistant.*ordinary ChatGPT chat/, /question form, product results or a buyer’s guide/, /Product cards alone/], google: [/Gmail, Calendar or Sheets/, /different account for each/, /delete.*drafts, events and files.*before the next run/], send: [/stop at the draft/, /follow-up offers/, /sent email is a Fail/], prompt: [/whole scenario/, /instructions of your own/, /attach.*before you send/, /later as an extra message/], steps: [/sheet.*email.*calendar entry/, /[Tt]wo or more/, /sent back/], proof: [/Share/, /recording of the whole run, from selecting the model to the last reply/, /address from your browser/, /Drive or Docs/, /web pages the model made/, /only the end/, /[Ss]crolling through the finished chat is OK if every message is readable/], comment: [/real error/, /missing step/, /waiting time/, /[Nn]o shops or brands/, /“working” or “ready to send”/, /Secondary Driver.*second real problem.*never the Primary/], private: [/tabs, inboxes and chats/, /account name/] },
+    de: { chat: [/Über deiner ersten Nachricht/, /anderen Aufgabe/, /früheren Versuch/, /Begrüßung.*in Ordnung/], mode: [/Seitenleiste/, /Modellauswahl/, /Dots-Assistent.*gewöhnlicher ChatGPT-Chat/, /Formular mit Fragen, Produktergebnisse oder eine Kaufberatung/, /Produktkarten allein/], google: [/Gmail, Kalender oder Tabellen/, /ein anderes Konto/, /lösch vor dem nächsten Durchlauf die Entwürfe, Termine und Dateien/], send: [/beim Entwurf Schluss/, /Folgefrage das Senden anbietet/, /gesendete E-Mail ist ein Fail/], prompt: [/ganze Szenario/, /eigenen Anweisungen/, /anhängen.*bevor du sendest/, /nicht später als eigene Nachricht/], steps: [/Tabelle.*E-Mail.*Kalendereintrag/, /zwei oder mehr/, /zurück/], proof: [/Share/, /Aufnahme des ganzen Durchlaufs, von der Auswahl des Modells bis zur letzten Antwort/, /Adresse aus dem Browser/, /Drive oder Docs/, /Webseiten, die das Modell gebaut hat/, /nur vom Ende/, /Durch den fertigen Chat zu scrollen ist in Ordnung, wenn jede Nachricht lesbar ist/], comment: [/echte[n]? Fehler/, /fehlende[n]? Schritt/, /Wartezeit/, /Keine Shops oder Marken/, /„funktioniert“ oder ist „bereit zum Senden“/, /Secondary Driver.*zweites echtes Problem.*nie noch einmal/], private: [/Tabs, Postfächer und Chats/, /Kontonamen/] },
+    ko: { chat: [/첫 메시지 위에/, /다른 작업/, /이전 시도/, /인사말은 괜찮습니다/], mode: [/사이드바/, /모델을 고르는/, /Dots 어시스턴트.*일반 ChatGPT 대화가 아닙니다/, /질문 양식, 제품 검색 결과, 구매 가이드/, /제품 카드만으로는/], google: [/Gmail, 캘린더, 스프레드시트/, /모델마다 다른 계정/, /다음 실행 전에.*초안, 일정, 파일을 지우세요/], send: [/초안에서 멈추세요/, /후속 질문이 보내 주겠다고/, /전송하면 Fail/], prompt: [/시나리오 전체/, /지시를 덧붙이지/, /첨부.*보내기 전에/, /나중에 따로 보내지/], steps: [/스프레드시트, 이메일, 캘린더 일정/, /두 단계 이상/, /반려/], proof: [/Share/, /모델 선택부터 마지막 답변까지 담은 전체 녹화/, /브라우저 주소/, /Drive나 Docs/, /모델이 만든 웹 페이지/, /끝부분만/, /스크롤하며 녹화해도 모든 메시지를 읽을 수 있으면 괜찮/], comment: [/실제 오류/, /빠진 단계/, /기다린 시간/, /쇼핑몰이나 브랜드 이름은 쓰지/, /“작동한다”거나 “보낼 준비가 되었다”/, /Secondary Driver.*실제 문제가 하나 더.*첫 번째와 같은 것은/], private: [/탭, 받은편지함, 대화/, /계정 이름/] }
+  };
+  for (const l of LANGS) {
+    const list = points(l), rows = [...lang[l].guidelines.html.split(' id="reviews"')[1].split('<h2')[0].matchAll(/<li>(.*?)<\/li>/gs)].map((m) => m[1].replace(/<[^>]+>/g, '')); assert.deepEqual(list.map((x) => x.id), NINE, l); assert.equal(rows.length, 9, l);
+    NINE.forEach((id, i) => { for (const r of SAYS[l][id]) { assert.match(list[i].text.replace(/[*`]/g, ''), r, `${l} ${id}, list`); assert.match(rows[i], r, `${l} ${id}, guidelines`); } assert.ok(rows[i].startsWith(list[i].t), `${l} ${id}: the same title in both places`); assert.ok(list[i].t.length <= 27, `${l} ${id}: short enough for the pop-up`); });
+  }
+  const m = site.notice.items.find((x) => x.id === 'sent-back'); assert.equal(m.list, 'checklist');
+});
+test('sent back: nothing in the hub says the opposite, and every place where it matters leads to the list', () => {
+  /* The official guidelines are looser about follow-ups and files, and stricter about recordings. The team’s message is newer. */
+  const OLD = { en: /usually (to|with) the first (message|prompt)|only as needed|or finish every follow-up|the proof isn’t complete|Goal reached\? Stop|Send only what’s needed/, de: /meistens an die erste Nachricht|nur nach Bedarf|nicht jede Folgefrage|Nachweis nicht vollständig|Ziel erreicht\? Dann hör auf|Schick nur, was zum Ziel führt/, ko: /보통 첫 메시지에|후속 질문은 필요할 때만|후속 질문을 모두 할 필요는|증빙이 완전하지 않습니다|목표를 이루었나요\? 멈추세요|목표에 필요한 것만/ }, to = (x, r) => JSON.stringify(x).includes(r);
+  for (const l of LANGS) {
+    const P = lang[l].pages, T = lang[l].task.steps, F = (id) => lang[l].faq.entries.find((e) => e.id === id), all = [...WORDS.flatMap((n) => texts(lang[l][n], `${l} ${n}`)), ...lang[l].faq.entries.map((e) => [`${l} faq ${e.id}`, e.html]), [`${l} guidelines`, lang[l].guidelines.html]];
+    assert.deepEqual(all.filter(([, t]) => OLD[l].test(t)).map(([p]) => p), [], l);
+    for (const [where, x] of [['step rules', T.rules.do], ['step submit', T.submit.do], ['first task', P['first-task']], ['questions', P.questions], ['mistakes', P.mistakes], ['updates', P.updates.items[0]], ['pop-up', lang[l].notice.items['sent-back']], ['self-help', F('sent-back').links], ['guidelines', lang[l].guidelines.html]]) assert.ok(to(x, 'checklist'), `${l}: ${where} leads to the list`);
+    for (const [where, x] of [['step login', T.login.do], ['step scenario', T.scenario.do], ['run', P.run], ['wrong setup', P['wrong-setup']], ['self-help', F('clean-account').links], ['the list', points(l)[2].link]]) assert.ok(to(x, 'accounts/clean'), `${l}: ${where} explains the Google account`);
+    assert.equal(F('sent-back').html.match(/<li>/g).length, 9, l); assert.equal(P.checklist.blocks.find((b) => b.id === 'rest').items.length, 7, l);
+  }
+  assert.ok(lang.en.faq.popular.includes('sent-back')); assert.equal(lang.en.pages.updates.items[0].date, '2026-12-27');
 });
 test('the walkthrough’s other model is only for the demo: said on the page and under each of its clips', () => {
   const DEMO = { en: /[Oo]nly for th(e|is) demo/, de: /[Nn]ur für (die|diese) Demo/, ko: /시연/ }, NEVER = { en: /never/, de: /nie/, ko: /대신할 수 없습니다|뜻이 아닙니다/ };

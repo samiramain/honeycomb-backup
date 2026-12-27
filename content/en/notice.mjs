@@ -1,7 +1,9 @@
 // The messages that pop up together every time the hub is opened. Each one is switched on and off in content/site.json →
 // notice, under the same id; the link, the date and the pictures are there too. now, nowD and what are the reminder on the
 // pages and in the answers.
-// Sources: the QM team's posts on the Outlier Community, 26 December 2026 (Project Help) and 25 December 2026 (Announcements).
+// Sources: the QM team's posts on the Outlier Community, 26 December 2026 (Project Help) and 25 December 2026 (Announcements),
+// and the project team's message about the first reviews, 27 December 2026. Its nine points are the list on the page checklist
+// (content/en/pages.mjs); the pop-up takes their titles from there.
 export default {
   tag: 'From the QM team, {d}', t: 'Important right now', go: 'Read the thread', ok: 'Got it', last: '**Please check all sections of this hub** before and while you work.', foot: 'This message comes up every time you open the hub, until everything is fixed.',
   items: {
@@ -11,6 +13,9 @@ export default {
       known: 'The team has reported it to the admins. Until it’s fixed:',
       do: [{ icon: 'pause', t: '**Leave your task on pause**, even if the protected pause time is over.' }, { icon: 'chat', t: '**Did your task expire because of it?** Message **one** QM in chat with your **task ID**. [Who is available now?](qm-team)' }],
       now: 'Right now: a known “Critical” error in step 9', nowD: 'Do you get it? Leave your task on pause, even if the protected pause time is over.', what: 'What to do'
+    },
+    'sent-back': {
+      t: 'Why tasks get sent back', d: 'Most tasks that were sent back in the first reviews had one of these nine mistakes. **Check them before you start and before you submit.** [All nine in detail](checklist)'
     },
     'two-models': {
       t: 'Tasks with Neon and Shopping Research are off for now', d: 'These are the tasks with two models. They’re switched off for a while and no longer in the queue.',

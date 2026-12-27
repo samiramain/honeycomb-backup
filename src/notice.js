@@ -18,10 +18,12 @@
       <div class="nt-p"><figure><div class="nt-s3">${(x.pictures || []).map(shot(m)).join('')}</div><figcaption class="nt-no">${I('no', 18)}<span>${rich(m.bad)}</span></figcaption></figure><figure>${choices()}<figcaption class="nt-ok">${I('ok', 18)}<span>${rich(m.good)}</span></figcaption></figure>
         <div class="nt-w"><p>${rich(m.where)}</p><p>${rich(m.six)}</p></div></div>
       <p>${HC.ext(x.thread, `${esc(m.go)} ${I('ext', 14)}`, 'lk')}</p></div></details>`;
+  /* Points from a page of the hub (site.json → list): only their titles, each one a click away from its details. */
+  const points = (x) => `<ol class="nt-n">${HC.points(x.list).map((y, i) => `<li><a href="#${esc(x.list)}/${esc(y.id)}">${HC.art.hex(i + 1)}<span>${rich(y.t)}</span></a></li>`).join('')}</ol>`;
   /* One message: what it is, on the left; what to do, on the right. */
   const card = (x) => {
     const w = words(x), what = `<p>${rich(w.d)}</p>${w.say ? says(w.say) : ''}`, todo = (w.do || []).map((y) => line('nt-ok', y.icon, y.t)).join('');
-    return `<section class="nt-c" data-nt="${esc(x.id)}"><h3>${rich(w.t)}</h3>${todo ? `<div class="nt-g"><div>${what}</div><div>${w.known ? `<p>${rich(w.known)}</p>` : ''}${todo}</div></div>` : what}${w.more ? more(w.more, x) : ''}</section>`;
+    return `<section class="nt-c" data-nt="${esc(x.id)}"><h3>${rich(w.t)}</h3>${todo ? `<div class="nt-g"><div>${what}</div><div>${w.known ? `<p>${rich(w.known)}</p>` : ''}${todo}</div></div>` : what}${x.list ? points(x) : ''}${w.more ? more(w.more, x) : ''}</section>`;
   };
 
   /* id: the message a reminder belongs to. It comes into view, unfolded. */

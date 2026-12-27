@@ -11,12 +11,12 @@ export default {
       note: { tone: 'warn', text: 'Neon with Chat on doesn’t count. Neither does Gemini Agent, another Gemini model or ordinary GPT chat.' },
       picture: [{ mock: 'gemini', mode: 'task', alt: 'Gemini on the Web: Neon is selected in the message box, and Task is on under it', caption: 'Gemini, ready for `Task`. A drawing: your screen may look a little different.' }, { mock: 'gpt', alt: 'GPT with Shopping Research active under the message box', caption: 'GPT, ready for `GPT_ShoppingResearch`. You don’t need to choose Astra or another model.' }],
       clip: 'setup',
-      more: ['Keep the right model and mode for the whole chat, and keep the controls readable and uncropped on your screenshots.', 'If Neon, Task or Shopping Research isn’t available: stop and contact the project team. Don’t use a different setup.', 'You used the wrong one? Repeat that model in a new chat, from the unchanged first prompt, and replace its proof.'],
+      more: ['Shopping Research is really on if GPT’s first reply shows a question form, product results or a buyer’s guide. Product cards alone don’t count.', 'Keep the right model and mode for the whole chat, and keep the controls readable and uncropped on your screenshots.', 'If Neon, Task or Shopping Research isn’t available: stop and contact the project team. Don’t use a different setup.', 'You used the wrong one? Repeat that model in a new chat, from the unchanged first prompt, and replace its proof.'],
       links: [{ label: 'A model or mode is missing', route: 'not-available' }]
     },
     rules: {
       name: 'Rater Instructions', short: 'Read', title: 'Read the instructions',
-      do: ['Check the **market** and exactly **which models** you compare.', 'You chat in the model apps, in your browser. Then you come back here to upload the proof and rate.', 'Remember three rules: a new chat for each model, the same first prompt, five messages at most.'],
+      do: ['Check the **market** and exactly **which models** you compare.', 'You chat in the model apps, in your browser. Then you come back here to upload the proof and rate.', 'Remember three rules: a new, empty chat for each model, the same first prompt, five messages at most.', 'Read [why tasks get sent back](checklist). Most of it has to be right from the start.'],
       note: { tone: 'tip', text: 'Your last task may have been different. Always go by the model names and rating fields of this one.' },
       picture: { shot: 'rules', alt: 'The page Rater Instructions with the seven rules of a run' },
       clip: 'overview',
@@ -24,7 +24,7 @@ export default {
     },
     login: {
       name: 'Demo Account Login', short: 'Sign in', title: 'Sign in',
-      do: ['**Gemini**: use the **main** Google account shown on this page (1). The **backup** only if the main one can’t sign in (2).', '**GPT, Dots and Muse**: do what this page says in your task. The course says your own account (3), the PDF guidelines say the account from your task. Not clear? Ask the project team first.', 'Sign in before you open new chats and take screenshots.'],
+      do: ['**Gemini**: use the **main** Google account shown on this page (1). The **backup** only if the main one can’t sign in (2).', '**GPT, Dots and Muse**: do what this page says in your task. The course says your own account (3), the PDF guidelines say the account from your task. Not clear? Ask the project team first.', 'Sign in before you open new chats and take screenshots.', 'Do two models share one Google account? Then [clean it up in between](accounts/clean).'],
       note: { tone: 'warn', text: 'Never share these logins, change their password or settings, or let them show on a screenshot.' },
       picture: { mock: 'accounts', alt: 'The page Demo Account Login: the main account, the backup account, and your own account for models that are not from Google' },
       clip: 'accounts',
@@ -33,7 +33,7 @@ export default {
     },
     agent: {
       name: 'Select Gemini Agent', short: 'Gemini Agent', title: 'Open Gemini Agent',
-      do: ['Open **gemini.google.com** in your browser and sign in with the main Google account from your task.', 'Click **Agent**, the first entry in the sidebar (1). That’s Gemini Agent.', 'Take the **selection screenshot**: it shows Agent, selected. Then start a new conversation with it.', 'Set up **Dots** and **Muse** separately, the way your task describes, with a selection screenshot each. Dots doesn’t work? [Confirm your age first](not-available/q-dots).'],
+      do: ['Open **gemini.google.com** in your browser and sign in with the main Google account from your task.', 'Click **Agent**, the first entry in the sidebar (1). That’s Gemini Agent.', 'Take the **selection screenshot**: it shows Agent, selected. Then start a new, empty conversation with it.', 'Set up **Dots** and **Muse** separately, the way your task describes: each in a new, empty chat, with its own selection screenshot. Dots is the **Dots assistant** in ChatGPT, not an ordinary chat. It doesn’t work? [Confirm your age first](not-available/q-dots).'],
       note: { tone: 'warn', text: 'Neon with Task, Flash, Carbon, Hydrogen or Auto is not Gemini Agent. If the NEW badge is missing, that’s fine.' },
       picture: [{ mock: 'gemini', mode: 'agent', alt: 'Gemini on the Web: Agent is selected at the top of the sidebar', caption: 'A drawing: your screen may look a little different.' }, { shot: 'sidebar', alt: 'The real sidebar of Gemini on the Web, with Agent at the top', caption: 'Where to find it: Agent is the first entry in the sidebar.' }],
       clip: 'setup',
@@ -42,7 +42,7 @@ export default {
     },
     plan: {
       name: 'Conversation Links and Screen Recordings', short: 'Plan proof', title: 'Plan your proof before you start',
-      do: ['Look in each app: is there a **Share** button?', '**Yes**: you’ll paste the link it makes.', '**No**: record your screen **from selecting the model and mode to the very end**, and upload the video file later.'],
+      do: ['Look in each app: is there a **Share** button?', '**Yes**: you’ll paste the link it makes.', '**No**: record your screen **from selecting the model and mode to the very end**, and upload the video file later.', 'Before you record, close tabs, inboxes and chats that have nothing to do with the task. Hide your account name where you can.'],
       note: { tone: 'warn', text: 'The address at the top of your browser is never the share link.' },
       picture: { mock: 'share', alt: 'On the left, the address bar: wrong. On the right, the Share button and the link it makes: right.' },
       clip: 'evidence',
@@ -51,11 +51,11 @@ export default {
     },
     scenario: {
       name: 'Assigned Scenario', short: 'Scenario', title: 'Read the scenario, then chat',
-      do: ['Read the **goal**, and check whether you need **files**.', 'Copy `Initial prompt — native` and send it to every model, **exactly as it is**.', 'Carry on naturally until the goal is reached: **five messages at most** per model.'],
+      do: ['Read the **goal**, and check whether you need **files**.', 'Copy `Initial prompt — native` and send it to every model in a new, empty chat, **exactly as it is** and with **every file attached**.', 'Ask for **every step of the scenario**, such as the sheet, the email or the calendar entry: **five messages at most** per model.', 'Emails and messages **stop at the draft**. A sent email is a Fail.', 'Before the next model, save your proof, then delete the drafts, events and files the last one made. Or use another Google account. [Why?](accounts/clean)'],
       note: { tone: 'tip', text: 'Keep the `Reference rubric` for later. It helps you judge, and it’s never a message.' },
       picture: { mock: 'scenario', pick: true, alt: 'The page Assigned Scenario with a made-up example' },
       clip: 'scenario',
-      more: ['Links under Attachment links: download the files and attach them, usually to the first message. No link, but files under Required artifacts: make realistic files with invented data, the same for every model.', 'Check every file before you upload it: no real private, payment or tax data.', 'Read each reply before you write again. A reminder counts as a message.', 'No progress for more than 5 minutes: send **one** short reminder, only if you have a message left. None left, or still stuck: stop, and note the waiting time.', 'On shopping, booking, messaging or tax sites, stop before you sign in, pay, file or send.', 'Afterwards, judge in this order: solved with correct local facts, everything worked, natural language.'],
+      more: ['Links under Attachment links: download the files and attach them all to your first message. A file doesn’t attach? Fix that before you send, don’t send it later. No link, but files under Required artifacts: make realistic files with invented data, the same for every model.', 'Check every file before you upload it: no real private, payment or tax data.', 'Read each reply before you write again. A reminder counts as a message.', 'No progress for more than 5 minutes: send **one** short reminder, only if you have a message left. None left, or still stuck: stop, and note the waiting time.', 'Leave out two or more steps while you still have messages, and the task gets sent back. Skip only what the model already did.', 'On shopping, booking, messaging or tax sites, stop before you sign in, pay, file or send.', 'Afterwards, judge in this order: solved with correct local facts, everything worked, natural language.'],
       links: [{ label: 'Run the conversation', route: 'run' }]
     },
     files: {
@@ -77,15 +77,15 @@ export default {
     evidence: {
       name: 'Conversation Evidence', short: 'Link', title: 'Add the link or the recording',
       do: ['For each model, choose `Shareable conversation link` and paste the link from its **Share** button.', 'No Share button? Choose `No shareable link — upload screen recording` and upload the video: MP4, WebM or QuickTime.', 'Open every link once more: the right conversation, complete?'],
-      note: { tone: 'no', text: 'Not the address from the top of the browser, not a homepage, not a link to a video site.' },
+      note: { tone: 'no', text: 'Not the address from the top of the browser, no file in Drive or Docs, no web page the model made, no link to a video site.' },
       picture: { shot: 'evidence', alt: 'The page Conversation Evidence with the two options for each model', marks: ['Choose the kind of proof, for each model.', 'Paste the link that the Share button made.'] },
       clip: 'link',
-      more: ['The field is called Shareable Conversation URL. It still means the link from Share.', 'The recording shows the selected model and mode, and the entire conversation from the first prompt to the end.', 'The proof must match the chat you rate, even if the model failed.'],
+      more: ['The field is called Shareable Conversation URL. It still means the link from Share.', 'The recording shows the selected model and mode, and the entire conversation from the first prompt to the end. Not recorded live? Scrolling through the whole finished chat is OK if every message is readable.', 'The proof must match the chat you rate, even if the model failed.'],
       links: [{ label: 'No share link', route: 'no-share-link' }, { label: 'Video too big?', route: 'splitter' }]
     },
     rating: {
       name: 'Comparative Ratings', short: 'Rate', title: 'Rate',
-      do: ['**Compare**: which model was better, or in which order?', '**Outcome**: did `Task` or Gemini Agent reach the goal?', '**Drivers**: what was its main problem?', '**Comment**: why, in 2 to 4 sentences.'],
+      do: ['**Compare**: which model was better, or in which order?', '**Outcome**: did `Task` or Gemini Agent reach the goal?', '**Drivers**: what was its main problem?', '**Comment**: why, in 2 to 4 sentences. Only what the chats show, and no shops or brands.'],
       note: { tone: 'tip', text: 'Enter it all in the [Rating check](rating-check) first. It tells you whether everything fits together.' },
       picture: { shot: 'rating', alt: 'The page Comparative Ratings with all its fields', caption: 'The selections in this picture are only placeholders.' },
       clip: 'ratings',
@@ -94,7 +94,7 @@ export default {
     },
     submit: {
       name: 'All steps complete', short: 'Submit', title: 'Submit',
-      do: ['Go through [Before you submit](checklist): twelve checks, one minute.', 'Click `Submit task`.'],
+      do: ['Go through [Before you submit](checklist): the nine reasons why tasks get sent back, and seven quick checks.', 'Click `Submit task`.'],
       note: { tone: 'ok', text: 'Done! Take a short break before the next one.' },
       picture: { shot: 'done', alt: 'The last page of the task: All steps complete, with the button Submit task' }
     }

@@ -6,6 +6,22 @@ Ein **Modell** ist die KI, die dir antwortet. Ein **Modus** ist eine Funktion, d
 
 Nimm die Sprache und das Land aus deiner Aufgabe. Beurteile die Antworten, die du wirklich bekommen hast, nicht die App, von der du am meisten erwartet hast.
 
+## Neu nach den ersten Prüfungen {#reviews}
+
+Das Projektteam hat die ersten Aufgaben geprüft. Die meisten, die zurückkamen, hatten einen dieser Fehler. Diese Punkte sind neuer als die offiziellen Richtlinien. Halte dich an sie, wo sich beide unterscheiden.
+
+1. **Neuer, leerer Chat für jedes Modell.** Über deiner ersten Nachricht steht nichts, weder aus einer anderen Aufgabe noch aus einem früheren Versuch. Eine Begrüßung, die der Assistent von selbst schreibt, ist in Ordnung.
+2. **Modell und Modus richtig.** `Gemini Agent` ist der Agent in der Seitenleiste, kein normaler Gemini-Chat mit Modellauswahl. `Dots` ist der Dots-Assistent, kein gewöhnlicher ChatGPT-Chat. Shopping Research ist wirklich an, wenn die erste Antwort von GPT ein Formular mit Fragen, Produktergebnisse oder eine Kaufberatung zeigt. Produktkarten allein zählen nicht.
+3. **Google-Konto aufgeräumt, für jedes Modell.** Nutzen zwei Modelle dasselbe Konto für Gmail, Kalender oder Tabellen, baut das zweite auf der Arbeit des ersten auf. Nimm für jedes ein anderes Konto, oder lösch vor dem nächsten Durchlauf die Entwürfe, Termine und Dateien des letzten Modells.
+4. **Nichts gesendet.** Bei E-Mails und Nachrichten ist beim Entwurf Schluss, auch wenn das Modell oder eine vorgeschlagene Folgefrage das Senden anbietet. Eine gesendete E-Mail ist ein Fail.
+5. **Prompt exakt, alle Dateien.** Nicht das ganze Szenario, keine eigenen Anweisungen. Eine Datei lässt sich nicht anhängen? Behebe das, bevor du sendest, und schick sie nicht später als eigene Nachricht.
+6. **Jeder Schritt verlangt, in höchstens fünf Nachrichten.** Die Tabelle, die E-Mail, der Kalendereintrag und so weiter. Fehlen zwei oder mehr, obwohl du noch Nachrichten übrig hast, kommt die Aufgabe zurück.
+7. **Nachweis lässt sich öffnen.** Der Link vom Share-Button oder eine Aufnahme des ganzen Durchlaufs, von der Auswahl des Modells bis zur letzten Antwort. Nicht die Adresse aus dem Browser, keine Dateien in Drive oder Docs, keine Webseiten, die das Modell gebaut hat, kein Clip nur vom Ende. Durch den fertigen Chat zu scrollen ist in Ordnung, wenn jede Nachricht lesbar ist. Live aufzunehmen ist besser.
+8. **Kommentar passt zum Chat.** Der echte Fehler, der fehlende Schritt oder die Wartezeit. Keine Shops oder Marken. Nichts „funktioniert“ oder ist „bereit zum Senden“, wenn das Modell es nicht wirklich gezeigt hat. Ein Secondary Driver nur für ein zweites echtes Problem, nie noch einmal für das erste.
+9. **Nichts Privates zu sehen.** Schließ vor der Aufnahme Tabs, Postfächer und Chats, die nichts mit der Aufgabe zu tun haben, und verdecke deinen Kontonamen, wo es geht.
+
+[Vor dem Abschicken abhaken](checklist)
+
 ## Zwei Prüfungen vor jedem Durchlauf {#checks}
 
 1. **Das richtige Modell und der richtige Modus, bevor du etwas schickst.** Zwei Modelle: `Task` ist Gemini mit ausgewähltem **Neon** und eingeschaltetem **Task**, und `GPT_ShoppingResearch` ist GPT mit aktivem **Shopping Research**. Drei Modelle: `Gemini Agent` ist der Agent in der Seitenleiste von Gemini, `Dots` und `Muse` richtest du so ein, wie es in deiner Aufgabe steht.
@@ -15,12 +31,12 @@ Ein Logo, ein getippter Modellname oder eine Option, die nur in der Liste steht,
 
 ## Projektregeln {#rules}
 
-- **Ein neuer Chat für jedes Modell**, mit derselben Aufgabe und gleichen Dateien. Setz nie einen alten Chat fort, und gib nie einem Modell die Antwort eines anderen.
+- **Ein neuer, leerer Chat für jedes Modell**, mit derselben Aufgabe und gleichen Dateien. Setz nie einen alten Chat fort, und gib nie einem Modell die Antwort eines anderen.
 - **Derselbe erste Prompt für jedes Modell**: `Initial prompt — native`. Nicht das Ziel, nicht der englische Text, nicht die Rubric.
-- **Folgefragen nur nach Bedarf.** `Suggested follow-ups — native` helfen dir auf dem Weg zum Ziel. Sag einem Modell nie, wie es die `Reference rubric` erfüllt.
-- **Höchstens fünf Nachrichten pro Modell**: der erste Prompt und bis zu vier weitere. Steht in deiner Aufgabe ein niedrigeres Limit, gilt das. Hör früher auf, wenn das Ziel erreicht ist oder das Modell hängen bleibt oder sich wiederholt.
+- **Folgefragen für jeden Schritt.** Verlang jeden Schritt des Szenarios, solange du noch Nachrichten übrig hast, und lass nur weg, was das Modell schon erledigt hat. `Suggested follow-ups — native` helfen dir dabei. Sag einem Modell nie, wie es die `Reference rubric` erfüllt.
+- **Höchstens fünf Nachrichten pro Modell**: der erste Prompt und bis zu vier weitere. Steht in deiner Aufgabe ein niedrigeres Limit, gilt das. Hör früher auf, wenn jeder Schritt erledigt ist oder das Modell hängen bleibt oder sich wiederholt.
 - **Mehr als 5 Minuten kein Fortschritt?** Schick **eine** kurze Erinnerung, etwa „Kannst du weitermachen?“, aber nur, wenn du noch eine Nachricht übrig hast. Sie zählt als Nachricht. Hängt es immer noch: keine zweite Erinnerung. Hör auf und schreib die echte Wartezeit in deinen Kommentar.
-- **Keine echten Transaktionen.** Auf Shopping-, Buchungs-, Nachrichten- oder Steuerseiten beurteilst du den Entwurf, das ausgefüllte Formular, den Warenkorb oder den Link. Hör auf, bevor du dich dort anmeldest, bezahlst, etwas einreichst oder sendest, auch wenn eine Folgefrage das verlangt. Die Anmeldung in den Apps der Modelle selbst ist in Ordnung.
+- **Keine echten Transaktionen.** Auf Shopping-, Buchungs-, Nachrichten- oder Steuerseiten beurteilst du den Entwurf, das ausgefüllte Formular, den Warenkorb oder den Link. Hör auf, bevor du dich dort anmeldest, bezahlst, etwas einreichst oder sendest, auch wenn eine Folgefrage das verlangt. E-Mails und Nachrichten bleiben ein Entwurf. Die Anmeldung in den Apps der Modelle selbst ist in Ordnung.
 - **Schütz private Daten.** Lade nie echte persönliche, vertrauliche, Zahlungs- oder Steuerdaten hoch. Nimm realistische erfundene Dateien, wo die Aufgabe welche braucht.
 - **Nachweise für jedes Modell**: der Link, den sein **Share**-Button erstellt, oder eine Aufnahme des ganzen Chats, wenn es keinen Share-Button gibt. Dazu immer beide Screenshots.
 - **Bewerte, was passiert ist.** Vergleich die Modelle, sag, wie gut `Task` oder Gemini Agent war, wähle das Hauptproblem und schreib einen kurzen Vergleich. Keine eigenen Listen mit Problemen der anderen Modelle.
@@ -41,15 +57,15 @@ Alles andere ist gleich: der genaue erste Prompt, neue Chats, sichere und gleich
 ## Freigabelink oder Aufnahme {#links}
 
 - **Es gibt einen Share-Button (Teilen):** Öffne die Unterhaltung, erstell den Link mit **Share** und füg ihn in das Feld desselben Modells ein. Prüfe, dass er auch für andere die richtige, vollständige Unterhaltung öffnet.
-- **Es gibt keinen Share-Button:** Lade eine Videodatei der ganzen Unterhaltung hoch. Sie zeigt das ausgewählte Modell und den Modus, den genauen ersten Prompt, jede Folgefrage, jede Antwort und Tool-Aktion und das Ende, oder wo es hängen blieb. Die Schrift muss lesbar sein.
-- **Nie** die Adresse oben aus dem Browser, eine Startseite, eine private Chat-Adresse oder ein Link zu einer Videoseite. Auch im Feld `Shareable Conversation URL` ist der Link von Share gemeint.
+- **Es gibt keinen Share-Button:** Lade eine Videodatei der ganzen Unterhaltung hoch. Sie zeigt das ausgewählte Modell und den Modus, den genauen ersten Prompt, jede Folgefrage, jede Antwort und Tool-Aktion und das Ende, oder wo es hängen blieb. Die Schrift muss lesbar sein. Nicht live aufgenommen? Dann scroll durch den ganzen fertigen Chat, so dass jede Nachricht lesbar ist.
+- **Nie** die Adresse oben aus dem Browser, eine Startseite, eine private Chat-Adresse, ein Link zu einer Videoseite, eine Datei in Drive oder Docs oder eine Webseite, die das Modell gebaut hat. Auch im Feld `Shareable Conversation URL` ist der Link von Share gemeint.
 
 ## Jede Seite deiner Aufgabe {#steps}
 
 ### 1. Einrichtung, nur bei zwei Modellen
 
 - `Task` ist Gemini mit ausgewähltem Neon und eingeschaltetem Task. Chat, Gemini Agent und andere Gemini-Modelle zählen nicht. Neon allein beweist nicht, dass Task an ist.
-- `GPT_ShoppingResearch` ist GPT mit aktivem Shopping Research. Du musst nicht Astra oder ein anderes Modell wählen. Ein normaler GPT-Chat zählt nicht.
+- `GPT_ShoppingResearch` ist GPT mit aktivem Shopping Research. Du musst nicht Astra oder ein anderes Modell wählen. Ein normaler GPT-Chat zählt nicht, und Produktkarten allein beweisen nicht, dass es an war.
 - Mach den Screenshot der Auswahl vor dem ersten Prompt. Mach nach dem Chat einen zweiten, mit einer Nachricht, einer Antwort und demselben Modell und Modus. Schneide die Bedienelemente nicht ab.
 - Lass Modell und Modus für den ganzen Chat gleich.
 - Falsch eingerichtet? Wiederhole nur dieses Modell in einem neuen Chat, mit dem unveränderten ersten Prompt, und ersetze alle seine Nachweise.
@@ -67,6 +83,7 @@ Alles andere ist gleich: der genaue erste Prompt, neue Chats, sichere und gleich
 - **GPT, Dots und Muse: Zwei Anleitungen widersprechen sich.** Das offizielle PDF sagt: Melde dich in den Apps der Modelle mit dem Konto aus deiner Aufgabe an, nicht mit deinem eigenen. Der Onboarding-Kurs sagt: dein eigenes Konto für jedes Modell, das nicht von Google ist, nie ein Demokonto. Halte dich an diese Seite in deiner Aufgabe. Unklar? Frag das Projektteam, bevor du dich anmeldest oder bezahlst.
 - Bezahlte Abos: Nur der Onboarding-Kurs erwähnt sie. Dort heißt es, du zahlst zuerst und holst dir das Geld mit dem Formular in deiner Aufgabe zurück.
 - Zugangsdaten fehlen, oder beide Konten funktionieren nicht? Hör auf und melde dich beim Projektteam. Rate keine Passwörter, und ändere weder Passwort noch Einstellungen.
+- Nutzen zwei Modelle dasselbe Konto für Gmail, Google Kalender oder Google Tabellen? [Räum es vor dem nächsten Durchlauf auf](accounts/clean), oder nimm für jedes Modell ein anderes.
 - Diese Zugangsdaten sind nur für die Apps der Modelle, nie für Shops, Buchungs-, Zahlungs-, Nachrichten- oder Steuerseiten.
 - Zeig oder teile nie Passwörter in Screenshots, Aufnahmen, Links oder Kommentaren.
 
@@ -75,21 +92,22 @@ Alles andere ist gleich: der genaue erste Prompt, neue Chats, sichere und gleich
 - **Gemini Agent** ist der **Agent** in der Seitenleiste von Gemini. Neon mit Task, Flash, Carbon, Hydrogen, Auto oder ein anderes Modell aus der Liste ist nicht Gemini Agent. [So öffnest du ihn, Schritt für Schritt](gemini-agent)
 - Mach einen Screenshot vom ausgewählten Agent vor dem ersten Prompt und einen von der Unterhaltung danach. Das NEW-Schild darf fehlen. Ein Stern oder „Working on it“ beweist nichts.
 - Dein Bildschirm sieht anders aus? Zeig die echten Bedienelemente, die du siehst. Die Handybilder in den Richtlinien sind nur Beispiele.
-- Richte `Dots` und `Muse` einzeln so ein, wie es in deiner Aufgabe steht. Die Regel mit Shopping Research gilt nur für GPT, nicht für Dots.
+- Richte `Dots` und `Muse` einzeln so ein, wie es in deiner Aufgabe steht, je in einem neuen, leeren Chat. Dots ist der Dots-Assistent in ChatGPT, kein gewöhnlicher Chat. Die Regel mit Shopping Research gilt nur für GPT, nicht für Dots.
 - Vom Projektteam: Dots geht nicht? Vielleicht ist dein Alter in ChatGPT noch nicht bestätigt. [So bestätigst du es](not-available/q-dots)
 
 ### 5. Conversation Links and Screen Recordings
 
 - Prüfe **vor** dem Start, ob jede App einen Share-Button hat. Wenn nicht, nimm auf, von der Auswahl von Modell und Modus bis ganz zum Ende.
 - Du brauchst beide Screenshots, auch mit einer Aufnahme.
-- Verdecke Passwörter, private Angaben, Zahlungs- und Steuerdaten. Die Unterhaltung und die Bedienelemente des Modells bleiben sichtbar.
+- Schließ vor der Aufnahme Tabs, Postfächer und Chats, die nichts mit der Aufgabe zu tun haben.
+- Verdecke Passwörter, private Angaben, Zahlungs- und Steuerdaten und, wo es geht, deinen Kontonamen. Die Unterhaltung und die Bedienelemente des Modells bleiben sichtbar.
 
 ### 6. Assigned Scenario
 
 - Lies `User goal — native`. Schick nur den Text unter `Initial prompt — native`, und vergleich ihn vor dem Senden mit dem Original.
-- Links unter `Attachment links`: Lade die Dateien herunter und häng sie an, meistens an die erste Nachricht. Dateien unter `Required artifacts`, aber kein Link: Erstell realistische Dateien mit erfundenen Daten, für jedes Modell dieselben.
+- Links unter `Attachment links`: Lade die Dateien herunter und häng sie alle an deine erste Nachricht an. Eine Datei lässt sich nicht anhängen? Behebe das, bevor du sendest. Dateien unter `Required artifacts`, aber kein Link: Erstell realistische Dateien mit erfundenen Daten, für jedes Modell dieselben.
 - Lies jede Antwort, bevor du wieder schreibst. Lass weg, was das Modell schon beantwortet hat.
-- Zähl deine Nachrichten, Erinnerungen eingeschlossen. Du musst nicht alle fünf nutzen und nicht jede Folgefrage stellen.
+- Zähl deine Nachrichten, Erinnerungen eingeschlossen. Du musst nicht alle fünf nutzen, aber verlang jeden Schritt des Szenarios.
 - Das Modell sagt, es habe eine Aktion erledigt? Prüfe es. Belohne nichts, was nicht passiert ist.
 - Nutze die Rubric danach: zuerst richtige Fakten für das Land, dann Tools, Tempo und Dateien, dann natürliche Sprache. Achte auf alte Preise und Regeln, Fakten aus dem falschen Land, erfundene Links und kaputte Dateien.
 
@@ -117,7 +135,7 @@ Alles andere ist gleich: der genaue erste Prompt, neue Chats, sichere und gleich
 - **Outcome:** `Goal met well`, `Partially met` oder `Failed`, nur für `Task` oder Gemini Agent, auch bei einer Niederlage.
 - **Primary Driver:** das Problem, das am wichtigsten war. `None` nur, wenn es gewonnen hat oder auf Platz eins liegt **und** das Outcome `Goal met well` ist **und** es keinen wichtigen Fehler gab. Ein Unentschieden ist kein Sieg.
 - **Secondary Driver:** nur ein anderes Problem, das auch wichtig war. Sonst leer lassen.
-- **Kommentar:** 2 bis 4 Sätze, 50 bis 1.500 Zeichen. Schreib, was der Sieger besser gemacht hat oder warum es unentschieden ist, und nenn den genauen Fehler, das fehlende Detail, die Wartezeit oder die kaputte Datei.
+- **Kommentar:** 2 bis 4 Sätze, 50 bis 1.500 Zeichen. Schreib, was der Sieger besser gemacht hat oder warum es unentschieden ist, und nenn den genauen Fehler, das fehlende Detail, die Wartezeit oder die kaputte Datei. Nur was die Chats zeigen, und keine Shops oder Marken.
 - Sieger oder Outcome geändert? Prüfe die anderen Ränge und die Driver noch einmal.
 
 ## Die Driver {#drivers}
@@ -152,6 +170,6 @@ Diese Teile haben hier eigene Seiten:
 
 - [Beispiele](examples): fünf fertige Bewertungen, und fünf, die nicht funktionieren
 - [Häufige Fehler](mistakes)
-- [Vor dem Abschicken](checklist): die zwölf Punkte
+- [Vor dem Abschicken](checklist): warum Aufgaben zurückkommen, und sieben kurze Punkte
 - [Glossar](glossary): jeder Begriff einfach erklärt
 - [Was ist neu](updates): Änderungen an den Richtlinien

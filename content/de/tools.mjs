@@ -2,7 +2,7 @@
 export default {
   check: {
     choose: 'Auswählen …', blank: '(leer lassen)', chars: 'Zeichen: {n} (50 bis 1.500)', sentences: 'Sätze: {n} (2 bis 4)', clear: 'Alles löschen',
-    ph: 'Füge deinen Kommentar hier ein oder schreib ihn hier.',
+    ph: 'Füge deinen Kommentar hier ein oder schreib ihn hier.', hint: 'Nur was die Chats zeigen. Keine Namen von Shops oder Marken.',
     verdict: { empty: ['Trag deine Bewertung ein', 'Der Check läuft dabei mit.'], bad: ['Noch nicht', 'Zu korrigieren: {n}'], open: ['So weit, so gut', 'Noch offen: {n}'], review: ['Sieh dir das noch einmal an', 'Zu prüfen: {n}'], good: ['Keine Widersprüche gefunden', 'Das ist keine Garantie. Geh vor dem Abschicken die Checkliste durch.'] },
     say: {
       pref: { todo: 'Wähle die Präferenz.', ok: 'Präferenz gewählt.' },
@@ -16,7 +16,8 @@ export default {
       secondary: { same: 'Der `Secondary Driver` wiederholt den ersten. Wähle ein anderes Problem oder lass das Feld leer.', withNone: 'Bei `None` bleibt der `Secondary Driver` leer.', ok: 'Secondary Driver: passt.' },
       comment: {
         todo: 'Schreib den Kommentar.', short: 'Zu kurz: mindestens 50 Zeichen.', long: 'Zu lang: höchstens 1.500 Zeichen.', few: 'Schreib mindestens 2 Sätze.', many: 'Bleib bei höchstens 4 Sätzen.', ok: 'Die Länge passt.',
-        names: 'Ist klar, welches Modell du meinst? Nicht beim Namen genannt: {m}.', wait: 'Dein Driver ist `Latency / slow response`. Hing ein Modell, schreib, wie lange du gewartet hast, zum Beispiel „7 Minuten“.'
+        names: 'Ist klar, welches Modell du meinst? Nicht beim Namen genannt: {m}.', wait: 'Dein Driver ist `Latency / slow response`. Hing ein Modell, schreib, wie lange du gewartet hast, zum Beispiel „7 Minuten“.',
+        claims: 'Du schreibst, dass etwas funktioniert oder bereit zum Senden ist. Hat das Modell das wirklich gezeigt? Wenn nicht, schreib, was gefehlt hat.'
       }
     }
   },

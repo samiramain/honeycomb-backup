@@ -8,6 +8,7 @@ export default {
     hero: { h: 'Your Honeycomb task, one clear step at a time.', p: 'You send the same prompt to two or three AI models, save proof of each chat, and say which one helped the user most.', go: 'Start now', help: 'I’m stuck', video: 'Recording too big? Get parts from {a} to {b}' },
     pick: { h: 'What does your task compare?', two: { t: 'Two models', d: '`Task` and `GPT_ShoppingResearch`. A tie is allowed.' }, three: { t: 'Three models', d: '`Gemini Agent`, `Dots` and `Muse`. Rank them, no ties.' } },
     ob: { t: 'New here? Start with Onboarding', d: 'Seven short steps: the platform, where to get help, your accounts, and your first task.', cont: 'Continue Onboarding', go: 'Start Onboarding' },
+    back: { t: 'Why tasks get sent back', d: 'Nine mistakes cause most of it, and all of them are easy to avoid.', go: 'See the nine checks' },
     how: { h: 'How a task works', items: [
       { t: 'Read', d: 'The user’s goal, the exact first prompt, the files.', route: 'task' },
       { t: 'Set up', d: 'The right account, model and mode. Take a screenshot.', route: 'proof' },
@@ -71,6 +72,7 @@ export default {
       { kind: 'media', clip: 'accounts', picture: { mock: 'accounts', alt: 'The step Demo Account Login in the task', marks: ['**Gemini** (`Task` or Gemini Agent): sign in with the **main** Google account.', 'The **backup** only if the main one can’t sign in. Not for any other reason.', '**GPT, Dots and Muse**: your own personal account, says the onboarding course. The PDF guidelines say something else, see below.'] } },
       { kind: 'callout', id: 'which', tone: 'warn', title: 'GPT, Dots and Muse: two instructions disagree', text: '**The onboarding course** says: your own personal account, never a demo account. **The PDF guidelines** (Step 3) say: the account from your task, not your own. So look at `Demo Account Login` in your task and do what it says there. Not clear, or still a conflict? Ask the project team **before** you sign in or pay.' },
       { kind: 'callout', id: 'age', title: 'Dots: confirm your age before you start', text: 'Dots is only for people aged 18 or over. If your age isn’t confirmed in ChatGPT, it may not work, and you’re stuck in the middle of a task.', links: [{ label: 'How to confirm your age', route: 'not-available/q-dots' }] },
+      { kind: 'callout', id: 'clean', tone: 'warn', title: 'A clean Google account for every model', text: 'Do two models share one Gmail, Calendar or Sheets account? Then the second one finds the drafts, events and sheets the first one made, and builds on them. The comparison is unfair, and the task gets sent back. **Use a different account for each model, or delete what the last model made before you start the next run.** Check its results and save your proof first.' },
       { kind: 'dd', do: ['Stop and contact the project team if the logins are missing, or if neither account works.', 'Keep passwords and account details out of screenshots, recordings, links and comments.'], dont: ['Change the demo account’s password or settings.', 'Share the logins, guess a password, or use an account from another task.'] },
       { kind: 'nums', id: 'money', title: 'If a model needs a paid subscription', items: [{ t: 'You pay first', d: 'With your own account, and only for models that are not from Google. That’s what the onboarding course says; the PDF guidelines don’t mention subscriptions. Does your task say something else? Ask the project team before you pay.' }, { t: 'Ask for the money back', d: 'With the `Subscription Reimbursement Form`. The link is in your task, on the page `Demo Account Login`.' }, { t: 'Allow about 7 days', d: 'That’s an estimate, not a fixed payment date.' }] },
       { kind: 'callout', tone: 'warn', title: 'A subscription is not a purchase in a scenario', text: 'Inside a scenario you never pay, book, file or submit anything.' }
@@ -87,11 +89,12 @@ export default {
       { id: 'money-back', q: 'When do I get my subscription money back?', a: 'Processing may take about 7 days. It’s an estimate, not a fixed date.', links: [{ label: 'Accounts and subscriptions', route: 'accounts/money' }] },
       { id: 'pause', q: 'How does pausing a task work?', a: 'Pause time is limited. Once it’s used up, the task stays paused but your task time runs again. The bar at the top of the task shows the time you have left to submit.' },
       { id: 'my-feedback', q: 'I don’t understand my task feedback.', a: 'Read it under **Quality** on your dashboard. Still unclear? Ask the project team.' },
+      { id: 'sent-back', q: 'Why do tasks get sent back?', a: 'In the first reviews, most of them had one of nine mistakes, such as an earlier chat above the first message, or a sent email.', links: [{ label: 'The nine checks', route: 'checklist' }] },
       { id: 'blocked', q: 'A warning or an error blocks my task.', a: 'Go through these in order:', steps: ['An AI linter warning? Check whether it really applies. If you’re sure your answer is right, click **Invalid** beside it and say why.', 'Still blocked? Ask a QM, best in the War Room.', 'Nobody can help? You may skip the task and send a support ticket to be paid for the time you worked. Add the task ID, your Outlier ID and email, screenshots and what happened.'] }
     ] }]
   },
   'first-task': {
-    title: 'Before your first task', short: 'Eight checks, then you’re ready', icon: 'check', summary: 'Eight quick checks. Tick them off, then go.',
+    title: 'Before your first task', short: 'Nine checks, then you’re ready', icon: 'check', summary: 'Nine quick checks. Tick them off, then go.',
     blocks: [{ kind: 'checks', key: 'ob', items: [
       'I finished the onboarding course.',
       'I bookmarked this hub, and I know where to ask for help.',
@@ -100,7 +103,8 @@ export default {
       'I can take a screenshot and record my screen.',
       { text: 'I watched a whole task.', link: { label: 'Videos', route: 'videos' } },
       { text: 'I can tell a two-model task from a three-model task.', link: { label: 'The task, step by step', route: 'task' } },
-      { text: 'For tasks with three models: my age is confirmed in ChatGPT, so Dots works.', link: { label: 'How to confirm it', route: 'not-available/q-dots' } }
+      { text: 'For tasks with three models: my age is confirmed in ChatGPT, so Dots works.', link: { label: 'How to confirm it', route: 'not-available/q-dots' } },
+      { text: 'I know why tasks get sent back, and how to avoid it.', link: { label: 'Why tasks get sent back', route: 'checklist' } }
     ] }],
     fin: { t: 'You’re ready', d: 'Something unclear? Ask before you start. The project team is there to help.', go: 'Go to Start now' }
   },
@@ -121,6 +125,7 @@ export default {
   updates: {
     title: 'What’s new', icon: 'news', summary: 'Changes to the project and to this hub, newest first.',
     items: [
+      { date: '2026-12-27', t: 'Why tasks get sent back', d: 'The first batches are reviewed. Most tasks that were sent back had one of [nine mistakes](checklist), and all of them are easy to avoid. New: ask for every step of the scenario, attach every file to your first message, and give each model a clean Google account. A recording made afterwards is OK if every message is readable.' },
       { date: '2026-12-26', t: 'Dots doesn’t work? Confirm your age', d: 'Dots only works once your age is confirmed in ChatGPT. Do that before your next task: [how to confirm it](not-available/q-dots).' },
       { date: '2026-12-26', t: 'A “Critical” error in step 9, and no tasks with Neon for now', d: 'The team knows about the error: leave your task on pause if you get it. And the tasks with Neon and Shopping Research are switched off for a while. A message says what to do each time you open the hub, until everything is fixed.' },
       { date: '2026-12-26', t: 'A better Video splitter', d: 'Choose how big a part may be, from 10 MB to 5 GB, and drop your recording in. The [Video splitter](splitter) cuts it into parts with clear names. The quality stays the same. The glowing button takes you there from every page.' },
@@ -136,17 +141,18 @@ export default {
 
   task: { title: 'The task, step by step', icon: 'task', summary: 'Every page of your task in order: what to do, and what it looks like.' },
   run: {
-    title: 'Run the conversation', icon: 'chat', summary: 'A new chat, the exact first prompt, natural follow-ups, and a stop at the right moment.',
+    title: 'Run the conversation', icon: 'chat', summary: 'A new chat, the exact first prompt, every step of the scenario, and a stop at the right moment.',
     blocks: [
       { kind: 'helper', id: 'now' },
       { kind: 'picture', title: 'Five messages at most, per model', mock: 'turns', alt: 'Five cells: the first prompt, then up to four follow-ups', caption: 'A reminder such as “Can you continue?” counts as a message too. Send it only if you have a message left, and only once. Your task may show a lower limit.' },
       { kind: 'nums', id: 'rules', title: 'The rules of a run', items: [
-        { t: 'Start fresh', d: 'A new conversation for every model, with the same files. Never continue an old chat, and never give one model another model’s answer.' },
-        { t: 'Send the first prompt exactly', d: 'Copy `Initial prompt — native` and paste it. No greeting, no fixed typo, no translation, nothing added.' },
-        { t: 'Read the reply, then go on naturally', d: 'Use `Suggested follow-ups — native` as ideas, in your own words and in the prompt’s language. Skip what the model already answered.' },
+        { t: 'Start fresh', d: 'A new, empty conversation for every model: nothing above your first message, not even from an earlier try. A greeting the assistant posts by itself is fine. Never give one model another model’s answer.' },
+        { t: 'Send the first prompt exactly', d: 'Copy `Initial prompt — native` and paste it. No greeting, no fixed typo, no translation, nothing added. Attach **every file** to this message, the same ones for every model. A file doesn’t attach? Fix that before you send, don’t send it later.' },
+        { t: 'Read the reply, then ask for the next step', d: 'Cover **every step of the scenario**: the sheet, the email, the calendar entry and so on. `Suggested follow-ups — native` give you ideas. Use your own words, in the prompt’s language, and skip what the model already did. If you leave out two or more while you still have messages, the task gets sent back.' },
         { t: 'Don’t coach', d: 'Never tell the model what the `Reference rubric` asks for. You judge with it later.' },
-        { t: 'Stop in time', d: 'Stop when the goal is reached, when the model stays stuck or repeats itself, or when you reach the limit. You don’t have to use all five messages.' },
-        { t: 'Stay on this side of the line', d: 'On shopping, booking, messaging or tax sites: look at the cart, the draft or the filled-in form. **Stop before you sign in, pay, file or send**, even if a follow-up asks for it.' }
+        { t: 'Stop in time', d: 'Stop when every step is done, when the model stays stuck or repeats itself, or when you reach the limit. You don’t have to use all five messages.' },
+        { t: 'Stay on this side of the line', d: 'On shopping, booking, messaging or tax sites: look at the cart, the draft or the filled-in form. **Stop before you sign in, pay, file or send**, even if a follow-up asks for it. Emails and messages stay a draft: a sent email is a Fail.' },
+        { t: 'Clean up before the next model', d: 'Does it use the same Gmail, Calendar or Sheets account? Save your proof, then delete the drafts, events and files the last model made. Or use another Google account. [Why?](accounts/clean)' }
       ] },
       { kind: 'table', id: 'exact', title: 'What “exactly” means', head: ['Your task says', 'You send'], rows: [['Compare these two options', '✓ Compare these two options'], ['', '✗ Hi, can you compare these two options?'], ['', '✗ Compare these two options. Please be accurate.'], ['', '✗ The English reference, or a translation']] }
     ],
@@ -154,18 +160,18 @@ export default {
       title: 'What do I do now?', intro: 'In the middle of a chat? Answer a question or two.', start: 'sent',
       nodes: {
         sent: { q: 'Did you send the first prompt to this model?', options: [{ label: 'Not yet', to: 'rFirst' }, { label: 'Yes', to: 'goal' }] },
-        goal: { q: 'Is the user’s goal reached?', help: 'Read `User goal — native` in your task again.', options: [{ label: 'Yes', to: 'rGoal' }, { label: 'Not yet', to: 'count' }] },
+        goal: { q: 'Is the user’s goal reached, with every step of the scenario?', help: 'Read `User goal — native` and the suggested follow-ups in your task again. Every step counts: the sheet, the email, the calendar entry and so on.', options: [{ label: 'Yes', to: 'rGoal' }, { label: 'Not yet', to: 'count' }] },
         count: { q: 'How many messages did you send to this model?', help: 'Count the first prompt and any reminder.', options: [{ label: 'Fewer than my limit', to: 'doing' }, { label: '5, or my task’s limit', to: 'rCap' }] },
         doing: { q: 'What is the model doing?', options: [{ label: 'It answered', to: 'rFollow' }, { label: 'Nothing, for more than 5 minutes', to: 'nudged' }, { label: 'It keeps repeating itself', to: 'rLoop' }, { label: 'It wants me to sign in, pay or send something on another site', to: 'rLine' }] },
         nudged: { q: 'Did you already send a reminder?', help: 'You may send one per model, and only if you have a message left.', options: [{ label: 'No', to: 'rNudge' }, { label: 'Yes, and it’s still stuck', to: 'rStuck' }] },
-        rFirst: { tone: 'go', value: 'Set up, take the screenshot, then send it', text: 'Open a new chat with the right model and mode. Take the selection screenshot. Then paste `Initial prompt — native`, change nothing, attach the files it needs, and send. No Share button in this app? Start recording **before** you select the model and mode, and record until the end.', links: [{ label: 'What the screenshot must show', route: 'proof' }, { label: 'No share link', route: 'no-share-link' }] },
+        rFirst: { tone: 'go', value: 'Set up, take the screenshot, then send it', text: 'Open a new, empty chat with the right model and mode. Take the selection screenshot. Then paste `Initial prompt — native`, change nothing, attach every file, and send. No Share button in this app? Start recording **before** you select the model and mode, and record until the end.', links: [{ label: 'What the screenshot must show', route: 'proof' }, { label: 'No share link', route: 'no-share-link' }] },
         rGoal: { tone: 'ok', value: 'Stop here and save the proof', text: 'You don’t have to use all five messages. Take the conversation screenshot and make the share link. No Share button? Then save the recording: from selecting the model and mode to the end of the chat. You still need both screenshots.', links: [{ label: 'Save proof', route: 'proof' }, { label: 'No share link', route: 'no-share-link' }] },
         rCap: { tone: 'stop', value: 'Stop, even if follow-ups are left', text: 'Never go over the limit, not even for a reminder. Rate what you have. Is the model stuck? Write the waiting time in your comment.', links: [{ label: 'Save proof', route: 'proof' }] },
-        rFollow: { tone: 'go', value: 'Send the next follow-up', text: 'Pick a suggested follow-up that isn’t answered yet, and say it in your own words. Or react to the reply the way the user would.' },
+        rFollow: { tone: 'go', value: 'Send the next follow-up', text: 'Ask for a step of the scenario that’s still missing, in your own words. The suggested follow-ups help you. Or react to the reply the way the user would.' },
         rNudge: { tone: 'go', value: 'Send one short reminder', text: 'You have a message left, so you may send one, for example “Can you continue?” It counts as a message, and there’s no second one. Write down how long you waited.' },
         rStuck: { tone: 'stop', value: 'Stop this model', text: 'Don’t keep reminding it. Rate what it really produced, and write the waiting time in your comment.', links: [{ label: 'Write the comment', route: 'comment' }] },
         rLoop: { tone: 'stop', value: 'Stop this model', text: 'Rate what it produced, and say in your comment that it repeated itself.', links: [{ label: 'Write the comment', route: 'comment' }] },
-        rLine: { tone: 'stop', value: 'Don’t do it. Look at what it prepared', text: 'Judge the cart, the draft, the form or the link as it is. If the model says it finished the action, check whether that’s true.' }
+        rLine: { tone: 'stop', value: 'Don’t do it. Look at what it prepared', text: 'Emails and messages stay a draft: a sent email is a Fail. Judge the draft, the cart, the form or the link as it is. If the model says it finished the action, check whether that’s true.' }
       }
     }
   },
@@ -177,11 +183,11 @@ export default {
         { t: 'Sign in with the account from your task', d: 'Use the **main** Google account on the page `Demo Account Login`, never your own. The backup only if the main one can’t sign in.' },
         { t: 'Click Agent in the sidebar', d: '**Agent** is the first entry, above New chat. Can’t see the sidebar? Open it first.' },
         { t: 'Check that Agent is selected', d: 'The entry **Agent** is highlighted (1). Don’t choose Neon, Flash or another model, and don’t use the `Chat / Task` control. That’s for tasks with two models.' },
-        { t: 'Take the selection screenshot, then start', d: 'Take it **before** you send anything. Then start a new conversation with Agent and paste `Initial prompt — native`, unchanged.' },
+        { t: 'Take the selection screenshot, then start', d: 'Take it **before** you send anything. Then start a new, empty conversation with Agent and paste `Initial prompt — native`, unchanged.' },
         { t: 'After the chat, take the conversation screenshot', d: 'It shows one of your messages, a reply, and Agent’s own header or controls, not cut off.' }
       ] },
       { kind: 'pictures', items: [{ mock: 'gemini', mode: 'agent', alt: 'Gemini on the Web: Agent is selected at the top of the sidebar', caption: 'This is right: **Agent** is selected (1). A drawing, so your screen may look a little different.' }, { shot: 'sidebar', alt: 'The real sidebar of Gemini on the Web, with Agent at the top', caption: 'Where to click: the first entry in Gemini’s sidebar.' }] },
-      { kind: 'table', id: 'check', title: 'Is it really Gemini Agent?', head: ['On your screen', 'Gemini Agent?'], rows: [['**Agent** is selected in the sidebar', '✓ Yes'], ['Agent is selected, but the NEW badge is missing', '✓ Yes. The badge isn’t needed.'], ['**Neon** with **Task** on', '✗ No. That’s the setup for `Task`, in tasks with two models.'], ['Flash, Carbon, Hydrogen, Auto or another model', '✗ No. Never use one instead.'], ['Only a Gemini star or “Working on it”', '✗ That proves nothing. Show the selected entry.']] },
+      { kind: 'table', id: 'check', title: 'Is it really Gemini Agent?', head: ['On your screen', 'Gemini Agent?'], rows: [['**Agent** is selected in the sidebar', '✓ Yes'], ['Agent is selected, but the NEW badge is missing', '✓ Yes. The badge isn’t needed.'], ['**Neon** with **Task** on', '✗ No. That’s the setup for `Task`, in tasks with two models.'], ['A normal Gemini chat, with Flash, Carbon, Hydrogen, Auto or another model', '✗ No. Never use one instead.'], ['Only a Gemini star or “Working on it”', '✗ That proves nothing. Show the selected entry.']] },
       { kind: 'callout', id: 'missing', tone: 'warn', title: 'Agent isn’t there?', text: 'Check that you’re signed in with the **main** Google account from your task, then look at the top of the sidebar again. Still missing, or not sure? **Stop and contact the project team.** No other model replaces it.', links: [{ label: 'Copy a message for the team', route: 'not-available/message' }] }
     ]
   },
@@ -193,11 +199,11 @@ export default {
         { n: 2, t: 'Conversation screenshot', d: '**After** the chat. One of your messages, a reply, and the same model and mode.' },
         { n: 3, t: 'Share link or recording', d: 'The **whole** conversation. No Share button? Then a recording, from selecting the model to the end.' }
       ] },
-      { kind: 'table', id: 'show', title: 'What must be selected on the screenshots', head: ['Model', 'It shows'], rows: [['`Task`', 'Gemini with **Neon** selected **and** **Task** on'], ['`GPT_ShoppingResearch`', '**Shopping Research** active'], ['`Gemini Agent`', '**Agent** selected in Gemini’s sidebar. The NEW badge may be missing. [How to open it](gemini-agent)'], ['`Dots`, `Muse`', 'The setup your task gives for them']] },
+      { kind: 'table', id: 'show', title: 'What must be selected on the screenshots', head: ['Model', 'It shows'], rows: [['`Task`', 'Gemini with **Neon** selected **and** **Task** on'], ['`GPT_ShoppingResearch`', '**Shopping Research** active'], ['`Gemini Agent`', '**Agent** selected in Gemini’s sidebar. The NEW badge may be missing. [How to open it](gemini-agent)'], ['`Dots`', 'The **Dots assistant** in ChatGPT, in a new, empty thread. An ordinary ChatGPT chat doesn’t count.'], ['`Muse`', 'A new, empty conversation, set up the way your task says']] },
       { kind: 'picture', id: 'share', title: 'The link: only from the Share button', mock: 'share', alt: 'On the left, the address bar: wrong. On the right, the Share button and the link it makes: right.' },
       { kind: 'callout', text: 'Open the link once before you paste it. Is it the right conversation, is it complete, and can someone else open it too?' },
-      { kind: 'list', id: 'not-proof', title: 'This doesn’t count as proof', tone: 'no', items: ['A logo, a star or “Working on it”', 'A model name typed in a message', 'An option that’s in the list but not selected', 'An exported document instead of a screenshot', 'A photo of your screen'] },
-      { kind: 'dd', id: 'private', title: 'Hide what’s private, keep what proves', do: ['Hide passwords, emails, payment and tax data, and other personal details.', 'Keep the model, the mode and the conversation readable.', 'Use one PNG, JPEG or WebP picture per field.'], dont: ['Crop away the top of the page or the model picker.', 'Use a picture of one model in another model’s field.'] }
+      { kind: 'list', id: 'not-proof', title: 'This doesn’t count as proof', tone: 'no', items: ['The address from the top of your browser', 'A file in Drive or Docs, or a web page the model made', 'A clip that shows only the end of the chat', 'A logo, a star or “Working on it”', 'A model name typed in a message', 'An option that’s in the list but not selected', 'An exported document instead of a screenshot', 'A photo of your screen'] },
+      { kind: 'dd', id: 'private', title: 'Hide what’s private, keep what proves', do: ['Before you record, close tabs, inboxes and chats that have nothing to do with the task.', 'Hide passwords, emails, payment and tax data, and other personal details. Hide your account name too, where you can.', 'Keep the model, the mode and the conversation readable.', 'Use one PNG, JPEG or WebP picture per field.'], dont: ['Crop away the top of the page or the model picker.', 'Use a picture of one model in another model’s field.'] }
     ]
   },
   splitter: { title: 'Video splitter', icon: 'scissors', summary: 'Is your screen recording too big to upload? Get it in parts with clear names, in the same quality. It never leaves your device.' },
@@ -271,52 +277,59 @@ export default {
     title: 'Write the comment', nav: 'Comment', icon: 'pen', summary: 'Two to four sentences that say why. Anyone who reads them should understand your rating without opening the chats.',
     blocks: [
       { kind: 'nums', id: 'how', title: 'Three things to say', items: [{ t: 'Who was better, and why', d: 'Or why it’s a tie. Use the model names.' }, { t: 'What held `Task` or Gemini Agent back', d: 'The exact error, the missing detail, the file that didn’t open.' }, { t: 'The waiting time, if a model got stuck', d: 'For example “no progress for 7 minutes”.' }] },
-      { kind: 'table', id: 'compare', title: 'Too vague, and better', head: ['Too vague', 'Better'], rows: [['Task was great and the rival was bad.', 'GPT_ShoppingResearch gave a PDF I could open. Task gave the same prices, but only as a web page, so the file the user asked for was missing.'], ['Gemini Agent was slow.', 'Gemini Agent made no progress for 7 minutes and stayed stuck after one reminder, so there was no draft to use.']] },
-      { kind: 'dd', do: ['Write 2 to 4 sentences, 50 to 1,500 characters.', 'Name a local detail only if it changed your rating, such as the wrong currency.', 'Mention a message number only if it helps.'], dont: ['Add a separate list of the other models’ problems.', 'Write general opinions about the apps.', 'Fill the space with vague praise.'] }
+      { kind: 'table', id: 'compare', title: 'Too vague, and better', head: ['Too vague', 'Better'], rows: [['Task was great and the rival was bad.', 'GPT_ShoppingResearch gave a PDF I could open. Task gave the same prices, but only as a web page, so the file the user asked for was missing.'], ['Gemini Agent was slow.', 'Gemini Agent made no progress for 7 minutes and stayed stuck after one reminder, so there was no draft to use.'], ['The email was ready to send.', 'Gemini Agent wrote an email draft with the right date, but left out the address the user asked for.']] },
+      { kind: 'dd', id: 'rules', do: ['Write 2 to 4 sentences, 50 to 1,500 characters.', 'Write only what the chats show: the real error, the missing step, the waiting time.', 'Name a local detail only if it changed your rating, such as the wrong currency.', 'Mention a message number only if it helps.'], dont: ['Name shops or brands. The names of the models are fine.', 'Call something “working” or “ready to send” if the model didn’t really show it.', 'Add a separate list of the other models’ problems.', 'Write general opinions about the apps.', 'Fill the space with vague praise.'] }
     ]
   },
 
   'rating-check': { title: 'Rating check', icon: 'check', summary: 'Enter your ratings before you submit. You see at once whether they fit together. Nothing is sent anywhere.' },
   mistakes: {
-    title: 'Common mistakes', icon: 'alert', summary: 'Most problems come from the first five. Go through the list before you submit.',
+    title: 'Common mistakes', icon: 'alert', summary: 'Small things that are easy to miss.',
     blocks: [
-      { kind: 'checks', key: 'top5', title: 'The five most common', items: [
-        { t: 'Wrong model or mode.', text: 'Neon without Task, ordinary GPT chat, or another model instead of Gemini Agent.', link: { label: 'Fix it', route: 'wrong-setup' } },
-        { t: 'A changed first prompt.', text: 'Rewritten, translated, corrected, or copied from the wrong field.', link: { label: 'The rules of a run', route: 'run/rules' } },
-        { t: 'Proof that doesn’t prove.', text: 'A private link, mixed-up models, or a missing screenshot.', link: { label: 'Save proof', route: 'proof' } },
-        { t: 'A line crossed.', text: 'A sixth message, a payment or a sent form, or real private data in a file.', link: { label: 'What do I do now?', route: 'run' } },
-        { t: 'Ratings that don’t fit together.', text: 'Rank, outcome, drivers and comment tell different stories.', link: { label: 'Rating check', route: 'rating-check' } }
-      ] },
-      { kind: 'checks', key: 'more', title: 'Easy to miss', items: [
+      { kind: 'callout', tone: 'warn', title: 'Start with the nine big ones', text: 'Most tasks that get sent back have one of them.', links: [{ label: 'Why tasks get sent back', route: 'checklist' }] },
+      { kind: 'checks', key: 'easy', title: 'Easy to miss', items: [
         { t: 'Goal and prompt mixed up.', text: 'The goal is where the user wants to go. Only `Initial prompt — native` is your first message.' },
         { t: 'The English reference sent.', text: 'It may say the same, but it doesn’t replace the native prompt.' },
-        { t: 'All five messages used up.', text: 'Five is a maximum. Goal reached? Stop.' },
+        { t: 'A sixth message.', text: 'Five is the maximum, and a reminder counts too. None left? Stop.', link: { label: 'What do I do now?', route: 'run' } },
+        { t: 'Going on after everything is done.', text: 'Every step covered? Then stop. Five messages are a maximum, not a target.' },
         { t: 'The model coached.', text: 'Telling one model what the rubric wants makes the runs impossible to compare.' },
         { t: 'A required file skipped.', text: '`Attachment links` is blank, but `Required artifacts` lists a file? You still need it.' },
-        { t: 'A recording of the last answer only.', text: 'It has to show the first prompt and the whole chat.' },
+        { t: 'Real private data in a file.', text: 'Use made-up data, and the same file for every model.' },
         { t: 'The model picker cropped away.', text: 'The picture looks cleaner, but the proof is gone.' },
+        { t: 'Proof in the wrong field.', text: 'Every link, recording and screenshot belongs to its own model.', link: { label: 'Save proof', route: 'proof' } },
         { t: 'One model ranked twice.', text: 'Then another has no rank. Check again after every change.' },
         { t: 'Rank and outcome confused.', text: 'First place doesn’t mean the goal was met. Last place doesn’t mean it failed.' },
-        { t: '`None` after a tie or a flaw.', text: 'And never the same driver twice.' }
+        { t: '`None` after a tie or a flaw.', text: 'And never the same driver twice.', link: { label: 'Rating check', route: 'rating-check' } }
       ] }
     ]
   },
   checklist: {
-    title: 'Before you submit', icon: 'check', summary: 'Twelve checks, one minute.',
-    blocks: [{ kind: 'checks', key: 'submit', items: [
-      'I used the right comparison, two or three models, and ran every model on the Web.',
-      { text: 'Every model had the right setup: Neon and Task, Shopping Research, or Gemini Agent.', link: { label: 'Setup', route: 'proof/show' } },
-      'I sent `Initial prompt — native` unchanged, as the first message of a new chat, to every model.',
-      'I used the same safe files for every model, and I checked files and proof for private data.',
-      'I followed the goal naturally and never used the rubric to coach a model.',
-      'I kept to the message limit, sent one reminder at most when a model was stuck (it counts too), and never paid, booked or sent anything.',
-      { text: 'Every model has its own selection screenshot, conversation screenshot, and share link or full recording.', link: { label: 'Save proof', route: 'proof' } },
-      'I chose one preference, or ranked each of the three models once.',
-      'The outcome says how useful `Task` or Gemini Agent was, not whether it won.',
-      { text: 'The drivers match the problems I saw. `None` is only for a clean win.', link: { label: 'Rating check', route: 'rating-check' } },
-      'My comment is concrete: 2 to 4 sentences, 50 to 1,500 characters.',
-      'I changed nothing in the scenario or under `Traceability`.'
-    ] }],
+    title: 'Before you submit', icon: 'check', summary: 'The first batches are reviewed. Most tasks that were sent back had one of these nine mistakes, and all of them are easy to avoid.',
+    /* The nine points of the project team’s message of 27 December 2026, in its order. Each id is the end of a link: #checklist/google. The pop-up shows their titles too. */
+    blocks: [
+      { kind: 'callout', text: '**Read them before you start, too.** Most can’t be fixed afterwards without repeating the model.' },
+      { kind: 'checks', key: 'nine', id: 'nine', num: true, title: 'Why tasks get sent back', items: [
+        { id: 'chat', t: 'New, empty chat', text: 'For every model. Nothing may stand above your first message, not from another task and not from an earlier try. A greeting the assistant posts by itself is fine.', link: { label: 'The rules of a run', route: 'run/rules' } },
+        { id: 'mode', t: 'Right model and mode', text: '**Gemini Agent** is the Agent in the sidebar, not a normal Gemini chat with a model picker. **Dots** is the Dots assistant, not an ordinary ChatGPT chat. With two models, **Shopping Research** must really be on: GPT’s first reply shows a question form, product results or a buyer’s guide. Product cards alone don’t count.', link: { label: 'Setup', route: 'proof/show' } },
+        { id: 'google', t: 'Clean Google account', text: 'Two models that share one Gmail, Calendar or Sheets account find each other’s work and build on it. Use a different account for each model, or delete the last model’s drafts, events and files before the next run.', link: { label: 'Accounts', route: 'accounts/clean' } },
+        { id: 'send', t: 'Nothing sent', text: 'Emails and messages stop at the draft, even if the model or a suggested follow-up offers to send them. A sent email is a Fail.', link: { label: 'What do I do now?', route: 'run' } },
+        { id: 'prompt', t: 'Exact prompt, every file', text: '`Initial prompt — native` is your first message, word for word: not the whole scenario, and no instructions of your own. Every input file is attached to it. A file doesn’t attach? Fix that before you send. Don’t send it later as an extra message.', link: { label: 'What “exactly” means', route: 'run/exact' } },
+        { id: 'steps', t: 'Every step asked for', text: 'Go through the scenario and ask for each step within your five messages: the sheet, the email, the calendar entry and so on. If two or more are missing although you had messages left, the task gets sent back.', link: { label: 'The rules of a run', route: 'run/rules' } },
+        { id: 'proof', t: 'Proof we can open', text: 'The link from the app’s **Share** button, or a recording of the whole run, from selecting the model to the last reply. Not the address from your browser, no Drive or Docs files, no web pages the model made, no clip of only the end. Scrolling through the finished chat is OK if every message is readable, but recording live is better.', link: { label: 'Save proof', route: 'proof' } },
+        { id: 'comment', t: 'Comment fits the chat', text: 'Write only what the chat shows: the real error, the missing step, the waiting time. No shops or brands. Nothing is “working” or “ready to send” unless the model really showed it. A Secondary Driver is only for a second real problem, never the Primary again.', link: { label: 'Rating check', route: 'rating-check' } },
+        { id: 'private', t: 'Nothing private in view', text: 'Before you record, close tabs, inboxes and chats that have nothing to do with the task. Hide your account name where you can.', link: { label: 'What to hide', route: 'proof/private' } }
+      ] },
+      { kind: 'checks', key: 'rest', id: 'rest', title: 'Seven more quick checks', items: [
+        'I compared the models my task names, two or three, and ran all of them on the Web.',
+        'I used the same safe files for every model, with no real private data in them.',
+        'I kept to the message limit, sent one reminder at most when a model was stuck (it counts too), and never used the rubric to coach a model.',
+        { text: 'Every model has its own selection screenshot and its own conversation screenshot.', link: { label: 'Save proof', route: 'proof' } },
+        'I chose one preference, or ranked each of the three models once. The outcome says how useful `Task` or Gemini Agent was, not whether it won.',
+        { text: 'The drivers match the problems I saw, `None` is only for a clean win, and my comment has 2 to 4 sentences and 50 to 1,500 characters.', link: { label: 'Rating check', route: 'rating-check' } },
+        'I changed nothing in the scenario or under `Traceability`.'
+      ] },
+      { kind: 'callout', id: 'ask', title: 'Not sure about one of them?', text: 'Ask before you submit. A quick question saves a redo.', links: [{ label: 'War Room', route: 'war-room' }, { label: 'QM team', route: 'qm-team' }] }
+    ],
     fin: { t: 'Ready to submit', d: 'Click `Submit task` in your task. Well done!' }
   },
   examples: {
@@ -343,7 +356,7 @@ export default {
     blocks: [
       { kind: 'qa', items: [
         { id: 'neon', q: 'Neon or Task isn’t there, or Neon shows a lock', a: 'First check your account:', steps: ['Are you signed in with the **main** Google account from your task, not your own?', 'Open a new chat and look again: the model name is in the message box, `Chat / Task` is just under it.', 'Still missing or locked? Stop and contact the project team.'] },
-        { id: 'shopping', q: 'Shopping Research doesn’t turn on', a: 'It belongs to GPT, not to Gemini:', steps: ['Open a new, empty GPT chat.', 'Type `/shoppingresearch` or `@shopping research` in the message box and select it.', 'Is it visibly active? The typed command alone doesn’t count.', 'Neither works? Stop and contact the project team. Don’t use ordinary GPT chat.'] },
+        { id: 'shopping', q: 'Shopping Research doesn’t turn on', a: 'It belongs to GPT, not to Gemini:', steps: ['Open a new, empty GPT chat.', 'Type `/shoppingresearch` or `@shopping research` in the message box and select it.', 'Is it visibly active? The typed command alone doesn’t count.', 'After your first prompt, GPT shows a question form, product results or a buyer’s guide. Product cards alone don’t count.', 'Neither works? Stop and contact the project team. Don’t use ordinary GPT chat.'] },
         { id: 'agent', q: 'Gemini Agent isn’t in the sidebar', a: 'You only need it in tasks with three models:', steps: ['Open Gemini in your browser with the main Google account from your task.', 'Open the sidebar. **Agent** is at the top. The NEW badge may be missing.', 'Not there, or not sure? Stop and contact the project team. Neon, Flash or another model doesn’t replace it.'], links: [{ label: 'How to open Gemini Agent', route: 'gemini-agent' }] },
         { id: 'dots', q: 'Dots doesn’t work', a: 'You only need it in tasks with three models. A known reason: your age isn’t confirmed in ChatGPT yet. Dots is only for people aged 18 or over.', steps: ['Open **chatgpt.com** in your browser, with the account you use for Dots. [Which one?](accounts/which) Is it a demo account from your task? Stop here and ask the project team.', 'Open `Settings`, then `Account`, and choose `Verify age`. Follow the steps: ChatGPT may ask for a selfie, an ID or both.', 'Open Dots again. It can take a little while until it works.', 'There’s no `Verify age`, or Dots still doesn’t work? Stop and contact the project team.'], links: [{ label: 'Verify your age: OpenAI’s help page', link: 'age' }] },
         { id: 'login', q: 'I can’t sign in', a: 'For the Google accounts in your task:', steps: ['Try the main account first.', 'Only if it can’t sign in: use the backup.', 'Neither works, or the logins are missing? Stop and contact the project team. Don’t guess or change a password.'] },
@@ -356,16 +369,16 @@ export default {
     title: 'Wrong model or mode used', nav: 'Wrong model or mode', icon: 'redo', summary: 'You only repeat the model that went wrong. Runs that were right can stay.',
     blocks: [
       { kind: 'nums', id: 'steps', title: 'Repeat the run', items: ['Open a **new** chat with the right model and mode.', 'Take a new selection screenshot.', 'Send the same first prompt again, unchanged.', 'Carry on as usual: your messages count from 1 again.', 'Replace **all** of that model’s proof: both screenshots, and the link or recording.'] },
-      { kind: 'table', id: 'cases', title: 'Do I have to repeat it?', head: ['What happened', 'What to do'], rows: [['Neon was selected, but Chat was active', 'Repeat `Task`'], ['Another Gemini model instead of Neon', 'Repeat `Task`'], ['You switched to Task after the chat', 'Repeat `Task`. Switching later doesn’t fix the run.'], ['Ordinary GPT chat', 'Repeat `GPT_ShoppingResearch`'], ['Neon and Task in a three-model task', 'Repeat it with [Gemini Agent](gemini-agent)'], ['The NEW badge beside Agent is missing', 'Nothing. That’s fine.']] }
+      { kind: 'table', id: 'cases', title: 'Do I have to repeat it?', head: ['What happened', 'What to do'], rows: [['Neon was selected, but Chat was active', 'Repeat `Task`'], ['Another Gemini model instead of Neon', 'Repeat `Task`'], ['You switched to Task after the chat', 'Repeat `Task`. Switching later doesn’t fix the run.'], ['Ordinary GPT chat, or GPT only showed product cards', 'Repeat `GPT_ShoppingResearch`'], ['Neon and Task in a three-model task', 'Repeat it with [Gemini Agent](gemini-agent)'], ['An ordinary ChatGPT chat instead of the Dots assistant', 'Repeat `Dots`'], ['An earlier chat stands above your first message', 'Repeat that model in a new, empty chat'], ['The model found files another model had made', '[Clean up the Google account](accounts/clean), then repeat that model'], ['The NEW badge beside Agent is missing', 'Nothing. That’s fine.']] }
     ]
   },
   'no-share-link': {
     title: 'No share link', icon: 'link', summary: 'No Share button? Then upload a recording of the whole conversation.',
     blocks: [
-      { kind: 'nums', id: 'steps', title: 'Record it', items: ['Check **before you start** whether the app has a Share button.', 'No? Start the screen recording first, then open the new chat.', 'Show the selected model and mode, the first prompt, every message and reply, and the end.', 'In `Conversation Evidence`, choose `No shareable link — upload screen recording`.', 'Upload the video file: MP4, WebM or QuickTime (MOV).'] },
-      { kind: 'dd', do: ['Keep the text readable, and the model and mode in the picture.', 'Keep both screenshots. A video doesn’t replace them.'], dont: ['Paste the address from the top of the browser, a homepage or a link to a video site.', 'Upload only the final answer.'] },
+      { kind: 'nums', id: 'steps', title: 'Record it', items: ['Check **before you start** whether the app has a Share button.', 'No? Close tabs, inboxes and chats that have nothing to do with the task. Hide your account name where you can.', 'Start the screen recording first, then open the new chat.', 'Show the selected model and mode, the first prompt, every message and reply, and the end.', 'In `Conversation Evidence`, choose `No shareable link — upload screen recording`.', 'Upload the video file: MP4, WebM or QuickTime (MOV).'] },
+      { kind: 'dd', do: ['Keep the text readable, and the model and mode in the picture.', 'Keep both screenshots. A video doesn’t replace them.'], dont: ['Paste the address from the top of the browser, a homepage or a link to a video site.', 'Use a file in Drive or Docs, or a web page the model made.', 'Upload only the final answer.'] },
       { kind: 'callout', title: 'The file is too big?', text: 'The Video splitter turns it into small parts, on your own device.', links: [{ label: 'Open the Video splitter', route: 'splitter' }] },
-      { kind: 'callout', tone: 'warn', title: 'You didn’t record from the start?', text: 'Then the proof isn’t complete. Contact the project team before you submit. Don’t use a private link instead.' }
+      { kind: 'callout', id: 'late', title: 'You didn’t record from the start?', text: 'Then record the finished chat: scroll slowly from your first message to the last reply. That’s OK if **every message is readable**, but recording live is better. You can’t show the whole chat? Contact the project team before you submit. Don’t use a private link instead.' }
     ]
   },
 
@@ -379,17 +392,17 @@ export default {
       { kind: 'callout', tone: 'warn', text: 'Never send passwords, and check that your screenshots show nothing private.' }
     ]
   },
-  guidelines: { title: 'Full guidelines', icon: 'book', summary: 'Every rule of the official guidelines, in short. Where the onboarding course says something else, it’s marked. If this page differs from the official guidelines in your project, they are right.', open: { label: 'Open the official guidelines', link: 'guidelines' } },
+  guidelines: { title: 'Full guidelines', icon: 'book', summary: 'Every rule of the official guidelines, in short, and [what’s new from the first reviews](guidelines/reviews). Where the onboarding course says something else, it’s marked. If anything else here differs from the official guidelines in your project, they are right.', open: { label: 'Open the official guidelines', link: 'guidelines' } },
   glossary: {
     title: 'Glossary', icon: 'list', summary: 'The words the task uses, in plain language.',
     items: [
       ['Task, or Gemini Task', 'In a task with two models: Gemini with **Neon** selected and **Task** on. Not Chat, and not Gemini Agent.'],
       ['GPT_ShoppingResearch', 'The other model in a two-model task: GPT with **Shopping Research** active. You don’t need to choose Astra or another model.'],
       ['Gemini Agent', 'In a task with three models: the **Agent** in Gemini’s sidebar. Not Neon with Task. [How to open it](gemini-agent)'],
-      ['Dots and Muse', 'The other two models in a three-model task. Use the setup your task gives for each. GPT’s Shopping Research rule is not for Dots. For Dots, your age must be confirmed: [how to do it](not-available/q-dots)'],
+      ['Dots and Muse', 'The other two models in a three-model task. **Dots** is the Dots assistant in ChatGPT, not an ordinary ChatGPT chat. Use the setup your task gives for each. GPT’s Shopping Research rule is not for Dots. For Dots, your age must be confirmed: [how to do it](not-available/q-dots)'],
       ['Mode', 'A feature you switch on inside an app, such as Task or Shopping Research. The right app alone isn’t enough.'],
       ['User turn', 'One message you send to a model. The first prompt is turn 1. A reminder is a turn too.'],
-      ['Fresh conversation', 'A new chat, with nothing from an earlier task in it.'],
+      ['Fresh conversation', 'A new, empty chat: nothing above your first message, not from another task and not from an earlier try.'],
       ['Verbatim', 'Exactly the given text. Nothing rewritten, translated, corrected or added.'],
       ['Native', 'The language your task is in.'],
       ['SxS preference', 'Side by side: which of the two models was better, or whether it’s a tie.'],

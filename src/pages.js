@@ -20,7 +20,7 @@
     ORDER.forEach((id) => {
       const p = P(id), bl = flat(p.blocks), name = HC.plain(p.title);
       add(id, name, sec(id), [p.summary, p.nav, id === 'home' ? [p.hero.p, p.how.items] : bl.filter((b) => !(b.id && b.title)), id === 'glossary' ? p.items : '', id === 'qm-team' ? HC.site.qms.team.map((q) => '@' + q.name) : '', id === 'examples' ? [p.good, p.bad] : '']);
-      bl.forEach((b) => { if (b.id && b.title) add(`${id}/${b.id}`, b.title, name, b.kind === 'finder' ? p.drivers : b); if (b.kind === 'qa') b.items.forEach((q) => add(`${id}/q-${q.id}`, q.q, name, [q.a, q.steps])); });
+      bl.forEach((b) => { if (b.id && b.title) add(`${id}/${b.id}`, b.title, name, b.kind === 'finder' ? p.drivers : b.num ? '' : b); if (b.num) b.items.forEach((x) => add(`${id}/${x.id}`, x.t, name, x.text)); if (b.kind === 'qa') b.items.forEach((q) => add(`${id}/q-${q.id}`, q.q, name, [q.a, q.steps])); });
       if (p.helper) add(id, p.helper.title, name, [p.helper.intro]);
       if (id === 'task') [...new Set(T.two.concat(T.three))].forEach((k) => { const s = T.steps[k]; add('task/' + k, s.title, name, [s.name, s.do, s.note, s.more]); });
       if (id === 'videos') HC.site.clipOrder.forEach((k) => add('videos/' + k, HC.clip(k).title, name, ''));
@@ -33,9 +33,11 @@
   HC.placeName = (route) => {
     const [id, a] = String(route).split('/'), p = P(id); if (!p) return route;
     if (a && id === 'task' && HC.D.task.steps[a]) return HC.plain(HC.D.task.steps[a].title);
-    const b = a && flat(p.blocks).filter((x) => x.id === a && x.title)[0];
-    return HC.plain(b ? b.title : p.title);
+    const b = a && flat(p.blocks).filter((x) => x.id === a && x.title)[0], n = a && !b && HC.points(id).filter((x) => x.id === a)[0];
+    return HC.plain(b ? b.title : n ? n.t : p.title);
   };
+  /* The points of a page's numbered list: the nine reasons why tasks get sent back. */
+  HC.points = (id) => flat(P(id).blocks).reduce((l, b) => (b.num ? l.concat(b.items) : l), []);
 
   /* ---------- the top of a page ---------- */
   const head = (id, o) => {
@@ -59,12 +61,14 @@
 
   /* ---------- Home ---------- */
   const cluster = (n) => `<span class="cluster k${n}" aria-hidden="true">${A.hex('', '').repeat(n)}</span>`;
+  const comb = () => `<span class="comb" aria-hidden="true">${[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => `<i style="left:${(i % 3) * 23 + (i > 2 && i < 6 ? 11.5 : 0)}px;top:${Math.floor(i / 3) * 19}px">${A.hex('')}</i>`).join('')}</span>`;
   const readCount = () => { const o = SECTIONS.filter((s) => s.id === 'onboarding')[0].pages.slice(1); return { list: o, n: o.filter((id) => S.pos['read:' + id]).length }; };
   HC.isNew = () => { const r = readCount(); return r.n < r.list.length; };
   R.home = (p) => {
     const r = readCount();
     return `${HC.season()}<div class="hero"><div class="hero-c"><h1 tabindex="-1">${rich(p.hero.h)}</h1><p>${rich(p.hero.p)}</p><div class="row"><a class="btn pri big" href="#start">${esc(p.hero.go)} ${arrow(18)}</a><span class="starry"><button type="button" class="btn big glow stuck" data-spot>${A.sheen()}${I('sparkle', 18)} <span>${esc(p.hero.help)}</span></button>${A.sparks()}</span>${HC.toSplitter('big', true)}</div></div>${A.hero()}</div>
       ${HC.isNew() ? `<section class="obh glow" aria-labelledby="obh-t">${A.sheen()}${A.bee()}<div><h2 id="obh-t">${rich(r.n ? p.ob.cont : p.ob.t)}</h2><p>${rich(r.n ? HC.fmt(P('onboarding').read, { a: r.n, n: r.list.length }) : p.ob.d)}</p></div><div class="row"><a class="btn pri" href="#${r.n ? r.list.filter((id) => !S.pos['read:' + id])[0] : 'onboarding'}">${esc(r.n ? P('onboarding').cont : p.ob.go)} ${arrow()}</a>${tourButton()}</div></section>` : ''}
+      <section class="bk" aria-labelledby="back-t">${comb()}<div><h2 id="back-t">${rich(p.back.t)}</h2><p>${rich(p.back.d)}</p></div><div class="row"><a class="btn pri" href="#checklist">${esc(p.back.go)} ${arrow()}</a></div></section>
       <section class="blk"><h2>${rich(p.pick.h)}</h2><div class="pick">${['two', 'three'].map((k) => `<a href="#task" data-pick="${k}">${cluster(k === 'two' ? 2 : 3)}<span><b>${rich(p.pick[k].t)}</b><span class="d">${rich(p.pick[k].d)}</span></span>${arrow(20)}</a>`).join('')}</div></section>
       <section class="blk"><h2>${rich(p.how.h)}</h2><ol class="flow5">${p.how.items.map((x, i) => `<li><a href="#${x.route}">${A.hex(i + 1)}<b>${rich(x.t)}</b><small>${rich(x.d)}</small></a></li>`).join('')}</ol></section>
       <section class="blk"><div class="sec-h"><h2>${rich(p.watch.h)}</h2><a class="lk" href="#videos">${esc(p.watch.all)} ${arrow(14)}</a></div><div class="plist">${HC.video('overview', { bare: true })}<ol class="pl-l">${clips().slice(1).map((id, i) => `<li><a href="#videos/${id}" class="${S.pos['saw:' + id] ? 'seen' : ''}">${A.hex(i + 2)}<span>${esc(HC.clip(id).title)}</span><i>${HC.mmss(HC.site.clips[id].seconds)}</i></a></li>`).join('')}</ol></div></section>`;
