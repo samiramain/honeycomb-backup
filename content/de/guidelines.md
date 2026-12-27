@@ -14,7 +14,7 @@ Das Projektteam prüft die fertigen Aufgaben und schreibt auf, was am häufigste
 
 Die meisten Aufgaben, die zurückkamen, hatten einen dieser Fehler:
 
-1. **Google-Konto aufgeräumt, für jedes Modell.** Jedes Modell muss für sich allein arbeiten. Modelle, die sich ein Google-Konto teilen, finden die Entwürfe, Termine und Tabellen der anderen und bauen darauf auf. Nimm für jedes Modell ein eigenes Konto, oder lösch vor dem nächsten Durchlauf die Entwürfe, Termine und Tabellen des letzten Modells.
+1. **Google-Konto aufgeräumt, für jedes Modell.** Jedes Modell muss für sich allein arbeiten. Modelle, die sich ein Google-Konto teilen, finden die Entwürfe, Termine und Dateien der anderen und bauen darauf auf. Wähl einen Weg, bevor du anfängst. Am sichersten: ein eigenes Google-Konto für jedes Modell, mit eigenem Gmail, Kalender, Drive und eigenen Tabellen. Oder räum zwischen den Durchläufen auf: Lösch die Entwürfe und gesendeten E-Mails, Termine, Tabellen und Docs des letzten Modells. Prüf, ob die Entwürfe in Gmail und der Tag des Termins im Kalender leer sind, bevor das nächste Modell startet. Ein Modell sagt „Du hast dafür schon einen Entwurf“? Brich ab, räum auf und starte dieses Modell in einem neuen Chat noch einmal. [So geht es](accounts/clean)
 2. **Neuer Chat, Modell richtig.** Über deiner ersten Nachricht darf nichts stehen, was du getippt hast: nichts aus einer anderen Aufgabe, nichts aus einem früheren Versuch, nicht einmal ein „Test“. Eine Begrüßung, die der Assistent von selbst schreibt, ist in Ordnung. `Gemini Agent` ist der Agent in der Seitenleiste von Gemini. Ein normaler Gemini-Chat, Flash-Lite oder ein anderes Modell zählt nicht. `Dots` ist der Dots-Assistent in einem neuen, leeren Thread, kein gewöhnlicher ChatGPT-Chat. Auch `Muse` bekommt einen neuen Chat. Bei zwei Modellen ist Shopping Research wirklich an, wenn die erste Antwort von GPT ein Formular mit Fragen, Produktergebnisse oder eine Kaufberatung zeigt. Produktkarten allein zählen nicht.
 3. **Prompt und Dateien stimmen.** Nicht das ganze Szenario, keine eigenen Anweisungen. Jedes Modell bekommt dieselben Dateien, angehängt an die erste Nachricht. Prüf vor dem Senden, ob es die richtigen sind. Eine Datei lässt sich nicht anhängen? Behebe das zuerst.
 4. **Jeder Schritt verlangt, in höchstens fünf Nachrichten.** Der E-Mail-Entwurf, der Kalendereintrag, die Tabelle und so weiter. Lässt du auch nur einen aus, obwohl du noch Nachrichten übrig hast, kommt die Aufgabe zurück. Schick Dateien oder Links nicht als eigene Nachricht.
@@ -90,7 +90,7 @@ Die offiziellen Richtlinien verlangen eine Aufnahme nur, wenn es keinen Share-Bu
 - **GPT, Dots und Muse: Zwei Anleitungen widersprechen sich.** Das offizielle PDF sagt: Melde dich in den Apps der Modelle mit dem Konto aus deiner Aufgabe an, nicht mit deinem eigenen. Der Onboarding-Kurs sagt: dein eigenes Konto für jedes Modell, das nicht von Google ist, nie ein Demokonto. Halte dich an diese Seite in deiner Aufgabe. Unklar? Frag das Projektteam, bevor du dich anmeldest oder bezahlst.
 - Bezahlte Abos: Nur der Onboarding-Kurs erwähnt sie. Dort heißt es, du zahlst zuerst und holst dir das Geld mit dem Formular in deiner Aufgabe zurück.
 - Zugangsdaten fehlen, oder beide Konten funktionieren nicht? Hör auf und melde dich beim Projektteam. Rate keine Passwörter, und ändere weder Passwort noch Einstellungen.
-- Nutzen zwei Modelle dasselbe Konto für Gmail, Google Kalender oder Google Tabellen? [Räum es vor dem nächsten Durchlauf auf](accounts/clean), oder nimm für jedes Modell ein anderes.
+- Drei Modelle? Am sichersten ist ein eigenes Google-Konto für jedes. Teilen sich zwei ein Konto? [Räum es vor dem nächsten Durchlauf auf](accounts/clean).
 - Diese Zugangsdaten sind nur für die Apps der Modelle, nie für Shops, Buchungs-, Zahlungs-, Nachrichten- oder Steuerseiten.
 - Zeig oder teile nie Passwörter in Screenshots, Aufnahmen, Links oder Kommentaren.
 
@@ -116,6 +116,7 @@ Die offiziellen Richtlinien verlangen eine Aufnahme nur, wenn es keinen Share-Bu
 - Lies jede Antwort, bevor du wieder schreibst. Lass weg, was das Modell schon beantwortet hat.
 - Zähl deine Nachrichten, Erinnerungen eingeschlossen. Du musst nicht alle fünf nutzen, aber verlang jeden Schritt des Szenarios. Schick Dateien oder Links nicht als eigene Nachricht.
 - Das Modell sagt, es habe eine Aktion erledigt? Prüfe es. Belohne nichts, was nicht passiert ist.
+- Ein Modell findet einen Entwurf, einen Termin oder eine Datei aus einem anderen Durchlauf? Brich ab, [räum das Google-Konto auf](accounts/clean) und starte dieses Modell noch einmal.
 - Nutze die Rubric danach: zuerst richtige Fakten für das Land, dann Tools, Tempo und Dateien, dann natürliche Sprache. Achte auf alte Preise und Regeln, Fakten aus dem falschen Land, erfundene Links und kaputte Dateien.
 
 ### 7. File Safety Acknowledgment

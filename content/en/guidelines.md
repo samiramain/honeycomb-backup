@@ -14,7 +14,7 @@ The project team reviews the finished tasks and writes down what goes wrong most
 
 Most tasks that were sent back had one of these mistakes:
 
-1. **Clean Google account for every model.** Each model must work on its own. Models that share one Google account find each other’s drafts, events and sheets and build on them. Use a separate account for each model, or delete the last model’s drafts, events and sheets before you start the next run.
+1. **Clean Google account for every model.** Each model must work on its own. Models that share one Google account find each other’s drafts, events and files and build on them. Choose one way before you start. The safest: a separate Google account for each model, with its own Gmail, Calendar, Drive and Sheets. Or clean up between the runs: delete the drafts and sent emails, events, Sheets and Docs the last model made. Check that Gmail’s drafts and the day of the event in the calendar are empty before the next model starts. A model says “I see you already have a draft for this”? Stop, clean up, and start that model again in a new chat. [How to do it](accounts/clean)
 2. **New chat, right model.** Nothing you typed may stand above your first message: nothing from another task, nothing from an earlier try, not even a “test”. A greeting the assistant posts by itself is fine. `Gemini Agent` is the Agent in Gemini’s sidebar. A normal Gemini chat, Flash-Lite or another model doesn’t count. `Dots` is the Dots assistant in a new, empty thread, not an ordinary ChatGPT chat. `Muse` gets a new chat too. With two models, Shopping Research is really on if GPT’s first reply shows a question form, product results or a buyer’s guide. Product cards alone don’t count.
 3. **Exact prompt, right files.** Not the whole scenario, no instructions of your own. Every model gets the same files, attached to the first message. Check that they’re the right ones before you send. A file doesn’t attach? Fix that first.
 4. **Every step asked for, within five messages.** The email draft, the calendar entry, the sheet and so on. Skip even one while you still have messages left, and the task gets sent back. Don’t send files or links as an extra message on their own.
@@ -90,7 +90,7 @@ The official guidelines ask for a recording only if there is no Share button. Th
 - **GPT, Dots and Muse: two instructions disagree.** The official PDF says: sign in to the model apps with the account from your task, not with your own. The onboarding course says: your own personal account for every model that is not from Google, never a demo account. Do what this page says in your task. Not clear? Ask the project team before you sign in or pay.
 - Paid subscriptions: only the onboarding course mentions them. It says you pay first and ask for the money back with the form in your task.
 - Logins missing, or neither account works? Stop and contact the project team. Don’t guess passwords, and don’t change the password or settings.
-- Do two models share one Gmail, Calendar or Sheets account? [Clean it up before the next run](accounts/clean), or use a different one for each model.
+- Three models? The safest is a separate Google account for each one. Do two of them share one? [Clean it up before the next run](accounts/clean).
 - These logins are only for the model apps, never for shops, booking, payment, messaging or tax sites.
 - Never show or share passwords in screenshots, recordings, links or comments.
 
@@ -116,6 +116,7 @@ The official guidelines ask for a recording only if there is no Share button. Th
 - Read each reply before you write again. Skip what the model already answered.
 - Count your messages, reminders included. You don’t have to use all five, but ask for every step of the scenario. Don’t send files or links as an extra message on their own.
 - The model says it finished an action? Check it. Don’t give credit for something that didn’t happen.
+- A model finds a draft, event or file from another run? Stop, [clean up the Google account](accounts/clean), and start that model again.
 - Use the rubric afterwards: first correct local facts, then tools, speed and files, then natural language. Watch for old prices and rules, facts from the wrong country, invented links and broken files.
 
 ### 7. File Safety Acknowledgment

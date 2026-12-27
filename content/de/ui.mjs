@@ -28,6 +28,7 @@ export default {
   watch: 'Abspielen', watchStep: 'Schritt ansehen', showPicture: 'Bild zeigen', clipFail: 'Dieser Clip lässt sich hier nicht abspielen.', clipOf: 'Clip {a} von {n}', nextClip: 'Nächster Clip', autoNext: 'Der nächste Clip startet von selbst.', clipCount: '{n} Clips', contents: 'Auf dieser Seite',
   type: { label: 'Wie viele Modelle vergleicht deine Aufgabe?', two: 'Zwei Modelle', three: 'Drei Modelle' },
   share: { no: 'Nie so: Die Adresse oben im Browser öffnet sich nur bei dir.', yes: 'So: der Link, den der Share-Button erstellt.' },
+  shared: { one: 'Ein Google-Konto', own: 'Konto {n}', draft: 'Entwurf', event: 'Termin', no: 'Muse findet, was Dots gemacht hat, und ändert es, statt selbst etwas zu machen.', yes: 'Jedes Modell hat ein eigenes Konto und macht seinen eigenen Entwurf und Termin.' },
   turns: { first: 'Der erste Prompt', mid: 'Folgefrage', last: 'Die letzte', stop: 'Keine sechste Nachricht' },
   foot: 'Aktualisiert am {d}', footRule: 'Im Zweifel gelten die offiziellen Richtlinien.', footOpen: 'Richtlinien öffnen', footFb: 'Etwas unklar? Sag es uns', footBy: 'Erstellt von {n}',
   helpful: { q: 'War diese Seite hilfreich?', where: 'Geht über Google Forms an das Honeycomb-Team.', yes: 'Ja', no: 'Eher nicht', more: 'Was hat gefehlt? (keine Namen oder IDs)', send: 'Senden', thanks: 'Danke!', fail: 'Das hat nicht geklappt. Bitte versuch es noch einmal.' },

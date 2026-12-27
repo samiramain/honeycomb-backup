@@ -46,12 +46,16 @@
     "from": "2026-12-20", "to": "2027-01-03"
   },
   "notice": {
-    "about": "Messages for everyone. They pop up together, every time the hub is opened. Each one has its own switch: set its on to false, and the message goes, with every reminder on the pages and in the answers below. When all are off, nothing pops up. until: the last day of a message that goes by itself. date: the day of the last change. page: where the big button leads. pages: a page, a step of the task (task/rating) or a question (questions/q-blocked); task/two is the task guide for two models. list: a page with numbered points, and the message shows their titles. strict: a rule nobody may break, in red. fixed: a problem that is solved, in green, and more: where its link leads. thread: the team's newest post about it, post: an earlier one. off: this kind of task is switched off, so the hub shows the other kind to everyone who has not chosen one. Their words: content/<lang>/notice.mjs, under the same id. They are never in the one-file version, because copies that were sent around could not take them back.",
+    "about": "Messages for everyone. They pop up together, every time the hub is opened. Each one has its own switch: set its on to false, and the message goes, with every reminder on the pages and in the answers below. When all are off, nothing pops up. until: the last day of a message that goes by itself. date: the day of the last change. page: where the big button leads. pages: a page, a step of the task (task/rating) or a question (questions/q-blocked); task/two is the task guide for two models. list: a page with numbered points, and the message shows their titles. strict: a rule nobody may break, in red. icon: a sign before the title. fixed: a problem that is solved, in green, and more: where its link leads. thread: the team's newest post about it, post: an earlier one. off: this kind of task is switched off, so the hub shows the other kind to everyone who has not chosen one. Their words: content/<lang>/notice.mjs, under the same id. They are never in the one-file version, because copies that were sent around could not take them back.",
     "date": "2026-12-27",
     "page": "checklist",
     "items": [
       {
         "id": "ai-tools", "on": true, "strict": true,
+        "pages": [], "answers": []
+      },
+      {
+        "id": "shared-account", "on": true, "icon": "lock",
         "pages": [], "answers": []
       },
       {

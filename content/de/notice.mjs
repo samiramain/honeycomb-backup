@@ -10,6 +10,10 @@ export default {
       t: 'Behoben: der „Critical“-Fehler in Schritt 9', d: 'Deine Aufgabe zeigt ihn noch? **Du kannst die Meldung jetzt verwerfen:** Klick daneben auf `Invalid`, den Daumen nach unten. Du hast deswegen eine Aufgabe auf Pause gelassen? Du kannst weitermachen.',
       now: 'Behoben: der „Critical“-Fehler in Schritt 9', nowD: 'Deine Aufgabe zeigt ihn noch? Klick neben der Meldung auf `Invalid`, den Daumen nach unten.', what: 'So sieht es aus'
     },
+    'shared-account': {
+      t: 'Kein Modell darf die Arbeit eines anderen finden', d: 'Mehrere Aufgaben mit drei Modellen kamen aus demselben Grund zurück: Die Modelle liefen mit **demselben Google-Konto**. Das nächste Modell fand den Entwurf oder den Termin des vorigen und änderte ihn, statt einen eigenen zu machen.',
+      do: [{ t: '**Am sichersten:** ein eigenes Google-Konto für jedes Modell.' }, { t: '**Oder räum zwischen den Durchläufen auf:** Lösch alles, was das letzte Modell angelegt hat.' }, { t: 'Ein Modell sagt „Du hast dafür schon einen Entwurf“? **Brich ab, räum auf und starte dieses Modell neu.** [So geht es](accounts/clean)' }]
+    },
     'sent-back': {
       t: 'Warum Aufgaben zurückkommen', d: 'Die meisten Aufgaben, die nach den letzten Prüfungen zurückkamen, hatten einen dieser acht Fehler. **Prüf sie, bevor du anfängst und bevor du abschickst.**', all: 'Alle acht im Detail'
     },
