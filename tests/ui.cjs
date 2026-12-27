@@ -309,6 +309,20 @@ check('holidays: a small red note until the last day, and nobody who is off is s
   for (const [time, n] of [['2027-01-03T12:00:00Z', 1], ['2027-01-04T12:00:00Z', 0], ['2026-12-19T12:00:00Z', 0]]) { const p = await visit('qm-team', { zone: 'Europe/Berlin', time }); assert.equal(await p.locator('.xmas').count(), n, time); await p.done(); }
 });
 
+/* ---------- who made it ---------- */
+check('credit: who made the hub, at the end of every page and in every language', async () => {
+  const p = await visit('home', { still: true }), SAY = { en: 'Made by', de: 'Erstellt von', ko: '만든 사람:' };
+  for (const l of LANGS) {
+    await talk(p, l);
+    for (const id of PAGES) {
+      await p.evaluate((x) => HC.go2(x), id); await on(p, id);
+      const x = await p.evaluate(() => { scrollTo(0, document.documentElement.scrollHeight); const b = document.querySelector('.foot-by'); if (!b) return null; const r = b.getBoundingClientRect(), bar = document.querySelector('.tabs').getBoundingClientRect(); return { says: b.innerText.trim(), inView: r.top >= 0 && r.left >= 0 && r.right <= innerWidth && r.bottom <= (bar.height ? bar.top : innerHeight) }; });
+      assert.deepEqual(x, site.credit ? { says: `${SAY[l]} ${site.credit}`, inView: true } : null, `${l} ${id}`);
+    }
+  }
+  await p.done();
+});
+
 /* ---------- feedback from every page ---------- */
 check('feedback button: a window over any page that already knows which one it is', async () => {
   const p = await visit('proof', { form: 'ok' }), b = p.phone ? '.tabs [data-fb]' : '.top [data-fb]'; await p.click(b); await p.waitForSelector('.fbw[open]'); assert.equal(await p.inputValue('#fbw-page'), 'proof'); assert.equal(await p.locator('.fbw [data-rate]').count(), 0); assert.equal(await p.evaluate(() => document.activeElement.getAttribute('data-kind')), '0');

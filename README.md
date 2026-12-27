@@ -52,6 +52,7 @@ English holds the whole structure. German and Korean hold the same shape with on
 | Words of buttons and menus | `content/<lang>/ui.mjs` |
 | Rating check | words in `content/<lang>/tools.mjs`, rules in `src/check.js` |
 | Video splitter | words in `content/<lang>/tools.mjs`. **How big a part may be: `splitter.sizes` in `content/site.json`**, in MB, for people to choose from; `usual` is the one chosen at first. The recording is only cut, so its quality stays the same. With more than `splitter.fewer` parts, the page also offers to make it smaller (`0`: never). The page is `src/splitter.js`, the work on the files `src/mp4.js`. The glowing button that leads there is `HC.toSplitter` in `src/pages.js`. |
+| "Made by" at the end of every page | `credit` in `content/site.json`: the name. Without it, the line is gone. |
 | What's new | `updates.items` in `content/<lang>/pages.mjs`, and `updated` in `content/site.json` |
 | Colours and layout | `src/styles.css`, first lines |
 | Drawings | `src/art.js` (honeycomb, bee), `src/mocks.js` (drawn screens of Gemini, GPT and the task) |
