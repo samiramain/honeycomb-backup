@@ -137,6 +137,9 @@ test('Onboarding: seven steps, and the texts say so', () => {
   const steps = site.sections.find((s) => s.id === 'onboarding').pages.slice(1); assert.deepEqual(steps, ['dashboard', 'community', 'war-room', 'qm-team', 'accounts', 'questions', 'first-task']);
   const seven = { en: /Seven short steps/, de: /Sieben kurze Schritte/, ko: /일곱 단계/ }; for (const l of LANGS) for (const t of [lang[l].pages.home.ob.d, lang[l].pages.onboarding.summary, lang[l].ui.tour.stops[1].d]) assert.match(t, seven[l], l);
 });
+test('the credit at the end of every page: the name comes from the settings, its words are there in every language', () => {
+  for (const l of LANGS) assert.match(lang[l].ui.footBy, /^[^{}]+ \{n\}$/, l);
+});
 test('the tour: every stop has its words in every language, and is short', () => {
   const stops = readFileSync(join(ROOT, 'src/tour.js'), 'utf8').match(/\{ page: '[\w-]+'/g).map((x) => x.slice(9, -1)), pages = site.sections.flatMap((s) => s.pages);
   assert.equal(stops.length, 8); for (const p of stops) assert.ok(pages.includes(p), p);

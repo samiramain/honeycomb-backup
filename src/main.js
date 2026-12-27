@@ -29,7 +29,7 @@
       <nav class="chips" aria-label="${HC.te('pages')}"></nav>
       <div class="shell"><nav class="rail" aria-label="${HC.te('hubSections')}">${tree()}</nav>
         <main class="main" id="main-content" tabindex="-1"><div id="view"></div>
-          <footer class="foot"><span>${esc(HC.t('foot', { d: HC.date(HC.site.updated) }))}</span><span>${HC.te('footRule')} ${g ? HC.ext(g, HC.te('footOpen')) : ''}</span><a href="#feedback">${HC.te('footFb')}</a></footer></main></div>
+          <footer class="foot"><span>${esc(HC.t('foot', { d: HC.date(HC.site.updated) }))}</span><span>${HC.te('footRule')} ${g ? HC.ext(g, HC.te('footOpen')) : ''}</span><a href="#feedback">${HC.te('footFb')}</a>${HC.site.credit ? `<p class="foot-by">${A.bee()}<span>${HC.rich(HC.t('footBy', { n: `**${HC.site.credit}**` }))}</span></p>` : ''}</footer></main></div>
       <nav class="tabs" aria-label="${HC.te('hubSections')}"><a href="#home" data-tab="home">${I('home', 22)}${HC.te('sections.home')}</a><a href="#onboarding" data-tab="onboarding"${HC.isNew() ? ' class="new"' : ''}>${I('flag', 22)}${HC.te('sections.onboarding')}</a><a href="#troubleshooting" data-tab="troubleshooting" data-faq>${I('sparkle', 22)}${HC.te('selfHelp')}</a><button type="button" data-fb aria-haspopup="dialog">${I('bulb', 22)}${HC.te('feedback')}</button><button type="button" data-tab="menu" aria-haspopup="dialog">${I('menu', 22)}${HC.te('menu')}</button></nav>`;
     const skip = HC.$('.skip'); if (skip) skip.textContent = HC.t('skip');
     paintTheme(); wireSearch();

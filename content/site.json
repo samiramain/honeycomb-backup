@@ -2,6 +2,7 @@
   "name": "Honeycomb Hub",
   "updated": "2026-12-27",
   "url": "https://jp-999.github.io/honeycomb/",
+  "credit": "Taha H",
   "links": {
     "guidelines": { "label": "Official Honeycomb guidelines", "url": null },
     "dashboard": { "label": "Outlier Dashboard", "url": "https://app.outlier.ai/dashboard" },
