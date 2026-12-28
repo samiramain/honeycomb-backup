@@ -15,7 +15,7 @@ The project team reviews the finished tasks and writes down what goes wrong most
 Most tasks that were sent back had one of these mistakes:
 
 1. **Clean Google account for every model.** Each model must work on its own. Models that share one Google account find each other’s drafts, events and files and build on them. Choose one way before you start. The safest: a separate Google account for each model, with its own Gmail, Calendar, Drive and Sheets. Or clean up between the runs: delete the drafts and sent emails, events, Sheets and Docs the last model made. Check that Gmail’s drafts and the day of the event in the calendar are empty before the next model starts. A model says “I see you already have a draft for this”? Stop, clean up, and start that model again in a new chat. [How to do it](accounts/clean)
-2. **New chat, right model.** Nothing you typed may stand above your first message: nothing from another task, nothing from an earlier try, not even a “test”. A greeting the assistant posts by itself is fine. `Gemini Agent` is the Agent in Gemini’s sidebar. A normal Gemini chat, Flash-Lite or another model doesn’t count. `Dots` is the Dots assistant in a new, empty thread, not an ordinary ChatGPT chat. `Muse` gets a new chat too. All three keep their old chat, so [reset them](reset) before every run. With two models, Shopping Research is really on if GPT’s first reply shows a question form, product results or a buyer’s guide. Product cards alone don’t count.
+2. **New chat, right model.** Nothing you typed may stand above your first message: nothing from another task, nothing from an earlier try, not even a “test”. A greeting the assistant posts by itself is fine. `Gemini Agent` is the Agent in Gemini’s sidebar. A normal Gemini chat, Flash-Lite or another model doesn’t count. `Dots` is the Dots assistant in a new, empty thread, not an ordinary ChatGPT chat. `Muse` gets a new chat too. All three keep their old chat, so [reset them](reset) before every run. GPT, in tasks with two models: send `/shoppingresearch` first. A green chip in the answer? Use Shopping Research. No green chip? [Regular GPT is fine](gpt), with Astra 6.3 or the highest Astra version in your account. Only this command may stand above your first message.
 3. **Exact prompt, right files.** Not the whole scenario, no instructions of your own. Every model gets the same files, attached to the first message. Check that they’re the right ones before you send. A file doesn’t attach? Fix that first.
 4. **Every step asked for, within five messages.** The email draft, the calendar entry, the sheet and so on. Skip even one while you still have messages left, and the task gets sent back. Don’t send files or links as an extra message on their own.
 5. **Nothing sent.** Emails and messages stop at the draft, even if the model or a suggested follow-up offers to send them. A sent email is a Fail.
@@ -27,7 +27,7 @@ Most tasks that were sent back had one of these mistakes:
 
 ## Two checks before every run {#checks}
 
-1. **The right model and mode, before you send anything.** Two models: `Task` is Gemini with **Neon** selected and **Task** on, and `GPT_ShoppingResearch` is GPT with **Shopping Research** active. Three models: `Gemini Agent` is the Agent in Gemini’s sidebar, and `Dots` and `Muse` use the setup your task gives.
+1. **The right model and mode, before you send anything.** Two models: `Task` is Gemini with **Neon** selected and **Task** on, and `GPT_ShoppingResearch` is GPT with **Shopping Research**, shown by a green chip, or [regular GPT](gpt) if there’s no chip. Three models: `Gemini Agent` is the Agent in Gemini’s sidebar, and `Dots` and `Muse` use the setup your task gives.
 2. **The first prompt, exactly as written.** Copy `Initial prompt — native` into a new chat with each model. Change nothing: no corrected typo, no translation, no greeting, no extra request.
 
 A logo, a typed model name or an option that is only listed doesn’t prove what was selected.
@@ -35,10 +35,10 @@ A logo, a typed model name or an option that is only listed doesn’t prove what
 ## Project rules {#rules}
 
 - **Do it all yourself.** You type every message, and you do and record every run. AI tools that control your browser are strictly forbidden. [What gives them away](run/agents)
-- **A new, empty chat for every model**, with the same task and matching files. Never continue an old chat, never type anything before the first prompt, and never give one model another model’s answer. With three models, [reset the agents](reset) first.
+- **A new, empty chat for every model**, with the same task and matching files. Never continue an old chat, never type anything before the first prompt except the command `/shoppingresearch` in [GPT](gpt), and never give one model another model’s answer. With three models, [reset the agents](reset) first.
 - **The same first prompt for every model**: `Initial prompt — native`. Not the goal, not the English reference, not the rubric.
 - **Follow-ups for every step.** Ask for each step of the scenario while you have messages left: even one skipped step sends the task back. Skip only what the model already did. `Suggested follow-ups — native` help you. Never tell a model how to pass the `Reference rubric`.
-- **Five messages at most per model**: the first prompt plus up to four more. A lower limit in your task counts first. Stop earlier when every step is done, or when the model stays stuck or repeats itself.
+- **Five messages at most per model**: the first prompt plus up to four more. Trying `/shoppingresearch` in GPT doesn’t count. A lower limit in your task counts first. Stop earlier when every step is done, or when the model stays stuck or repeats itself.
 - **No progress for more than 5 minutes?** Send **one** short reminder, such as “Can you continue?”, but only if you have a message left. It counts as a message. Still stuck: no second reminder. Stop, and give the real waiting time in your comment.
 - **No real transactions.** On shopping, booking, messaging or tax sites, judge the draft, the filled-in form, the cart or the link. Stop before you sign in there, pay, file or send, even if a follow-up asks for it. Emails and messages stay a draft. Signing in to the model apps themselves is fine.
 - **Protect private information.** Never upload real personal, payment, tax or confidential data. Use realistic made-up files where the task needs them.
@@ -51,7 +51,7 @@ A logo, a typed model name or an option that is only listed doesn’t prove what
 | What changes | Two models | Three models |
 |---|---|---|
 | Models | `Task` and `GPT_ShoppingResearch` | `Gemini Agent`, `Dots` and `Muse` |
-| Setup | Gemini with Neon and Task on. GPT with Shopping Research active. | Gemini Agent, from Gemini’s sidebar. Dots and Muse as your task says. |
+| Setup | Gemini with Neon and Task on. GPT with Shopping Research, or regular GPT if no green chip appears. | Gemini Agent, from Gemini’s sidebar. Dots and Muse as your task says. |
 | Comparison | One of five options in `2-Way SxS Preference`. A tie is allowed. | `Rank 1`, `Rank 2`, `Rank 3`. Each model once, no ties. |
 | Outcome and drivers | For `Task`, whether it wins, loses or ties | For Gemini Agent, whatever its rank |
 | Proof | Separate for both models | Separate for all three models |
@@ -72,11 +72,13 @@ The official guidelines ask for a recording only if there is no Share button. Th
 ### 1. Setup, two models only
 
 - `Task` is Gemini with Neon selected and Task on. Chat, Gemini Agent and other Gemini models don’t count. Neon alone doesn’t prove that Task is on.
-- `GPT_ShoppingResearch` is GPT with Shopping Research active. You don’t need to choose Astra or another model. Ordinary GPT chat doesn’t count, and product cards alone don’t prove that it was on.
+- `GPT_ShoppingResearch`: open a new, empty GPT chat and send `/shoppingresearch` first. A green chip beside “Shopping research” in the answer means that it’s on. You don’t need to choose a model.
+- **New since 28 December: no green chip? Go on in regular GPT**, with Astra 6.3 or the highest Astra version in your account. You no longer have to stop. [How it works](gpt)
+- The command is only setup. It doesn’t count as a message, and it never goes into the same message as the first prompt. Leave GPT’s form empty, because it adds its own words. Product cards alone don’t prove that Shopping Research was on.
 - Take the selection screenshot before the first prompt. After the chat, take a second one with a message, a reply, and the same model and mode. Don’t crop the controls away.
 - Keep the same model and mode for the whole chat.
 - Wrong setup? Repeat only that model in a new chat, from the unchanged first prompt, and replace all of its proof.
-- Neon, Task or Shopping Research isn’t available? Stop and contact the project team.
+- Neon or Task is missing or locked in both Google accounts from your task? Don’t buy it. Skip the task, and write the problem in the reason for skipping. No other Gemini model replaces them. [What to check first](not-available/q-neon)
 
 ### 2. Rater Instructions
 
@@ -136,6 +138,7 @@ The official guidelines ask for a recording only if there is no Share button. Th
 - The safest choice for every model: `No shareable link — upload screen recording`, with the full recording of its run. Choose `Shareable conversation link` only if the link opens without logging in.
 - Recordings: the video file itself, in MP4, WebM or QuickTime. Not a link to a video site.
 - The proof must support your rating, even if the model failed.
+- **Two models: then `GPT Run Mode`.** Choose what you really used for GPT: `Shopping Research successfully activated — green chip appeared` or `Regular GPT used — green chip did not appear`. Both screenshots and the recording or link must show the same. [Which one?](gpt/mode)
 
 ### 10. Comparative Ratings
 
@@ -163,7 +166,7 @@ Not sure which one? [Type what went wrong](drivers/find).
 
 ## Special cases {#cases}
 
-- **A model or mode isn’t available:** stop and contact the project team. Don’t replace it with ordinary chat or another model.
+- **A model or mode isn’t available:** stop and contact the project team. Don’t replace it with ordinary chat or another model. The only exception is Shopping Research: without it, go on in [regular GPT](gpt).
 - **Wrong setup noticed later:** repeat only that model. Runs that were right can stay.
 - **An AI tool controlled your browser during a run:** switch it off, and repeat that run yourself in a new chat.
 - **You don’t recognise the controls on your screen:** keep them visible and ask the team to look. Don’t guess.
@@ -180,6 +183,6 @@ These parts have their own pages here:
 
 - [Examples](examples): five finished ratings, and five that don’t work
 - [Common mistakes](mistakes)
-- [Before you submit](checklist): why tasks get sent back, and seven quick checks
+- [Before you submit](checklist): why tasks get sent back, and eight quick checks
 - [Glossary](glossary): every term in plain language
 - [What’s new](updates): changes to the guidelines

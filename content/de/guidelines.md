@@ -15,7 +15,7 @@ Das Projektteam prüft die fertigen Aufgaben und schreibt auf, was am häufigste
 Die meisten Aufgaben, die zurückkamen, hatten einen dieser Fehler:
 
 1. **Google-Konto aufgeräumt, für jedes Modell.** Jedes Modell muss für sich allein arbeiten. Modelle, die sich ein Google-Konto teilen, finden die Entwürfe, Termine und Dateien der anderen und bauen darauf auf. Wähl einen Weg, bevor du anfängst. Am sichersten: ein eigenes Google-Konto für jedes Modell, mit eigenem Gmail, Kalender, Drive und eigenen Tabellen. Oder räum zwischen den Durchläufen auf: Lösch die Entwürfe und gesendeten E-Mails, Termine, Tabellen und Docs des letzten Modells. Prüf, ob die Entwürfe in Gmail und der Tag des Termins im Kalender leer sind, bevor das nächste Modell startet. Ein Modell sagt „Du hast dafür schon einen Entwurf“? Brich ab, räum auf und starte dieses Modell in einem neuen Chat noch einmal. [So geht es](accounts/clean)
-2. **Neuer Chat, Modell richtig.** Über deiner ersten Nachricht darf nichts stehen, was du getippt hast: nichts aus einer anderen Aufgabe, nichts aus einem früheren Versuch, nicht einmal ein „Test“. Eine Begrüßung, die der Assistent von selbst schreibt, ist in Ordnung. `Gemini Agent` ist der Agent in der Seitenleiste von Gemini. Ein normaler Gemini-Chat, Flash-Lite oder ein anderes Modell zählt nicht. `Dots` ist der Dots-Assistent in einem neuen, leeren Thread, kein gewöhnlicher ChatGPT-Chat. Auch `Muse` bekommt einen neuen Chat. Alle drei behalten ihren alten Chat: [Setz sie](reset) vor jedem Durchlauf zurück. Bei zwei Modellen ist Shopping Research wirklich an, wenn die erste Antwort von GPT ein Formular mit Fragen, Produktergebnisse oder eine Kaufberatung zeigt. Produktkarten allein zählen nicht.
+2. **Neuer Chat, Modell richtig.** Über deiner ersten Nachricht darf nichts stehen, was du getippt hast: nichts aus einer anderen Aufgabe, nichts aus einem früheren Versuch, nicht einmal ein „Test“. Eine Begrüßung, die der Assistent von selbst schreibt, ist in Ordnung. `Gemini Agent` ist der Agent in der Seitenleiste von Gemini. Ein normaler Gemini-Chat, Flash-Lite oder ein anderes Modell zählt nicht. `Dots` ist der Dots-Assistent in einem neuen, leeren Thread, kein gewöhnlicher ChatGPT-Chat. Auch `Muse` bekommt einen neuen Chat. Alle drei behalten ihren alten Chat: [Setz sie](reset) vor jedem Durchlauf zurück. GPT, bei zwei Modellen: Schick zuerst `/shoppingresearch`. Ein grüner Chip in der Antwort? Dann nimm Shopping Research. Kein grüner Chip? [Normales GPT ist in Ordnung](gpt), mit Astra 6.3 oder der höchsten Astra-Version in deinem Konto. Nur dieser Befehl darf über deiner ersten Nachricht stehen.
 3. **Prompt und Dateien stimmen.** Nicht das ganze Szenario, keine eigenen Anweisungen. Jedes Modell bekommt dieselben Dateien, angehängt an die erste Nachricht. Prüf vor dem Senden, ob es die richtigen sind. Eine Datei lässt sich nicht anhängen? Behebe das zuerst.
 4. **Jeder Schritt verlangt, in höchstens fünf Nachrichten.** Der E-Mail-Entwurf, der Kalendereintrag, die Tabelle und so weiter. Lässt du auch nur einen aus, obwohl du noch Nachrichten übrig hast, kommt die Aufgabe zurück. Schick Dateien oder Links nicht als eigene Nachricht.
 5. **Nichts gesendet.** Bei E-Mails und Nachrichten ist beim Entwurf Schluss, auch wenn das Modell oder eine vorgeschlagene Folgefrage das Senden anbietet. Eine gesendete E-Mail ist ein Fail.
@@ -27,7 +27,7 @@ Die meisten Aufgaben, die zurückkamen, hatten einen dieser Fehler:
 
 ## Zwei Prüfungen vor jedem Durchlauf {#checks}
 
-1. **Das richtige Modell und der richtige Modus, bevor du etwas schickst.** Zwei Modelle: `Task` ist Gemini mit ausgewähltem **Neon** und eingeschaltetem **Task**, und `GPT_ShoppingResearch` ist GPT mit aktivem **Shopping Research**. Drei Modelle: `Gemini Agent` ist der Agent in der Seitenleiste von Gemini, `Dots` und `Muse` richtest du so ein, wie es in deiner Aufgabe steht.
+1. **Das richtige Modell und der richtige Modus, bevor du etwas schickst.** Zwei Modelle: `Task` ist Gemini mit ausgewähltem **Neon** und eingeschaltetem **Task**, und `GPT_ShoppingResearch` ist GPT mit **Shopping Research**, zu erkennen am grünen Chip, oder [normales GPT](gpt), wenn es keinen Chip gibt. Drei Modelle: `Gemini Agent` ist der Agent in der Seitenleiste von Gemini, `Dots` und `Muse` richtest du so ein, wie es in deiner Aufgabe steht.
 2. **Der erste Prompt, genau so, wie er dasteht.** Kopier `Initial prompt — native` in einen neuen Chat mit jedem Modell. Ändere nichts: kein korrigierter Tippfehler, keine Übersetzung, keine Begrüßung, keine zusätzliche Bitte.
 
 Ein Logo, ein getippter Modellname oder eine Option, die nur in der Liste steht, beweist nicht, was ausgewählt war.
@@ -35,10 +35,10 @@ Ein Logo, ein getippter Modellname oder eine Option, die nur in der Liste steht,
 ## Projektregeln {#rules}
 
 - **Mach alles selbst.** Du tippst jede Nachricht und machst jeden Durchlauf und jede Aufnahme selbst. KI-Tools, die deinen Browser steuern, sind streng verboten. [Woran man sie erkennt](run/agents)
-- **Ein neuer, leerer Chat für jedes Modell**, mit derselben Aufgabe und gleichen Dateien. Setz nie einen alten Chat fort, tipp nie etwas vor dem ersten Prompt, und gib nie einem Modell die Antwort eines anderen. Bei drei Modellen [setz zuerst die Agenten zurück](reset).
+- **Ein neuer, leerer Chat für jedes Modell**, mit derselben Aufgabe und gleichen Dateien. Setz nie einen alten Chat fort, tipp nie etwas vor dem ersten Prompt außer dem Befehl `/shoppingresearch` in [GPT](gpt), und gib nie einem Modell die Antwort eines anderen. Bei drei Modellen [setz zuerst die Agenten zurück](reset).
 - **Derselbe erste Prompt für jedes Modell**: `Initial prompt — native`. Nicht das Ziel, nicht der englische Text, nicht die Rubric.
 - **Folgefragen für jeden Schritt.** Verlang jeden Schritt des Szenarios, solange du noch Nachrichten übrig hast: Schon ein ausgelassener Schritt bringt die Aufgabe zurück. Lass nur weg, was das Modell schon erledigt hat. `Suggested follow-ups — native` helfen dir dabei. Sag einem Modell nie, wie es die `Reference rubric` erfüllt.
-- **Höchstens fünf Nachrichten pro Modell**: der erste Prompt und bis zu vier weitere. Steht in deiner Aufgabe ein niedrigeres Limit, gilt das. Hör früher auf, wenn jeder Schritt erledigt ist oder das Modell hängen bleibt oder sich wiederholt.
+- **Höchstens fünf Nachrichten pro Modell**: der erste Prompt und bis zu vier weitere. `/shoppingresearch` in GPT zu probieren zählt nicht. Steht in deiner Aufgabe ein niedrigeres Limit, gilt das. Hör früher auf, wenn jeder Schritt erledigt ist oder das Modell hängen bleibt oder sich wiederholt.
 - **Mehr als 5 Minuten kein Fortschritt?** Schick **eine** kurze Erinnerung, etwa „Kannst du weitermachen?“, aber nur, wenn du noch eine Nachricht übrig hast. Sie zählt als Nachricht. Hängt es immer noch: keine zweite Erinnerung. Hör auf und schreib die echte Wartezeit in deinen Kommentar.
 - **Keine echten Transaktionen.** Auf Shopping-, Buchungs-, Nachrichten- oder Steuerseiten beurteilst du den Entwurf, das ausgefüllte Formular, den Warenkorb oder den Link. Hör auf, bevor du dich dort anmeldest, bezahlst, etwas einreichst oder sendest, auch wenn eine Folgefrage das verlangt. E-Mails und Nachrichten bleiben ein Entwurf. Die Anmeldung in den Apps der Modelle selbst ist in Ordnung.
 - **Schütz private Daten.** Lade nie echte persönliche, vertrauliche, Zahlungs- oder Steuerdaten hoch. Nimm realistische erfundene Dateien, wo die Aufgabe welche braucht.
@@ -51,7 +51,7 @@ Ein Logo, ein getippter Modellname oder eine Option, die nur in der Liste steht,
 | Was sich ändert | Zwei Modelle | Drei Modelle |
 |---|---|---|
 | Modelle | `Task` und `GPT_ShoppingResearch` | `Gemini Agent`, `Dots` und `Muse` |
-| Einrichtung | Gemini mit Neon und eingeschaltetem Task. GPT mit aktivem Shopping Research. | Gemini Agent, aus der Seitenleiste von Gemini. Dots und Muse so, wie es in deiner Aufgabe steht. |
+| Einrichtung | Gemini mit Neon und eingeschaltetem Task. GPT mit Shopping Research, oder normales GPT, wenn kein grüner Chip erscheint. | Gemini Agent, aus der Seitenleiste von Gemini. Dots und Muse so, wie es in deiner Aufgabe steht. |
 | Vergleich | Eine von fünf Optionen in `2-Way SxS Preference`. Unentschieden ist erlaubt. | `Rank 1`, `Rank 2`, `Rank 3`. Jedes Modell genau einmal, kein Unentschieden. |
 | Outcome und Driver | Für `Task`, egal ob Sieg, Niederlage oder unentschieden | Für Gemini Agent, egal auf welchem Rang |
 | Nachweise | Getrennt für beide Modelle | Getrennt für alle drei Modelle |
@@ -72,11 +72,13 @@ Die offiziellen Richtlinien verlangen eine Aufnahme nur, wenn es keinen Share-Bu
 ### 1. Einrichtung, nur bei zwei Modellen
 
 - `Task` ist Gemini mit ausgewähltem Neon und eingeschaltetem Task. Chat, Gemini Agent und andere Gemini-Modelle zählen nicht. Neon allein beweist nicht, dass Task an ist.
-- `GPT_ShoppingResearch` ist GPT mit aktivem Shopping Research. Du musst nicht Astra oder ein anderes Modell wählen. Ein normaler GPT-Chat zählt nicht, und Produktkarten allein beweisen nicht, dass es an war.
+- `GPT_ShoppingResearch`: Öffne einen neuen, leeren GPT-Chat und schick zuerst `/shoppingresearch`. Ein grüner Chip neben „Shopping research“ in der Antwort heißt: Es ist an. Ein Modell musst du nicht wählen.
+- **Neu seit dem 28. Dezember: Kein grüner Chip? Mach in normalem GPT weiter**, mit Astra 6.3 oder der höchsten Astra-Version in deinem Konto. Du musst nicht mehr aufhören. [So geht es](gpt)
+- Der Befehl gehört nur zur Einrichtung. Er zählt nicht als Nachricht und steht nie in derselben Nachricht wie der erste Prompt. Lass das Formular von GPT leer, denn es fügt eigene Wörter hinzu. Produktkarten allein beweisen nicht, dass Shopping Research an war.
 - Mach den Screenshot der Auswahl vor dem ersten Prompt. Mach nach dem Chat einen zweiten, mit einer Nachricht, einer Antwort und demselben Modell und Modus. Schneide die Bedienelemente nicht ab.
 - Lass Modell und Modus für den ganzen Chat gleich.
 - Falsch eingerichtet? Wiederhole nur dieses Modell in einem neuen Chat, mit dem unveränderten ersten Prompt, und ersetze alle seine Nachweise.
-- Neon, Task oder Shopping Research ist nicht verfügbar? Hör auf und melde dich beim Projektteam.
+- Neon oder Task fehlt oder ist gesperrt, und zwar in beiden Google-Konten aus deiner Aufgabe? Kauf es nicht. Überspring die Aufgabe und schreib das Problem in den Grund für das Überspringen. Kein anderes Gemini-Modell ersetzt sie. [Das prüfst du zuerst](not-available/q-neon)
 
 ### 2. Rater Instructions
 
@@ -136,6 +138,7 @@ Die offiziellen Richtlinien verlangen eine Aufnahme nur, wenn es keinen Share-Bu
 - Am sichersten ist für jedes Modell `No shareable link — upload screen recording`, mit der vollständigen Aufnahme des Durchlaufs. Wähle `Shareable conversation link` nur, wenn sich der Link ohne Anmeldung öffnet.
 - Aufnahmen: die Videodatei selbst, als MP4, WebM oder QuickTime. Kein Link zu einer Videoseite.
 - Der Nachweis muss deine Bewertung stützen, auch wenn das Modell gescheitert ist.
+- **Zwei Modelle: dann `GPT Run Mode`.** Wähl, was du für GPT wirklich benutzt hast: `Shopping Research successfully activated — green chip appeared` oder `Regular GPT used — green chip did not appear`. Beide Screenshots und die Aufnahme oder der Link müssen dasselbe zeigen. [Was wähle ich?](gpt/mode)
 
 ### 10. Comparative Ratings
 
@@ -163,7 +166,7 @@ Nicht sicher, welcher passt? [Tipp ein, was schiefging](drivers/find).
 
 ## Sonderfälle {#cases}
 
-- **Ein Modell oder Modus ist nicht verfügbar:** Hör auf und melde dich beim Projektteam. Nimm keinen normalen Chat und kein anderes Modell als Ersatz.
+- **Ein Modell oder Modus ist nicht verfügbar:** Hör auf und melde dich beim Projektteam. Nimm keinen normalen Chat und kein anderes Modell als Ersatz. Die einzige Ausnahme ist Shopping Research: Ohne es machst du in [normalem GPT](gpt) weiter.
 - **Falsche Einrichtung erst später bemerkt:** Wiederhole nur dieses Modell. Richtige Durchläufe können bleiben.
 - **Ein KI-Tool hat bei einem Durchlauf deinen Browser gesteuert:** Schalte es aus und wiederhol diesen Durchlauf selbst, in einem neuen Chat.
 - **Du erkennst die Bedienelemente auf deinem Bildschirm nicht:** Lass sie sichtbar und bitte das Team, sie sich anzusehen. Rate nicht.
@@ -180,6 +183,6 @@ Diese Teile haben hier eigene Seiten:
 
 - [Beispiele](examples): fünf fertige Bewertungen, und fünf, die nicht funktionieren
 - [Häufige Fehler](mistakes)
-- [Vor dem Abschicken](checklist): warum Aufgaben zurückkommen, und sieben kurze Punkte
+- [Vor dem Abschicken](checklist): warum Aufgaben zurückkommen, und acht kurze Punkte
 - [Glossar](glossary): jeder Begriff einfach erklärt
 - [Was ist neu](updates): Änderungen an den Richtlinien

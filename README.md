@@ -9,7 +9,7 @@ It is based on the Beekeeper Hub, with the same sections in the same order.
 | Version | File | For |
 |---|---|---|
 | Website | `dist/index.html` with `dist/media/` | GitHub Pages or any web server |
-| One file | `dist/honeycomb-hub.html` (about 14 MB) | Sending around. Pictures and videos are inside. |
+| One file | `dist/honeycomb-hub.html` (about 16 MB) | Sending around. Pictures and videos are inside. |
 | Claude preview | `dist/claude/` | A private preview as a Claude artifact |
 
 ```bash
@@ -39,12 +39,12 @@ English holds the whole structure. German and Korean hold the same shape with on
 | What | Where |
 |---|---|
 | Text of a page | `content/en/pages.mjs`, then the same place in `content/de` and `content/ko` |
-| The task, step by step | `content/<lang>/task.mjs` |
+| The task, step by step | `content/<lang>/task.mjs`. What a step adds for one kind of task only stands in it under `two` or `three`. |
 | Self-help answers | `content/<lang>/faq.mjs`. An answer's id is its link, so never rename it. |
 | Full guidelines | `content/<lang>/guidelines.md` |
 | Links, the order of pages, the feedback form | `content/site.json` |
 | The QM team's working hours | `qms` in `content/site.json`, once for all languages, in the time zone the team posts them in. The page shows them on each visitor's own clock (`src/hours.js`, `src/qm.js`). |
-| The messages that pop up when the hub is opened | `notice` in `content/site.json`, words in `content/<lang>/notice.mjs`. Each message has its own switch. **Set its `on` to `false`** and the message goes, with its reminders on the pages. All off: nothing pops up. **Problem fixed?** With `fixed: true` it turns into good news, in green, and with `until` it goes by itself after that day. `page` is where the big button leads. They show in the order they stand there. A message with a `list` shows the numbered points of that page, each with a link to it. `strict` is for a rule nobody may break: it's shown in red. `icon` puts a sign before the title. |
+| The messages that pop up when the hub is opened | `notice` in `content/site.json`, words in `content/<lang>/notice.mjs`. Each message has its own switch. **Set its `on` to `false`** and the message goes, with its reminders on the pages. All off: nothing pops up. **Problem fixed?** With `fixed: true` it turns into good news, in green, and with `until` it goes by itself after that day. `page` is where the big button leads. They show in the order they stand there. A message with a `list` shows the numbered points of that page, each with a link to it. `strict` is for a rule nobody may break: it's shown in red. `icon` puts a sign before the title, `mock` a drawing beside the text. **Tasks with two models switched off again?** Set `two-models` to `true`: the hub then says so and shows the other kind first. |
 | Why tasks get sent back: the rule and the eight points | the first list on the page `checklist` in `content/<lang>/pages.mjs`. The pop-up and the page Common mistakes take the titles from there. `rule: true` puts a point above the numbers, in red, and `sub` holds short points under a text. The full guidelines repeat them under `{#reviews}`; the tests compare the titles. |
 | The new address of a page or part that moved | `moved` in `content/site.json`: old address, new address. Links that people already shared keep working. |
 | The red holiday note | `season` in `content/site.json`: first and last day. It goes by itself. |
@@ -74,6 +74,18 @@ WALKTHROUGH="/path/to/recording.mp4" node scripts/clips.mjs
 
 ```bash
 WALKTHROUGH="/path/to/recording.mp4" node scripts/stills.mjs
+```
+
+**The guide clips** (GPT with the green chip, and without it) need no recording. They are the hub's own drawings in motion, without sound. Their subtitles and lengths are in `content/clips.mjs` → `GUIDES`, their scenes in `scripts/guides.mjs`. To film them again (needs ffmpeg and Playwright):
+
+```bash
+node scripts/guides.mjs
+```
+
+The same clips with the subtitles in the picture, to post or send around (`en`, `de` or `ko`):
+
+```bash
+node scripts/guides.mjs --words en --out /path/to/folder
 ```
 
 The screenshots that were uploaded while recording are covered too: small drawn ones stand in for them, also while the page scrolls (`thumbs` in `content/clips.mjs`).

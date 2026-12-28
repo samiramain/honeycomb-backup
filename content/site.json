@@ -1,6 +1,6 @@
 {
   "name": "Honeycomb Hub",
-  "updated": "2026-12-27",
+  "updated": "2026-12-28",
   "url": "https://jp-999.github.io/honeycomb/",
   "credit": "Taha H",
   "links": {
@@ -15,7 +15,7 @@
     { "id": "home", "icon": "home", "pages": ["home"] },
     { "id": "onboarding", "icon": "flag", "pages": ["onboarding", "dashboard", "community", "war-room", "qm-team", "accounts", "questions", "first-task"] },
     { "id": "start", "icon": "rocket", "pages": ["start", "videos", "updates"] },
-    { "id": "task", "icon": "task", "pages": ["task", "gemini-agent", "reset", "run", "record", "proof", "splitter"] },
+    { "id": "task", "icon": "task", "pages": ["task", "gpt", "gemini-agent", "reset", "run", "record", "proof", "splitter"] },
     { "id": "rate", "icon": "star", "pages": ["compare", "outcome", "drivers", "comment"] },
     { "id": "quality", "icon": "check", "pages": ["rating-check", "mistakes", "checklist", "examples"] },
     { "id": "troubleshooting", "icon": "tool", "pages": ["troubleshooting", "not-available", "wrong-setup"] },
@@ -24,6 +24,7 @@
   "moved": { "no-share-link": "record", "checklist/nine": "checklist/reasons", "checklist/mode": "checklist/chat" },
   "wide": ["home", "onboarding", "qm-team", "videos", "task", "rating-check"],
   "clips": ["overview", "accounts", "evidence", "scenario", "files", "setup", "selection", "conversation", "link", "ratings"],
+  "guides": ["gpt-chip", "gpt-regular"],
   "shots": {},
   "qms": {
     "about": "The QM team's working hours, Monday to Friday, as the team posts them: on a 24-hour clock, in the time zone below. The page QM team shows them on each visitor's own clock. hours: [] means not posted yet. holidays: false on a person means not on holidays; days are the holidays that count for them, month and day.",
@@ -46,10 +47,14 @@
     "from": "2026-12-20", "to": "2027-01-03"
   },
   "notice": {
-    "about": "Messages for everyone. They pop up together, every time the hub is opened. Each one has its own switch: set its on to false, and the message goes, with every reminder on the pages and in the answers below. When all are off, nothing pops up. until: the last day of a message that goes by itself. date: the day of the last change. page: where the big button leads. pages: a page, a step of the task (task/rating) or a question (questions/q-blocked); task/two is the task guide for two models. list: a page with numbered points, and the message shows their titles. strict: a rule nobody may break, in red. icon: a sign before the title. fixed: a problem that is solved, in green, and more: where its link leads. thread: the team's newest post about it, post: an earlier one. off: this kind of task is switched off, so the hub shows the other kind to everyone who has not chosen one. Their words: content/<lang>/notice.mjs, under the same id. They are never in the one-file version, because copies that were sent around could not take them back.",
-    "date": "2026-12-27",
+    "about": "Messages for everyone. They pop up together, every time the hub is opened. Each one has its own switch: set its on to false, and the message goes, with every reminder on the pages and in the answers below. When all are off, nothing pops up. until: the last day of a message that goes by itself. date: the day of the last change. page: where the big button leads. pages: a page, a step of the task (task/rating) or a question (questions/q-blocked); task/two is the task guide for two models. list: a page with numbered points, and the message shows their titles. strict: a rule nobody may break, in red. icon: a sign before the title. mock: a drawing beside the text (src/mocks.js). fixed: a problem that is solved, in green. more: where its link leads. thread: the team's post about it. off: this kind of task is switched off, so the hub shows the other kind to everyone who has not chosen one; two-models is ready for that, and off right now. Their words: content/<lang>/notice.mjs, under the same id. They are never in the one-file version, because copies that were sent around could not take them back.",
+    "date": "2026-12-28",
     "page": "checklist",
     "items": [
+      {
+        "id": "gpt-mode", "on": true, "icon": "sparkle", "mock": "chips",
+        "pages": [], "answers": []
+      },
       {
         "id": "ai-tools", "on": true, "strict": true,
         "pages": [], "answers": []
@@ -67,9 +72,8 @@
         "pages": ["rating-check", "task/rating", "questions/q-blocked"], "answers": []
       },
       {
-        "id": "two-models", "on": true, "off": "two", "thread": "https://community.outlier.ai/t/about-shopping-research-gas-fail/2993857", "post": "https://community.outlier.ai/t/gemini-neon-shopping-research/2993681",
-        "pictures": ["gpt-text-1", "gpt-text-2", "gpt-text-3"],
-        "pages": ["not-available", "task/two", "questions/q-no-tasks"], "answers": ["neon-missing", "shopping-on", "shopping-fails", "no-tasks"]
+        "id": "two-models", "on": false, "off": "two", "more": "not-available/q-neon", "thread": "https://community.outlier.ai/t/about-shopping-research-gas-fail/2993857",
+        "pages": ["task/two", "questions/q-no-tasks"], "answers": ["no-tasks"]
       }
     ]
   },

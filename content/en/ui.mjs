@@ -29,7 +29,7 @@ export default {
   type: { label: 'How many models does your task compare?', two: 'Two models', three: 'Three models' },
   share: { no: 'Never this: the address at the top opens only for you.', yes: 'This: the link the Share button makes.' },
   shared: { one: 'One Google account', own: 'Account {n}', draft: 'Draft', event: 'Event', no: 'Muse finds what Dots made, and changes it instead of making its own.', yes: 'Every model has its own account, and makes its own draft and event.' },
-  reset: { empty: 'The chat is empty' },
+  reset: { empty: 'The chat is empty' }, gpt: { none: 'No green chip' },
   turns: { first: 'The first prompt', mid: 'Follow-up', last: 'Last one', stop: 'No sixth message' },
   foot: 'Updated {d}', footRule: 'The official guidelines are the source of truth.', footOpen: 'Open them', footFb: 'Something unclear? Tell us', footBy: 'Made by {n}',
   helpful: { q: 'Was this page helpful?', where: 'Sent to the Honeycomb team through Google Forms.', yes: 'Yes', no: 'Not really', more: 'What was missing? (no names or IDs)', send: 'Send', thanks: 'Thank you!', fail: 'That didn’t go through. Please try again.' },

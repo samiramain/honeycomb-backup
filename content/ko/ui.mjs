@@ -29,7 +29,7 @@ export default {
   type: { label: '작업에서 모델을 몇 개 비교하나요?', two: '두 모델', three: '세 모델' },
   share: { no: '이것은 안 됩니다. 브라우저 위쪽 주소는 본인에게만 열립니다.', yes: '이것을 쓰세요. Share 버튼이 만들어 주는 링크입니다.' },
   shared: { one: 'Google 계정 하나', own: '계정 {n}', draft: '초안', event: '일정', no: 'Muse가 Dots의 작업물을 찾아서, 직접 만들지 않고 그것을 고칩니다.', yes: '모델마다 계정이 따로 있어서, 각자 초안과 일정을 만듭니다.' },
-  reset: { empty: '대화가 비어 있습니다' },
+  reset: { empty: '대화가 비어 있습니다' }, gpt: { none: '초록색 칩 없음' },
   turns: { first: '첫 프롬프트', mid: '후속 질문', last: '마지막', stop: '여섯 번째는 없음' },
   foot: '업데이트: {d}', footRule: '기준은 언제나 공식 가이드라인입니다.', footOpen: '가이드라인 열기', footFb: '잘 이해되지 않는 부분이 있나요? 알려 주세요', footBy: '만든 사람: {n}',
   helpful: { q: '이 페이지가 도움이 되었나요?', where: 'Honeycomb 팀의 Google 설문지로 전송됩니다.', yes: '네', no: '아니요', more: '무엇이 부족했나요? (이름이나 ID는 쓰지 마세요)', send: '보내기', thanks: '고맙습니다!', fail: '보내지 못했습니다. 다시 시도해 주세요.' },

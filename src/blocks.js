@@ -30,6 +30,8 @@
       <button type="button" class="vplay" data-play><span class="vp-ic">${HC.art.hex(I('play', 18))}</span><b>${HC.te('watch')}</b><i>${mmss(c.seconds)}</i></button></div>
       <p class="vcap" hidden></p>${o && o.bare && !c.note ? '' : `<figcaption>${o && o.bare ? '' : `<b>${esc(c.title)}</b>`}${c.note ? `<span>${rich(c.note)}</span>` : ''}</figcaption>`}</figure>`;
   };
+  /* The guide clips, side by side, each with its title. */
+  HC.guides = (ids) => `<div class="pics gds">${ids.map((id) => HC.video(id)).join('')}</div>`;
   HC.playClip = (fig, o) => {
     const v = HC.$('video', fig), id = fig.getAttribute('data-clip'), c = HC.clip(id), cap = HC.$('.vcap', fig), btn = HC.$('.vplay', fig);
     if (!v || !c) return null;
@@ -157,7 +159,7 @@
     text: (b) => `<p class="lead">${rich(b.text)}</p>`,
     nums: (b) => nums(b.items), list: (b) => `<ul class="ticks${b.tone ? ' ' + b.tone : ''}">${b.items.map((x) => `<li>${I(b.tone === 'no' ? 'no' : 'ok', 18)}<span>${rich(x)}</span></li>`).join('')}</ul>`,
     dd, table, callout: HC.callout, copy: copyBox, qa: (b) => qa(b.items), checks,
-    picture: (b) => HC.picture(b), pictures: (b) => `<div class="pics">${pictures(b.items)}</div>`, media: (b) => HC.media(b.picture, b.clip), clip: (b) => HC.video(b.clip, b),
+    picture: (b) => HC.picture(b), pictures: (b) => `<div class="pics">${pictures(b.items)}</div>`, media: (b) => HC.media(b.picture, b.clip), clip: (b) => HC.video(b.clip, b), clips: (b) => HC.guides(b.clips),
     cards: (b) => `<div class="cards c${b.cols || Math.min(3, b.items.length)}">${b.items.map((x) => { const inner = `<span class="cd-ic">${x.n ? HC.art.hex(x.n) : HC.art.hex(I(x.icon, 19), 'soft')}</span><span><b>${rich(x.t)}</b><small>${rich(x.d)}</small></span>`; return x.route ? `<a class="card" href="#${esc(x.route)}">${inner}</a>` : x.act === 'tour' ? `<button type="button" class="card" data-tour>${inner}</button>` : `<div class="card">${inner}</div>`; }).join('')}</div>`,
     links: (b) => HC.links(b.items),
     ladder: (b) => `<ol class="ladder">${b.items.map((x, i) => `<li>${HC.art.hex(i + 1)}<div><b>${rich(x.t)}</b><p>${rich(x.d)}</p></div></li>`).join('')}</ol>`,
