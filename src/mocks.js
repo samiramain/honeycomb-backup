@@ -24,11 +24,32 @@
         ${agent ? '' : taskOn(m ? 2 : 0)}</div>`, o.shot);
   }
 
-  /* GPT with Shopping Research on. The command is typed, then the active control appears: that control is the proof. */
+  /* GPT, with Shopping Research or without it. The command goes out as a message, and GPT's answer shows which one it is: a green
+     chip beside the words "Shopping research" and a form, or only a text (who: 'regular'), and then an Astra model is chosen.
+     The two drawings show that moment. The guide clips (scripts/guides.mjs) film all of it: o.now is what is there right then:
+     { hello, said: [[kind, words], …], typed, model, menu }. */
+  const chip = (word) => `<span class="gp-chip">${I('ok', 14)}${word}</span>`, noChip = () => `<span class="gp-none">${I('x', 13)}${esc(HC.D.ui.gpt.none)}</span>`;
+  const top = (t, end, ic) => `<p class="gp-h">${ic ? I('bag', 17) : ''}<b>${t}</b><span>${end}</span></p>`, line = (w) => `<s style="width:${w}%"></s>`;
+  const SAID = {
+    me: (t) => `<p class="gp-me">${esc(t)}</p>`, wait: () => '<p class="gp-wait"><i></i></p>',
+    form: (t, m) => `<div class="gp-card">${top('Shopping research', chip('Ready') + m, true)}<div class="gp-f"><span>What are you shopping for?</span><i>Describe a product or something you want to buy…</i><span>Budget</span><p><b><u></u>Under €50</b><b><u></u>€50–€150</b><b><u class="on"></u>Flexible</b></p></div></div>`,
+    text: (t, m) => `<div class="gp-ai">${top('Shopping research', noChip() + m)}<p>What are you looking to buy? Tell me your budget and what matters most to you, and I can compare products and prices.</p></div>`,
+    found: (t) => `<div class="gp-card">${top(esc(t), chip('Active'), true)}<div class="gp-l">${line(92)}${line(74)}${line(83)}</div></div>`, reply: () => `<div class="gp-ai gp-l">${line(94)}${line(81)}${line(88)}${line(46)}</div>`
+  };
   function gpt(o) {
-    const m = o.marks !== false;
-    return win('gpt', bar('chatgpt.com'), `<div class="gp-stage"><p class="gp-hi">What can I help with?</p>
-        <div class="gp-box"><span class="gp-type"><b>/shoppingresearch</b></span><span class="gp-ask">Ask anything</span><div class="gp-row"><i>+</i><span class="gp-chip">${I('store', 13)} Shopping research${m ? mk(1) : ''}</span></div></div></div>`);
+    const reg = o.who === 'regular', m = (n) => (o.marks !== false && !o.now ? mk(n) : ''), x = o.now || { said: [['me', '/shoppingresearch'], [reg ? 'text' : 'form']], model: reg ? 'Astra 6.3' : 'Instant' };
+    return win('gpt sr' + (x.hello ? ' new' : ''), bar('chatgpt.com'), `<div class="gp-c">${x.hello ? '<p class="gp-hi">What can I help with?</p>' : (x.said || []).map(([k, t]) => SAID[k](t, m(1))).join('')}</div>
+      <div class="gp-box${x.typed && x.typed.length > 40 ? ' long' : ''}"><i class="gp-p">+</i><span class="${x.typed ? 'gp-in' : 'gp-ask'}">${x.typed ? esc(x.typed) : 'Ask ChatGPT'}</span><b class="gp-m">${x.model}${reg ? m(2) : ''}</b>${I('mic', 17)}<i class="gp-go${x.typed ? ' on' : ''}">${I('arrow', 15)}</i>${x.menu ? `<span class="gp-menu"><b>Astra 6.3</b>${line(58)}${line(44)}</span>` : ''}</div>`);
+  }
+
+  /* What to look for, on its own: the first line of both answers. */
+  const chips = () => `<div class="mock chp"><div class="gp-card">${top('Shopping research', chip('Ready'), true)}</div><div class="gp-card">${top('Shopping research', noChip())}</div></div>`;
+
+  /* The field GPT Run Mode, in tasks with two models: what GPT's answer showed, and the option that goes with it. o.on: the one that
+     is chosen, 1 or 2. */
+  function runmode(o) {
+    const row = (see, say, n) => `<div class="rm-r">${see}<i>${I('arrow', 16)}</i><span class="rm-o${o.on === n ? ' on' : ''}"><u></u><b>${say}</b></span></div>`;
+    return win('tp rm', '', `<div class="tp-h"><b>GPT Run Mode</b></div><div class="tp-b">${row(chip('Ready'), 'Shopping Research successfully activated — green chip appeared', 1)}${row(noChip(), 'Regular GPT used — green chip did not appear', 2)}</div>`);
   }
 
   /* The task's Demo Account Login page, with made-up dots where the logins are. */
@@ -118,8 +139,8 @@
     return `<div class="mock dsh"><b>Outlier</b><nav>${['Home', 'Marketplace', 'Earnings', 'Missions', 'Quality', 'Playground'].map((x) => `<span${on[x] ? ' class="on"' : ''}>${x}${mk(on[x])}</span>`).join('')}</nav><span class="dsh-me">${I('users', 16)}${mk(5)}</span></div>`;
   }
 
-  const KINDS = { gemini, gpt, accounts, scenario, chat, share, shared, reset, takeover, flag, turns, dash };
-  /* "reset:dots" is the drawing reset with who: dots. */
+  const KINDS = { gemini, gpt, chips, runmode, accounts, scenario, chat, share, shared, reset, takeover, flag, turns, dash };
+  /* "reset:dots" is the drawing reset with who: dots, "gpt:regular" is GPT without the chip. */
   HC.mock = (name, o) => { const [kind, who] = String(name).split(':'); return KINDS[kind] ? KINDS[kind](who ? Object.assign({ who }, o) : o || {}) : ''; };
   HC.mockKinds = Object.keys(KINDS);
 })(window);

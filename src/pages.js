@@ -12,7 +12,7 @@
   const arrow = (n) => I('arrow', n || 16);
 
   /* ---------- every place in the hub, for the search and for the names on buttons ---------- */
-  const SKIP = new Set(['kind', 'id', 'icon', 'tone', 'mock', 'shot', 'mode', 'alt', 'key', 'route', 'link', 'links', 'clip', 'clip2', 'cols', 'type', 'date', 'nodes', 'start', 'pick', 'n', 'act', 'list']);
+  const SKIP = new Set(['kind', 'id', 'icon', 'tone', 'mock', 'shot', 'mode', 'alt', 'key', 'route', 'link', 'links', 'clip', 'clip2', 'clips', 'cols', 'type', 'date', 'nodes', 'start', 'pick', 'n', 'act', 'list']);
   const words = (x) => (typeof x === 'string' ? HC.plain(x) : Array.isArray(x) ? x.map(words).join(' ') : x && typeof x === 'object' ? Object.keys(x).filter((k) => !SKIP.has(k)).map((k) => words(x[k])).join(' ') : '');
   const flat = (list) => (list || []).reduce((a, b) => a.concat(b, b.kind === 'byType' ? flat(b.two.concat(b.three)) : []), []);
   HC.places = () => {
@@ -22,8 +22,8 @@
       add(id, name, sec(id), [p.summary, p.nav, id === 'home' ? [p.hero.p, p.how.items] : bl.filter((b) => !(b.id && b.title)), id === 'glossary' ? p.items : '', id === 'qm-team' ? HC.site.qms.team.map((q) => '@' + q.name) : '', id === 'examples' ? [p.good, p.bad] : '']);
       bl.forEach((b) => { if (b.id && b.title) add(`${id}/${b.id}`, b.title, name, b.kind === 'finder' ? p.drivers : b.num ? '' : b); if (b.num) b.items.forEach((x) => add(`${id}/${x.id}`, x.t, name, [x.text, x.sub])); if (b.kind === 'qa') b.items.forEach((q) => add(`${id}/q-${q.id}`, q.q, name, [q.a, q.steps])); });
       if (p.helper) add(id, p.helper.title, name, [p.helper.intro]);
-      if (id === 'task') [...new Set(T.two.concat(T.three))].forEach((k) => { const s = T.steps[k]; add('task/' + k, s.title, name, [s.name, s.do, s.note, s.more]); });
-      if (id === 'videos') HC.site.clipOrder.forEach((k) => add('videos/' + k, HC.clip(k).title, name, ''));
+      if (id === 'task') [...new Set(T.two.concat(T.three))].forEach((k) => { const s = T.steps[k]; add('task/' + k, s.title, name, [s.name, s.do, s.note, s.more, s.two, s.three]); });
+      if (id === 'videos') HC.site.clipOrder.concat(HC.site.guides).forEach((k) => add('videos/' + k, HC.clip(k).title, name, ''));
       if (id === 'updates' || id === 'start') p.items.forEach((x) => add(id, x.t, name, x.d));
       if (id === 'guidelines') HC.D.guidelines.toc.forEach((g) => add('guidelines/' + g.id, g.t, name, g.x));
     });
@@ -107,7 +107,8 @@
   /* ---------- Videos: one player, ten clips, one after another ---------- */
   R.videos = (p) => {
     const at = Math.min(clips().length - 1, S.pos.clip || 0), total = clips().reduce((n, id) => n + HC.site.clips[id].seconds, 0);
-    return `${head('videos')}${HC.callout(p.note)}<div class="plist"><div class="pl-v"></div><div><p class="pl-t"><b>${HC.te('clipCount', { n: clips().length })}</b><span>${HC.mmss(total)}</span></p><ol class="pl-l">${clips().map((id, i) => `<li><button type="button" data-clip-at="${i}"${i === at ? ' aria-current="true"' : ''} class="${S.pos['saw:' + id] ? 'seen' : ''}">${A.hex(i + 1)}<span>${esc(HC.clip(id).title)}</span><i>${HC.mmss(HC.site.clips[id].seconds)}</i></button></li>`).join('')}</ol></div></div>`;
+    return `${head('videos')}${HC.callout(p.note)}<div class="plist"><div class="pl-v"></div><div><p class="pl-t"><b>${HC.te('clipCount', { n: clips().length })}</b><span>${HC.mmss(total)}</span></p><ol class="pl-l">${clips().map((id, i) => `<li><button type="button" data-clip-at="${i}"${i === at ? ' aria-current="true"' : ''} class="${S.pos['saw:' + id] ? 'seen' : ''}">${A.hex(i + 1)}<span>${esc(HC.clip(id).title)}</span><i>${HC.mmss(HC.site.clips[id].seconds)}</i></button></li>`).join('')}</ol></div></div>
+      <section class="blk" id="guides"><h2>${rich(p.guides.t)}</h2><p>${rich(p.guides.d)}</p>${HC.guides(HC.site.guides)}</section>`;
   };
   M.videos = (host, p, anchor) => {
     const box = HC.$('.pl-v', host);
@@ -122,26 +123,29 @@
     };
     host.addEventListener('click', (e) => { const b = e.target.closest('[data-clip-at]'); if (!b) return; show(+b.getAttribute('data-clip-at'), true); const r = box.getBoundingClientRect(); if (r.top < 60) box.scrollIntoView({ block: 'start', behavior: HC.reduced() ? 'auto' : 'smooth' }); });
     const want = clips().indexOf(anchor); show(want >= 0 ? want : Math.min(clips().length - 1, S.pos.clip || 0), false);
+    const g = anchor === 'guides' ? HC.$('#guides', host) : HC.site.guides.indexOf(anchor) >= 0 ? HC.$(`#guides [data-clip="${anchor}"]`, host) : null; if (g) root.requestAnimationFrame(() => g.scrollIntoView({ block: 'start' }));
   };
 
   /* ---------- What's new ---------- */
   R.updates = (p) => `${head('updates')}<ol class="upd">${p.items.map((x) => `<li><time datetime="${esc(x.date)}">${esc(HC.date(x.date))}</time><div><h2>${rich(x.t)}</h2><p>${rich(x.d)}</p></div></li>`).join('')}</ol>`;
 
   /* ---------- The task, step by step ---------- */
+  /* What a step adds for one kind of task only (task.mjs: two or three in a step): more to do, more rules, one more picture. */
+  const own = (s) => { const x = s[HC.type()], plus = (k) => [].concat(s[k] || [], x[k] || []); return x ? Object.assign({}, s, { do: plus('do'), more: plus('more'), picture: plus('picture') }) : s; };
   /* A screenshot of a task page has small print: it gets the card's whole width. */
-  const big = (v) => { const s = v && v.shot && HC.site.shots[v.shot]; return !!s && s.w >= 1300; };
+  const big = (v) => [].concat(v || []).some((x) => { const s = x.shot && HC.site.shots[x.shot]; return !!s && s.w >= 1300; });
+  /* More than two pictures stand in a row under the steps. */
+  const trio = (v) => [].concat(v || []).length > 2;
   const stepCard = (s) => `<div class="st-h"><h2>${rich(s.title)}</h2><p>${HC.te('where')}: <span class="ui">${esc(s.name)}</span></p></div>${HC.notice.step(s.id)}
-    <div class="st-g${big(s.picture) ? ' wide' : ''}"><div class="st-l">${HC.nums(s.do)}<div class="st-m">${s.note ? HC.callout(s.note) : ''}${HC.links(s.links)}${s.more ? `<details class="fold"><summary><span>${HC.te('fullRule')}</span>${I('chev', 16)}</summary><div><ul class="ticks">${s.more.map((x) => `<li>${I('ok', 17)}<span>${rich(x)}</span></li>`).join('')}</ul></div></details>` : ''}</div></div>
-    <div class="st-p">${HC.media(s.picture, [s.clip, s.clip2].filter(Boolean))}</div></div>`;
+    <div class="st-g${trio(s.picture) ? ' wide trio' : big(s.picture) ? ' wide' : ''}"><div class="st-l">${HC.nums(s.do)}<div class="st-m">${s.note ? HC.callout(s.note) : ''}${HC.links(s.links)}${s.more ? `<details class="fold"><summary><span>${HC.te('fullRule')}</span>${I('chev', 16)}</summary><div><ul class="ticks">${s.more.map((x) => `<li>${I('ok', 17)}<span>${rich(x)}</span></li>`).join('')}</ul></div></details>` : ''}</div></div>
+    <div class="st-p">${HC.media(s.picture, [s.clip, s.clip2].concat(s.clips).filter(Boolean))}</div></div>`;
   const track = () => HC.D.task[HC.type()];
   R.task = () => `${head('task')}<div class="row">${HC.typeSeg()}</div><div class="st-host"></div>`;
   M.task = (host, p, anchor) => {
     const T = HC.D.task, key = 'task:' + HC.type(), list = track(), want = list.indexOf(anchor); if (want >= 0) S.pos[key] = want;
     const box = HC.$('.st-host', host);
-    HC.stepper(box, key, list.map((id) => Object.assign({ id }, T.steps[id])), stepCard);
-    /* The drawn GPT shows how it's done: the command is typed, then the mode is on. */
-    const live = () => { if (!HC.reduced()) HC.$$('.mock.gpt', box).forEach((g) => g.classList.add('play')); }; live();
-    box.addEventListener('hc:step', (e) => { live(); if (e.detail.moved) HC.setHash('task/' + e.detail.step.id); });
+    HC.stepper(box, key, list.map((id) => own(Object.assign({ id }, T.steps[id]))), stepCard);
+    box.addEventListener('hc:step', (e) => { if (e.detail.moved) HC.setHash('task/' + e.detail.step.id); });
     /* The drawn scenario: a tap on a field says what it's for, right under it. */
     box.addEventListener('click', (e) => {
       const f = e.target.closest('button[data-f]'); if (!f) return; const x = HC.D.scenario.fields[f.getAttribute('data-f')], old = HC.$('.sc-x', box), same = old && old.previousElementSibling === f;

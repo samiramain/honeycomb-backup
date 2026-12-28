@@ -150,8 +150,34 @@ export const CLIPS = [
   ] }
 ];
 
+// The guide clips: short, without sound, and drawn from the first picture to the last (scripts/guides.mjs films the hub's own
+// drawings). No real account, chat or task is in them. The words in the picture are the apps' own, so one film fits all three
+// languages.
+// part:  [ seconds, the scene in scripts/guides.mjs, English, German, Korean ]
+export const GUIDES = [
+  { id: 'gpt-chip', poster: 10.6, parts: [
+    [3, 'new', 'Open a new, empty GPT chat.', 'Öffne einen neuen, leeren GPT-Chat.', '비어 있는 새 GPT 대화를 여세요.'],
+    [4.4, 'command', 'Type /shoppingresearch, without your prompt, and send it.', 'Tipp /shoppingresearch ein, ohne deinen Prompt, und schick es ab.', '프롬프트 없이 /shoppingresearch만 입력해서 보내세요.'],
+    [6, 'chip', 'Look at GPT’s answer. A green chip beside “Shopping research”? Then it’s on.', 'Sieh dir die Antwort von GPT an. Ein grüner Chip neben „Shopping research“? Dann ist es an.', 'GPT의 답변을 보세요. “Shopping research” 옆에 초록색 칩이 있나요? 그러면 켜진 것입니다.'],
+    [4, 'chip-shot', 'Take the selection screenshot now, with the chip in it.', 'Mach jetzt den Screenshot der Auswahl, mit dem Chip im Bild.', '지금 선택 화면 스크린샷을 찍으세요. 칩이 나와야 합니다.'],
+    [6, 'chip-prompt', 'Leave the form empty. Paste the first prompt into the message box, exactly as it is.', 'Lass das Formular leer. Füg den ersten Prompt genau so, wie er ist, ins Nachrichtenfeld ein.', '양식은 비워 두세요. 첫 프롬프트를 메시지 입력칸에 그대로 붙여 넣으세요.'],
+    [4.6, 'chip-active', 'Now the chip says Active. Go on with the next steps of your scenario.', 'Jetzt steht auf dem Chip Active. Mach mit den nächsten Schritten deines Szenarios weiter.', '이제 칩에 Active라고 나옵니다. 시나리오의 다음 단계로 계속하세요.'],
+    [6, 'mode-chip', 'At the end, after Conversation Evidence, choose this in GPT Run Mode.', 'Wähl am Ende, nach Conversation Evidence, das hier in GPT Run Mode.', '마지막에 Conversation Evidence 다음, GPT Run Mode에서 이것을 고르세요.']
+  ] },
+  { id: 'gpt-regular', poster: 10.6, parts: [
+    [3, 'new', 'Open a new, empty GPT chat.', 'Öffne einen neuen, leeren GPT-Chat.', '비어 있는 새 GPT 대화를 여세요.'],
+    [4.4, 'command', 'Type /shoppingresearch, without your prompt, and send it.', 'Tipp /shoppingresearch ein, ohne deinen Prompt, und schick es ab.', '프롬프트 없이 /shoppingresearch만 입력해서 보내세요.'],
+    [6, 'text', 'GPT only answers with a text, without a green chip? Then go on in regular GPT.', 'GPT antwortet nur mit einem Text, ohne grünen Chip? Dann mach in normalem GPT weiter.', 'GPT가 초록색 칩 없이 글로만 답하나요? 그러면 일반 GPT로 계속하세요.'],
+    [6, 'model', 'Choose Astra 6.3, or the highest Astra version in your account.', 'Wähl Astra 6.3 oder die höchste Astra-Version in deinem Konto.', 'Astra 6.3을 고르세요. 없으면 계정에서 쓸 수 있는 가장 높은 Astra 버전을 고르세요.'],
+    [4, 'text-shot', 'Take the selection screenshot now, with the name of the model in it.', 'Mach jetzt den Screenshot der Auswahl, mit dem Namen des Modells im Bild.', '지금 선택 화면 스크린샷을 찍으세요. 모델 이름이 나와야 합니다.'],
+    [5.4, 'text-prompt', 'Paste the first prompt into the message box, exactly as it is, and send it.', 'Füg den ersten Prompt genau so, wie er ist, ins Nachrichtenfeld ein und schick ihn ab.', '첫 프롬프트를 메시지 입력칸에 그대로 붙여 넣고 보내세요.'],
+    [4.2, 'text-reply', 'Go on with your scenario, and keep this model for the whole chat.', 'Mach mit deinem Szenario weiter und bleib den ganzen Chat bei diesem Modell.', '시나리오를 계속하고, 대화가 끝날 때까지 이 모델을 그대로 쓰세요.'],
+    [6, 'mode-regular', 'At the end, after Conversation Evidence, choose this in GPT Run Mode.', 'Wähl am Ende, nach Conversation Evidence, das hier in GPT Run Mode.', '마지막에 Conversation Evidence 다음, GPT Run Mode에서 이것을 고르세요.']
+  ] }
+];
+
 /* When each line shows, in seconds: [[from, to, text], …] for one clip and language (0 en, 1 de, 2 ko). */
-const spans = (s) => (Array.isArray(s[0]) ? s : [s]);
+const spans = (s) => (typeof s === 'number' ? [[0, s]] : Array.isArray(s[0]) ? s : [s]);
 /* A part lasts a whole number of pictures, so sound and picture never drift apart. */
 export const FPS = 20;
 export const lengthOf = (part) => Math.round(spans(part[0]).reduce((n, [a, b]) => n + b - a, 0) * FPS) / FPS;

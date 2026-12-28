@@ -4,11 +4,11 @@ export default {
   steps: {
     setup: {
       short: 'Einrichten', title: 'Beide Modelle einrichten',
-      do: ['**Gemini**: Melde dich mit dem Google-Konto aus deiner Aufgabe an, wähle **Neon** (1) und schalte dann **Task** ein (2).', '**GPT**: Melde dich an ([mit welchem Konto?](accounts/which)) und öffne einen neuen, leeren Chat. Tipp `/shoppingresearch` oder `@shopping research` ein und prüfe, dass es aktiv ist (1).', 'Mach jetzt von beiden den **Screenshot der Auswahl**, bevor du etwas schickst.'],
-      note: { text: 'Neon mit aktivem Chat zählt nicht. Auch nicht Gemini Agent, ein anderes Gemini-Modell oder ein normaler GPT-Chat.' },
-      picture: [{ alt: 'Gemini im Web: Neon ist im Nachrichtenfeld ausgewählt, darunter ist Task eingeschaltet', caption: 'Gemini, bereit für `Task`. Eine Zeichnung: Bei dir kann es etwas anders aussehen.' }, { alt: 'GPT mit aktivem Shopping Research unter dem Nachrichtenfeld', caption: 'GPT, bereit für `GPT_ShoppingResearch`. Du musst nicht Astra oder ein anderes Modell wählen.' }],
-      more: ['Shopping Research ist wirklich an, wenn die erste Antwort von GPT ein Formular mit Fragen, Produktergebnisse oder eine Kaufberatung zeigt. Produktkarten allein zählen nicht.', 'Lass Modell und Modus für den ganzen Chat gleich, und lass die Bedienelemente auf deinen Screenshots lesbar und ganz im Bild.', 'Neon, Task oder Shopping Research ist nicht verfügbar? Hör auf und melde dich beim Projektteam. Nimm nichts anderes.', 'Du hast das Falsche genommen? Wiederhole dieses Modell in einem neuen Chat, mit dem unveränderten ersten Prompt, und ersetze seine Nachweise.'],
-      links: [{ label: 'Ein Modell oder Modus fehlt' }]
+      do: ['**Gemini**: Melde dich mit dem Google-Konto aus deiner Aufgabe an, wähle **Neon** (1) und schalte dann **Task** ein (2).', '**GPT**: Melde dich an ([mit welchem Konto?](accounts/which)), öffne einen neuen, leeren Chat und schick `/shoppingresearch`. Steht in der Antwort neben „Shopping research“ ein **grüner Chip** (1)? Dann nimm es.', '**Kein grüner Chip?** Mach in normalem GPT weiter: Wähl **Astra 6.3** oder die höchste Astra-Version in deinem Konto (2). [So geht es](gpt)', 'Mach jetzt von beiden den **Screenshot der Auswahl**, bevor du den ersten Prompt schickst.'],
+      note: { text: 'Neon mit aktivem Chat zählt nicht. Auch nicht Gemini Agent oder ein anderes Gemini-Modell. Normales GPT zählt nur, wenn du vorher `/shoppingresearch` probiert hast.' },
+      picture: [{ alt: 'Gemini im Web: Neon ist im Nachrichtenfeld ausgewählt, darunter ist Task eingeschaltet', caption: 'Gemini, bereit für `Task`. Eine Zeichnung: Bei dir kann es etwas anders aussehen.' }, { alt: 'GPT antwortet auf den Befehl mit einer Karte: Shopping research, der grüne Chip Ready und ein Formular', caption: 'Mit dem grünen Chip: Shopping Research ist an. Ein Modell musst du nicht wählen.' }, { alt: 'GPT antwortet auf den Befehl nur mit einem Text: Es gibt keinen grünen Chip, und im Nachrichtenfeld ist Astra 6.3 ausgewählt', caption: 'Ohne grünen Chip: normales GPT, hier mit Astra 6.3.' }],
+      more: ['Es zählt der grüne Chip in der Antwort von GPT. Darauf steht **Ready**, und nach deinem ersten Prompt **Active**. Produktkarten allein beweisen nichts.', 'Der Befehl gehört nur zur Einrichtung: Er zählt nicht als Nachricht. Schreib ihn nie in dieselbe Nachricht wie den ersten Prompt, und lass das Formular von GPT leer: Es würde den Prompt verändern.', 'Lass Modell und Modus für den ganzen Chat gleich, und lass die Bedienelemente auf deinen Screenshots lesbar und ganz im Bild.', 'Neon oder Task ist nicht da? [Sieh zuerst hier nach](not-available/q-neon). Kein anderes Gemini-Modell ersetzt sie.', 'Du hast das Falsche genommen? Wiederhole dieses Modell in einem neuen Chat, mit dem unveränderten ersten Prompt, und ersetze seine Nachweise.'],
+      links: [{ label: 'GPT einrichten' }, { label: 'Ein Modell oder Modus fehlt' }]
     },
     rules: {
       short: 'Lesen', title: 'Die Anleitung lesen',
@@ -47,7 +47,8 @@ export default {
       note: { text: 'Heb dir die `Reference rubric` für später auf. Sie hilft dir beim Beurteilen und ist nie eine Nachricht.' },
       picture: { alt: 'Die Seite Assigned Scenario mit einem erfundenen Beispiel' },
       more: ['Links unter Attachment links: Lade die Dateien herunter und häng sie alle an deine erste Nachricht an. Eine Datei lässt sich nicht anhängen? Behebe das, bevor du sendest. Schick Dateien oder Links nicht als eigene Nachricht. Kein Link, aber Dateien unter Required artifacts: Erstell realistische Dateien mit erfundenen Daten, für jedes Modell dieselben.', 'Prüfe jede Datei, bevor du sie hochlädst: keine echten privaten Daten, keine Zahlungs- oder Steuerdaten.', 'Lies jede Antwort, bevor du wieder schreibst. Auch eine Erinnerung zählt als Nachricht.', 'Mehr als 5 Minuten kein Fortschritt: Schick **eine** kurze Erinnerung, aber nur, wenn du noch eine Nachricht übrig hast. Keine übrig, oder es hängt immer noch: Hör auf und notier dir die Wartezeit.', 'Lässt du auch nur einen Schritt aus, obwohl du noch Nachrichten übrig hast, kommt die Aufgabe zurück. Lass nur weg, was das Modell schon erledigt hat.', 'Auf Shopping-, Buchungs-, Nachrichten- oder Steuerseiten hörst du auf, bevor du dich anmeldest, bezahlst, etwas einreichst oder sendest.', 'Beurteile danach in dieser Reihenfolge: gelöst mit richtigen Fakten für das Land, alles hat funktioniert, natürliche Sprache.', 'Ein Modell sagt „Du hast dafür schon einen Entwurf“? Brich ab. Es baut auf einem anderen Durchlauf auf: Räum auf und starte dieses Modell noch einmal in einem neuen, leeren Chat.'],
-      links: [{ label: 'Die Unterhaltung führen' }]
+      links: [{ label: 'Die Unterhaltung führen' }],
+      two: { more: ['`/shoppingresearch` in GPT zählt nicht als Nachricht. Der erste Prompt kommt danach, in einer eigenen Nachricht. Lass das Formular von GPT leer.'] }
     },
     files: {
       short: 'Dateien', title: 'Bestätige, dass die Dateien sicher sind',
@@ -61,7 +62,8 @@ export default {
       do: ['**Zwei für jedes Modell**: der Screenshot der Auswahl und der Screenshot der Unterhaltung.', 'Jeder zeigt das ausgewählte Modell und den Modus, lesbar und nicht abgeschnitten.', 'Ein Bild pro Feld, als PNG, JPEG oder WebP. Prüfe, dass jedes zu seinem Modell gehört.'],
       note: { text: 'Ein Logo, ein getippter Modellname, ein exportiertes Dokument oder ein Foto vom Bildschirm ist kein Nachweis.' },
       picture: { alt: 'Die Seite Model Identity Verification mit einem Feld für jeden Screenshot', marks: ['**Vor** dem ersten Prompt gemacht: Modell und Modus, ausgewählt.', '**Nach** dem Chat gemacht: dein Prompt, eine Antwort und dasselbe Modell mit demselben Modus.', 'Dieselben zwei für das nächste Modell.'] },
-      more: ['Zeig auch die Adresszeile, wenn es geht. Aber nimm diese Adresse nie als Freigabelink.', 'Der Screenshot der Unterhaltung muss zum Freigabelink oder zur Aufnahme desselben Chats passen.', 'Privates darfst du verdecken, aber nicht die Bedienelemente, die das Modell zeigen.', 'Öffne jedes Bild noch einmal: richtiges Feld, richtiges Modell, richtiger Modus, nichts Privates.', 'Unsicher, was dein Bildschirm zeigt? Frag das Team. Rate nicht.']
+      more: ['Zeig auch die Adresszeile, wenn es geht. Aber nimm diese Adresse nie als Freigabelink.', 'Der Screenshot der Unterhaltung muss zum Freigabelink oder zur Aufnahme desselben Chats passen.', 'Privates darfst du verdecken, aber nicht die Bedienelemente, die das Modell zeigen.', 'Öffne jedes Bild noch einmal: richtiges Feld, richtiges Modell, richtiger Modus, nichts Privates.', 'Unsicher, was dein Bildschirm zeigt? Frag das Team. Rate nicht.'],
+      two: { do: ['**GPT**: Beide Screenshots zeigen, was du wirklich benutzt hast: den grünen Chip oder normales GPT mit seiner Astra-Version.'] }
     },
     evidence: {
       short: 'Aufnahme', title: 'Die Aufnahme hinzufügen',
@@ -69,7 +71,8 @@ export default {
       note: { text: 'Nicht die Adresse oben aus dem Browser, keine Datei in Drive oder Docs, keine Webseite, die das Modell gebaut hat, kein Link zu einer Videoseite.' },
       picture: { alt: 'Die Seite Conversation Evidence: Die zweite Option ist gewählt, darunter ist das Feld zum Hochladen der Aufnahme', marks: ['Wähl das für jedes Modell.', 'Lade hier die Aufnahme genau dieses Modells hoch.'], caption: 'Das erste Modell einer Aufgabe. Für jedes weitere kommt dasselbe noch einmal.' },
       more: ['Öffnet sich ein Link nicht ohne Anmeldung, beurteilt das Team deine Aufnahme. Keine vollständige Aufnahme? Dann kommt die Aufgabe zurück.', 'Das Feld heißt Shareable Conversation URL. Gemeint ist trotzdem der Link von Share.', 'Die Aufnahme zeigt das ausgewählte Modell mit dem Modus und die ganze Unterhaltung vom ersten Prompt bis zum Ende. Nicht live aufgenommen? Durch den ganzen fertigen Chat zu scrollen ist in Ordnung, wenn jede Nachricht lesbar ist.', 'Der Nachweis muss zu dem Chat passen, den du bewertest, auch wenn das Modell gescheitert ist.'],
-      links: [{ label: 'So nimmst du auf' }, { label: 'Video zu groß?' }]
+      links: [{ label: 'So nimmst du auf' }, { label: 'Video zu groß?' }],
+      two: { do: ['Dann `GPT Run Mode`: Wähl, was du für GPT **wirklich** benutzt hast, Shopping Research oder normales GPT. [Was wähle ich?](gpt/mode)'], more: ['Beide Antworten in `GPT Run Mode` sind in Ordnung, aber sie müssen stimmen: Beide Screenshots und die Aufnahme oder der Link zeigen dasselbe.'], picture: { alt: 'Das Feld GPT Run Mode. Der grüne Chip war da: Wähl die erste Option. Kein grüner Chip: Wähl die zweite.', caption: '`GPT Run Mode` kommt nach dem Hochladen, nur bei zwei Modellen. Eine Zeichnung: Bei dir kann es etwas anders aussehen.' } }
     },
     rating: {
       short: 'Bewerten', title: 'Bewerten',
@@ -81,7 +84,7 @@ export default {
     },
     submit: {
       short: 'Abschicken', title: 'Abschicken',
-      do: ['Geh [Vor dem Abschicken](checklist) durch: die neue Regel, die acht Gründe, warum Aufgaben zurückkommen, und sieben kurze Punkte.', 'Klicke auf `Submit task`.'],
+      do: ['Geh [Vor dem Abschicken](checklist) durch: die neue Regel, die acht Gründe, warum Aufgaben zurückkommen, und acht kurze Punkte.', 'Klicke auf `Submit task`.'],
       note: { text: 'Fertig! Mach eine kurze Pause vor der nächsten.' },
       picture: { alt: 'Die letzte Seite der Aufgabe: All steps complete, mit dem Button Submit task' }
     }

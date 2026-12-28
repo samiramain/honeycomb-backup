@@ -10,7 +10,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync, rmSyn
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Marked } from 'marked';
-import { CLIPS, STILLS, captions, secondsOf, sizeOf } from '../content/clips.mjs';
+import { CLIPS, GUIDES, STILLS, captions, secondsOf, sizeOf } from '../content/clips.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), at = (...p) => join(ROOT, ...p);
 const read = (p) => readFileSync(at(p), 'utf8');
@@ -22,9 +22,9 @@ const load = async (l, name) => (existsSync(at('content', l, name + '.mjs')) ? (
 
 /* ---------- a translation laid over English ---------- */
 /* These come from English in every language: how a page is built, and the task's own labels, which stay in English. */
-const FIXED = new Set(['kind', 'id', 'icon', 'tone', 'mock', 'who', 'shot', 'mode', 'clip', 'clip2', 'route', 'link', 'key', 'cols', 'type', 'date', 'pick', 'to', 'start', 'url', 'name', 'n', 'act', 'list']);
+const FIXED = new Set(['kind', 'id', 'icon', 'tone', 'mock', 'who', 'shot', 'mode', 'clip', 'clip2', 'clips', 'route', 'link', 'key', 'cols', 'type', 'date', 'pick', 'to', 'start', 'url', 'name', 'n', 'act', 'list']);
 const official = (path) => /: pages\.examples\.good\.\d+\.(f|c)$/.test(path); /* a finished rating: exact options and English comments */
-const fixed = (path, k, v) => official(`${path}.${k}`) || (/: task$/.test(path) && k !== 'steps') /* the order of the steps */ || (FIXED.has(k) && typeof v !== 'object' && !/: ui\b/.test(path));
+const fixed = (path, k, v) => official(`${path}.${k}`) || (/: task$/.test(path) && k !== 'steps') /* the order of the steps */ || (FIXED.has(k) && (typeof v !== 'object' || k === 'clips') && !/: ui\b/.test(path));
 /* Nothing to translate: no words left once labels, numbers and signs are gone. */
 const bare = (s) => !/[A-Za-z]{2}/.test(s.replace(/`[^`]*`/g, '').replace(/\*\*(Neon|Task|Agent|Shopping Research|Share)\*\*/g, ''));
 function lay(en, tr, path) {
@@ -87,9 +87,10 @@ const sizeOfWebp = (p) => {
 export async function collect() {
   const site = JSON.parse(read('content/site.json')), en = {}, lang = {};
   for (const k of ['feedback', 'qms', 'season', 'notice']) delete site[k].about;
-  site.clipOrder = site.clips; const media = [];
-  site.clips = Object.fromEntries(site.clipOrder.map((id) => {
-    const c = CLIPS.find((x) => x.id === id), src = `media/clips/${id}.mp4`, poster = `media/posters/${id}.webp`;
+  /* The clips of the walkthrough in their order, and the guide clips. */
+  site.clipOrder = site.clips; const media = [], every = [...site.clipOrder, ...site.guides], CUTS = [...CLIPS, ...GUIDES];
+  site.clips = Object.fromEntries(every.map((id) => {
+    const c = CUTS.find((x) => x.id === id), src = `media/clips/${id}.mp4`, poster = `media/posters/${id}.webp`;
     if (!c) throw new Error(`site.json: no clip called ${id}`);
     for (const f of [src, poster]) if (existsSync(at(f))) media.push(f); else warn(`missing file: ${f}`);
     return [id, { src, poster, seconds: secondsOf(c), size: sizeOf(c) }];
@@ -98,14 +99,12 @@ export async function collect() {
     const src = `media/shots/${name}.webp`; if (!existsSync(at(src))) { warn(`missing file: ${src}`); return [name, { src, w: 1, h: 1 }]; }
     media.push(src); const [w, h] = sizeOfWebp(at(src)); return [name, { src, w, h, marks: s.marks || [] }];
   }));
-  /* A message brings its pictures along only while it is on. */
-  for (const x of site.notice.items) if (x.pictures) x.pictures = (x.on ? x.pictures : []).map((name) => { const src = `media/notice/${name}.webp`; if (!existsSync(at(src))) { warn(`missing file: ${src}`); return { src, w: 1, h: 1 }; } media.push(src); const [w, h] = sizeOfWebp(at(src)); return { src, w, h }; });
   for (const name of [...TEXTS, 'faq']) en[name] = await load('en', name);
 
   for (const [k, l] of LANGS.entries()) {
     const D = {};
     for (const name of TEXTS) { const tr = l === 'en' ? en[name] : await load(l, name); if (!tr) warn(`content/${l}/${name}.mjs: missing`); D[name] = l === 'en' || !tr ? en[name] : lay(en[name], tr, `${l}: ${name}`); }
-    D.captions = Object.fromEntries(site.clipOrder.map((id) => [id, captions(CLIPS.find((x) => x.id === id), k)]));
+    D.captions = Object.fromEntries(every.map((id) => [id, captions(CUTS.find((x) => x.id === id), k)]));
     /* The answers: German and Korean ones are matched by id; topics, order and links come from English. */
     const F = en.faq, T = l === 'en' ? F : await load(l, 'faq'), by = new Map(((T && T.entries) || []).map((e) => [e.id, e]));
     if (!T) warn(`content/${l}/faq.mjs: missing`);
@@ -131,13 +130,13 @@ function check(site, lang) {
     for (const b of flat(p.blocks)) { if (b.id) ids.get(id).add(b.id); if (b.kind === 'qa') b.items.forEach((q) => ids.get(id).add('q-' + q.id)); if (b.num) b.items.forEach((x) => ids.get(id).add(x.id)); }
   }
   for (const id of Object.keys(E.pages)) if (!ids.has(id)) warn(`page ${id}: not in site.json`);
-  Object.keys(E.task.steps).forEach((k) => ids.get('task').add(k)); site.clipOrder.forEach((k) => ids.get('videos').add(k));
+  Object.keys(E.task.steps).forEach((k) => ids.get('task').add(k)); ['guides', ...Object.keys(site.clips)].forEach((k) => ids.get('videos').add(k));
   E.faq.entries.forEach((e) => ids.get('troubleshooting').add(e.id)); E.guidelines.toc.forEach((g) => ids.get('guidelines').add(g.id));
   for (const l of LANGS) {
     const walk = (x, path) => {
       if (typeof x === 'string') { for (const m of x.matchAll(/\]\(([\w/-]+)\)/g)) links.push([path, m[1]]); if ((x.match(/`/g) || []).length % 2) warn(`${path}: an open \``); if ((x.match(/\*\*/g) || []).length % 2) warn(`${path}: an open **`); return; }
       if (Array.isArray(x)) { x.forEach((y, i) => walk(y, `${path}.${i}`)); return; }
-      if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) { if (k === 'route') links.push([path, v]); else if (k === 'link' && typeof v === 'string' && !site.links[v]) warn(`${path}: no link called ${v} in site.json`); else if (k === 'clip' && typeof v === 'string' && !site.clips[v]) warn(`${path}: no clip called ${v}`); else if (k === 'shot' && !site.shots[v]) warn(`${path}: no picture called ${v}`); walk(v, `${path}.${k}`); }
+      if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) { if (k === 'route') links.push([path, v]); else if (k === 'link' && typeof v === 'string' && !site.links[v]) warn(`${path}: no link called ${v} in site.json`); else if (k === 'clip' && typeof v === 'string' && !site.clips[v]) warn(`${path}: no clip called ${v}`); else if (k === 'clips' && Array.isArray(v) && v.some((y) => !site.clips[y])) warn(`${path}: no clip called ${v.find((y) => !site.clips[y])}`); else if (k === 'shot' && !site.shots[v]) warn(`${path}: no picture called ${v}`); walk(v, `${path}.${k}`); }
     };
     for (const name of TEXTS) walk(lang[l][name], `${l} ${name}`);
   }
@@ -163,7 +162,7 @@ const SCRIPTS = ['core', 'art', 'mocks', 'blocks', 'search', 'faq', 'check', 'tr
 const safe = (s) => s.replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--');
 export function page(variant, { data, media }) {
   /* One file, sent around: it can't be told when a problem is fixed, so every message stays out of it. */
-  if (variant === 'file') { data = { ...data, site: { ...data.site, notice: { ...data.site.notice, items: data.site.notice.items.map((x) => ({ ...x, on: false, pictures: [] })) } } }; media = media.filter((f) => !f.startsWith('media/notice/')); }
+  if (variant === 'file') { data = { ...data, site: { ...data.site, notice: { ...data.site.notice, items: data.site.notice.items.map((x) => ({ ...x, on: false })) } } }; }
   const json = JSON.stringify(data).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
   let html = read('src/index.html'); const put = (k, v) => { if (html.indexOf(k) < 0) throw new Error('src/index.html: no ' + k); html = html.split(k).join('\u0000'); const n = html.split('\u0000').length - 1; if (n !== 1) throw new Error(`src/index.html: ${k} appears ${n} times`); html = html.split('\u0000').join(v); };
   let dataText = json, videos = '';
