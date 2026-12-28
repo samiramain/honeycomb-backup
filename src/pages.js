@@ -174,7 +174,7 @@
   M['rating-check'] = (host) => HC.ratingCheck(HC.$('.rc-host', host));
   R.splitter = () => `${head('splitter')}<div class="vsp"></div>`;
   M.splitter = (host) => HC.splitterPage(HC.$('.vsp', host));
-  R.troubleshooting = (p) => `${head('troubleshooting')}<div class="faq-host"></div><section class="blk"><h2>${rich(p.fixes)}</h2><div class="cards c3">${HC.sectionOf('troubleshooting').pages.slice(1).concat('record').map((id) => `<a class="card" href="#${id}"><span class="cd-ic">${A.hex(I(P(id).icon, 19), 'soft')}</span><span><b>${rich(P(id).title)}</b><small>${rich(P(id).summary)}</small></span></a>`).join('')}</div></section><p class="links"><a class="lk" href="#help">${HC.te('faq.still')} ${arrow(14)}</a></p>`;
+  R.troubleshooting = (p) => `${head('troubleshooting')}<div class="faq-host"></div><section class="blk"><h2>${rich(p.fixes)}</h2><div class="cards c2">${HC.sectionOf('troubleshooting').pages.slice(1).concat('reset', 'record').map((id) => `<a class="card" href="#${id}"><span class="cd-ic">${A.hex(I(P(id).icon, 19), 'soft')}</span><span><b>${rich(P(id).title)}</b><small>${rich(P(id).summary)}</small></span></a>`).join('')}</div></section><p class="links"><a class="lk" href="#help">${HC.te('faq.still')} ${arrow(14)}</a></p>`;
   M.troubleshooting = (host, p, anchor) => { HC.anchor = anchor; const f = HC.selfHelp(HC.$('.faq-host', host)); if (HC.faqFocus) { HC.faqFocus = false; f.focus(); } };
 
   /* ---------- Examples ---------- */

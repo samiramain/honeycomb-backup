@@ -54,14 +54,35 @@
 
   /* ---------- pictures ---------- */
   const legend = (marks) => (marks && marks.length ? `<ol class="legend">${marks.map((m, i) => `<li><i class="mk">${i + 1}</i><span>${rich(typeof m === 'string' ? m : m.text)}</span></li>`).join('')}</ol>` : '');
+  const demoLabel = (on) => `${I(on ? 'x' : 'play', 17)} <span>${HC.te(on ? 'stopShow' : 'showMe')}</span>`;
   /* A drawing (v.mock) or a screenshot (v.shot: a name in site.json → shots, with its markers' places there). */
   HC.picture = (v) => {
     if (!v) return '';
     const cap = v.caption ? `<figcaption>${rich(v.caption)}</figcaption>` : '';
-    if (v.mock) return `<figure class="pic drawn"${v.alt ? ` aria-label="${esc(v.alt)}"` : ''}>${v.pick ? `<p class="pic-tip">${I('sparkle', 16)} ${HC.te('scenarioTip')}</p>` : ''}${HC.mock(v.mock, v)}${legend(v.marks)}${cap}</figure>`;
+    if (v.mock) return `<figure class="pic drawn${v.play ? ' dm' : ''}"${v.alt ? ` aria-label="${esc(v.alt)}"` : ''}>${v.pick ? `<p class="pic-tip">${I('sparkle', 16)} ${HC.te('scenarioTip')}</p>` : ''}${HC.mock(v.mock, v)}${v.play ? `<p class="dm-b"><button type="button" class="btn" data-demo>${demoLabel(false)}</button></p>` : ''}${legend(v.marks)}${cap}</figure>`;
     const s = HC.site.shots[v.shot]; if (!s) return '';
     return `<figure class="pic"><button type="button" class="shot" data-zoom aria-label="${HC.te('enlarge')}: ${esc(v.alt || '')}"><img src="${esc(s.src)}" width="${s.w}" height="${s.h}" alt="${esc(v.alt || '')}" loading="lazy" decoding="async">${(s.marks || []).slice(0, (v.marks || []).length).map(([x, y], i) => `<i class="mk" style="left:${x}%;top:${y}%">${i + 1}</i>`).join('')}<span class="z-ic">${I('zoom', 16)}</span></button>${legend(v.marks)}${cap}</figure>`;
   };
+  /* A drawing that plays its clicks (v.play), like a short clip: a pointer goes from number to number, the parts that open on
+     the way (data-s) come up when it's their turn, and the list beside it follows. Standing still, it shows everything. */
+  const demoStop = (fig) => {
+    const d = fig.hcDemo; if (!d) return; root.clearTimeout(d.t); d.c.remove(); fig.hcDemo = null; fig.classList.remove('playing', 'empty');
+    HC.$$('.wait, .hit, .now', fig).forEach((e) => e.classList.remove('wait', 'hit', 'now')); HC.$('[data-demo]', fig).innerHTML = demoLabel(false);
+  };
+  const demoPlay = (fig) => {
+    const box = HC.$('.mw', fig), marks = HC.$$('.mk', box), says = HC.$$('.legend li', fig), d = { c: HC.h(`<i class="dm-c" aria-hidden="true">${I('pointer', 26)}</i>`) }; let k = 0;
+    fig.hcDemo = d; fig.classList.add('playing'); box.appendChild(d.c); HC.$('[data-demo]', fig).innerHTML = demoLabel(true);
+    const up = box.getBoundingClientRect().top - 74; if (up < 0) root.scrollBy({ top: up, behavior: HC.reduced() ? 'auto' : 'smooth' }); /* the drawing is what counts */
+    const next = () => {
+      if (!fig.isConnected) return; k += 1; const m = marks.filter((x) => x.textContent === String(k))[0]; says.forEach((x, i) => x.classList.toggle('now', !!m && i === k - 1));
+      if (!m) { fig.classList.add('empty'); d.t = root.setTimeout(() => demoStop(fig), 2400); return; }
+      HC.$$('[data-s]', box).forEach((x) => x.classList.toggle('wait', +x.getAttribute('data-s') > k)); marks.forEach((x) => x.classList.toggle('hit', x === m));
+      const a = m.getBoundingClientRect(), b = box.getBoundingClientRect(); d.c.style.left = `${Math.round(a.left - b.left + a.width / 2)}px`; d.c.style.top = `${Math.round(a.top - b.top + a.height / 2)}px`;
+      d.t = root.setTimeout(next, 1900);
+    };
+    next();
+  };
+  doc.addEventListener('click', (e) => { const b = e.target.closest('[data-demo]'); if (!b) return; const fig = b.closest('.dm'), on = !!fig.hcDemo; HC.$$('.dm.playing').forEach(demoStop); if (!on) demoPlay(fig); });
   const pictures = (v) => (Array.isArray(v) ? v.map(HC.picture).join('') : HC.picture(v));
 
   /* A picture with its clip (or clips) behind a button: one place on the page for all of it. */
