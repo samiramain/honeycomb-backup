@@ -5,7 +5,7 @@ export default {
   isNew: '처음이세요?', pages: '이 메뉴의 페이지', hubSections: '메뉴', menu: '메뉴', close: '닫기', language: '언어',
   themeDark: '어두운 화면으로 바꾸기', themeLight: '밝은 화면으로 바꾸기',
   very: '매우 중요', inHub: '허브에서 보기:',
-  selfHelp: '빠른 도움말', selfHelpTip: '문제를 입력하면 답이 바로 나옵니다 (어느 페이지에서나 Ctrl+F)',
+  selfHelp: '빠른 도움말', selfHelpTip: '문제를 입력하면 답이 바로 나옵니다 (어느 페이지에서나 Ctrl+F)', warRoomTip: 'Google Meet 실시간 도움',
   tour: {
     start: '둘러보기', time: '1분', end: '둘러보기 끝내기', stop: '{a}/{n}',
     hello: { t: 'Honeycomb Hub에 오신 것을 환영합니다', d: '1분만 둘러보면 어디에 무엇이 있는지 알 수 있습니다.', go: '둘러보기 시작', no: '나중에' },

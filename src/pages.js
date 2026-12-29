@@ -60,6 +60,12 @@
   /* The card at the end: what comes next in the hub's own order. */
   const nextCard = (id) => { const n = ORDER[ORDER.indexOf(id) + 1]; return n ? `<a class="next" href="#${n}"><span><small>${HC.te('nextUp')}</small><b>${esc(HC.navName(n))}</b></span>${arrow(20)}</a>` : ''; };
 
+  /* The War Room, always in reach: between self-help and the Video splitter in the top bar, or on a phone, on Home and in the menu.
+     It opens the call itself, in a new tab. full: also what it is. */
+  HC.toWarRoom = (cls, full) => {
+    const { url } = HC.site.links.warRoom, tip = HC.te('warRoomTip');
+    return url ? `<a class="btn wr-go ${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer"${full ? '' : ` title="${tip}"`}>${I('meet', 19)}<span class="vs-go-t"><b>${esc(HC.navName('war-room'))}</b>${full ? `<small>${tip}</small>` : ''}</span><span class="sr-only"> ${HC.te('newTab')}</span></a>` : '';
+  };
   /* The way to the Video splitter that is always in reach: in the top bar, in the phone's menu and on Home. full: also what it's for. */
   HC.toSplitter = (cls, full) => {
     const { sizes } = HC.site.splitter, say = esc(HC.fmt(P('home').hero.video, { a: HC.partSize(sizes[0]), b: HC.partSize(sizes[sizes.length - 1]) }));
@@ -79,7 +85,7 @@
   HC.isNew = () => { const r = readCount(); return r.n < r.list.length; };
   R.home = (p) => {
     const r = readCount();
-    return `${HC.season()}<div class="hero"><div class="hero-c"><h1 tabindex="-1">${rich(p.hero.h)}</h1><p>${rich(p.hero.p)}</p><div class="row"><a class="btn pri big" href="#start">${esc(p.hero.go)} ${arrow(18)}</a><span class="starry"><button type="button" class="btn big glow stuck" data-spot>${A.sheen()}${I('sparkle', 18)} <span>${esc(p.hero.help)}</span></button>${A.sparks()}</span>${HC.toSplitter('big', true)}</div></div>${A.hero()}</div>
+    return `${HC.season()}<div class="hero"><div class="hero-c"><h1 tabindex="-1">${rich(p.hero.h)}</h1><p>${rich(p.hero.p)}</p><div class="row"><a class="btn pri big" href="#start">${esc(p.hero.go)} ${arrow(18)}</a><span class="starry"><button type="button" class="btn big glow stuck" data-spot>${A.sheen()}${I('sparkle', 18)} <span>${esc(p.hero.help)}</span></button>${A.sparks()}</span>${HC.toWarRoom('big', true)}${HC.toSplitter('big', true)}</div></div>${A.hero()}</div>
       ${HC.isNew() ? `<section class="obh glow" aria-labelledby="obh-t">${A.sheen()}${A.bee()}<div><h2 id="obh-t">${rich(r.n ? p.ob.cont : p.ob.t)}</h2><p>${rich(r.n ? HC.fmt(P('onboarding').read, { a: r.n, n: r.list.length }) : p.ob.d)}</p></div><div class="row"><a class="btn pri" href="#${r.n ? r.list.filter((id) => !S.pos['read:' + id])[0] : 'onboarding'}">${esc(r.n ? P('onboarding').cont : p.ob.go)} ${arrow()}</a>${tourButton()}</div></section>` : ''}
       <section class="bk" aria-labelledby="back-t">${comb()}<div><h2 id="back-t">${rich(p.back.t)}</h2><p>${rich(p.back.d)}</p></div><div class="row"><a class="btn pri" href="#checklist">${esc(p.back.go)} ${arrow()}</a></div></section>
       <section class="blk"><h2>${rich(p.pick.h)}</h2><div class="pick">${['two', 'three'].map((k) => `<a href="#task" data-pick="${k}">${cluster(k === 'two' ? 2 : 3)}<span><b>${rich(p.pick[k].t)}</b><span class="d">${rich(p.pick[k].d)}</span></span>${arrow(20)}</a>`).join('')}</div></section>

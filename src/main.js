@@ -20,6 +20,7 @@
         <a class="brand" href="#home" aria-label="${HC.te('name')}">${A.logo()}<span>${HC.te('name')}</span></a>
         <div class="find" role="search">${I('search', 20)}<input id="q" type="search" role="combobox" aria-expanded="false" aria-controls="find-r" aria-label="${HC.te('search')}" placeholder="${HC.te(root.matchMedia('(max-width: 560px)').matches ? 'searchShort' : 'searchPh')}" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120"><kbd>/</kbd><div class="find-r" id="find-r" role="listbox" aria-label="${HC.te('search')}" hidden></div></div>
         <button type="button" class="btn pri top-help" data-spot title="${HC.te('selfHelpTip')}">${I('sparkle', 18)} ${HC.te('selfHelp')}</button>
+        ${HC.toWarRoom('top-wr')}
         ${HC.toSplitter('top-vs')}
         <div class="seg" role="group" aria-label="${HC.te('language')}">${HC.LANGS.map(([l, b, n]) => `<button type="button" data-lang="${l}" lang="${l}" title="${n}" aria-label="${n}" aria-pressed="${l === HC.lang}">${b}</button>`).join('')}</div>
         <div class="lang-m"><select aria-label="${HC.te('language')}">${HC.LANGS.map(([l, b]) => `<option value="${l}"${l === HC.lang ? ' selected' : ''}>${b}</option>`).join('')}</select>${I('chev', 14)}</div>
@@ -53,7 +54,7 @@
       if (e.target === sheet || e.target.closest('[data-x], [data-tour], a[href^="#"]')) sheet.close();
     }); }
     sheet.setAttribute('aria-label', HC.t('menu'));
-    sheet.innerHTML = `<header role="presentation"><b>${HC.te('menu')}</b><button type="button" class="ib" data-x aria-label="${HC.te('close')}">${I('x', 20)}</button></header><nav aria-label="${HC.te('hubSections')}">${HC.toSplitter('nav-v', true)}${tree(true)}</nav>`;
+    sheet.innerHTML = `<header role="presentation"><b>${HC.te('menu')}</b><button type="button" class="ib" data-x aria-label="${HC.te('close')}">${I('x', 20)}</button></header><nav aria-label="${HC.te('hubSections')}">${HC.toWarRoom('nav-v', true)}${HC.toSplitter('nav-v', true)}${tree(true)}</nav>`;
     mark(sheet, at.id); sheet.showModal();
     const c = HC.$('[aria-current="page"]', sheet); if (c) c.scrollIntoView({ block: 'nearest' });
   };
