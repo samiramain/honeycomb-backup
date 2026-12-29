@@ -17,7 +17,7 @@
   const there = (x) => `<a href="#${esc(x.more)}">${esc(words(x).what)}</a>`;
   const card = (x) => {
     const sign = x.strict ? 'forbid' : x.fixed ? 'ok' : x.icon, w = words(x), what = `<p>${rich(w.d)}${x.thread ? ` ${post(x.thread, W().go)}` : ''}${x.more ? ` ${there(x)}` : ''}</p>`, todo = (w.do || []).map((y) => line(y.tone === 'no' ? 'nt-no' : 'nt-ok', y.icon, y.t)).join('');
-    return `<section class="nt-c${x.strict ? ' strict' : x.fixed ? ' fixed' : ''}" data-nt="${esc(x.id)}"><h3>${sign ? I(sign, 21) : ''}<span>${rich(w.t)}</span></h3>${todo ? `<div class="nt-g"><div>${what}${x.mock ? HC.mock(x.mock) : ''}</div><div>${todo}</div></div>` : what}${x.list ? points(x) : ''}</section>`;
+    return `<section class="nt-c${x.strict ? ' strict' : x.fixed ? ' fixed' : ''}" data-nt="${esc(x.id)}">${x.very ? `<p class="vip">${HC.te('very')}</p>` : ''}<h3>${sign ? I(sign, 21) : ''}<span>${rich(w.t)}</span></h3>${todo ? `<div class="nt-g"><div>${what}${x.mock ? HC.mock(x.mock) : ''}</div><div>${todo}</div></div>` : what}${x.list ? points(x) : ''}</section>`;
   };
 
   /* id: the message a reminder belongs to. It comes into view. */

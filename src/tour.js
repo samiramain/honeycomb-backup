@@ -13,8 +13,7 @@
     { page: 'home', el: ['.hero [data-spot]'] },
     { page: 'task', el: ['.trail'] },
     { page: 'rating-check', el: ['.rc-o'], side: 'left' },
-    { page: 'qm-team', el: ['.qm-top'] },
-    { page: 'qm-team', el: ['.top [data-fb]', '.tabs [data-fb]'] }
+    { page: 'qm-team', el: ['.qm-top'] }
   ], N = STOPS.length;
   let d = null, at = -1, turn = 0, back = null, target = null; /* at: -1 is the welcome, N the goodbye */
   const $ = (s) => HC.$(s, d), here = (id) => HC.$(`#view .page.p-${id}`), seen = (e) => !!e && e.getClientRects().length > 0;

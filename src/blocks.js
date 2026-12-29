@@ -31,7 +31,7 @@
       <p class="vcap" hidden></p>${o && o.bare && !c.note ? '' : `<figcaption>${o && o.bare ? '' : `<b>${esc(c.title)}</b>`}${c.note ? `<span>${rich(c.note)}</span>` : ''}</figcaption>`}</figure>`;
   };
   /* The guide clips, side by side, each with its title. */
-  HC.guides = (ids) => `<div class="pics gds">${ids.map((id) => HC.video(id)).join('')}</div>`;
+  HC.guides = (ids) => `<div class="pics gds of${ids.length}">${ids.map((id) => HC.video(id)).join('')}</div>`;
   HC.playClip = (fig, o) => {
     const v = HC.$('video', fig), id = fig.getAttribute('data-clip'), c = HC.clip(id), cap = HC.$('.vcap', fig), btn = HC.$('.vplay', fig);
     if (!v || !c) return null;
@@ -63,7 +63,7 @@
     const cap = v.caption ? `<figcaption>${rich(v.caption)}</figcaption>` : '';
     if (v.mock) return `<figure class="pic drawn${v.play ? ' dm' : ''}"${v.alt ? ` aria-label="${esc(v.alt)}"` : ''}>${v.pick ? `<p class="pic-tip">${I('sparkle', 16)} ${HC.te('scenarioTip')}</p>` : ''}${HC.mock(v.mock, v)}${v.play ? `<p class="dm-b"><button type="button" class="btn" data-demo>${demoLabel(false)}</button></p>` : ''}${legend(v.marks)}${cap}</figure>`;
     const s = HC.site.shots[v.shot]; if (!s) return '';
-    return `<figure class="pic"><button type="button" class="shot" data-zoom aria-label="${HC.te('enlarge')}: ${esc(v.alt || '')}"><img src="${esc(s.src)}" width="${s.w}" height="${s.h}" alt="${esc(v.alt || '')}" loading="lazy" decoding="async">${(s.marks || []).slice(0, (v.marks || []).length).map(([x, y], i) => `<i class="mk" style="left:${x}%;top:${y}%">${i + 1}</i>`).join('')}<span class="z-ic">${I('zoom', 16)}</span></button>${legend(v.marks)}${cap}</figure>`;
+    return `<figure class="pic"><button type="button" class="shot" data-zoom aria-label="${HC.te('enlarge')}: ${esc(v.alt || '')}"><img src="${esc(s.src)}" width="${s.w}" height="${s.h}" alt="${esc(v.alt || '')}" loading="lazy" decoding="async">${(s.marks || []).slice(0, (v.marks || []).length).map(([x, y], i) => `<i class="mk" style="left:${x}%;top:${y}%">${i + 1}</i>`).join('')}<span class="z-ic ${esc(s.corner || '')}">${I('zoom', 16)}</span></button>${legend(v.marks)}${cap}</figure>`;
   };
   /* A drawing that plays its clicks (v.play), like a short clip: a pointer goes from number to number, the parts that open on
      the way (data-s) come up when it's their turn, and the list beside it follows. Standing still, it shows everything. */
@@ -116,7 +116,10 @@
   const go = (l, cls) => { if (!l) return ''; const url = l.link ? HC.link(l.link) : ''; if (l.link) return url ? HC.ext(url, `${esc(l.label)} ${I('ext', 14)}`, cls) : `<span class="soon${cls ? ' ' + cls : ''}">${esc(l.label)} <small>${HC.te('soon')}</small></span>`; if (l.route === 'splitter') cls = 'btn sm vs-go glow'; /* where a recording is uploaded, the way there catches the eye */ return `<a${cls ? ` class="${cls}"` : ''} href="#${esc(l.route)}">${l.route === 'splitter' ? HC.art.sheen() + I('scissors', 17) : ''}${esc(l.label)} ${I('arrow', 14)}</a>`; };
   HC.go = go;
   HC.links = (list) => (list && list.length ? `<p class="links">${list.map((l) => go(l, 'lk')).join('')}</p>` : '');
-  HC.callout = (c) => `<div class="note ${esc(c.tone || 'tip')}" role="note">${I({ warn: 'alert', no: 'no', ok: 'ok' }[c.tone] || 'bulb', 20)}<div>${c.title ? `<b>${rich(c.title)}</b>` : ''}<p>${rich(c.text)}</p>${c.links ? HC.links(c.links) : ''}</div></div>`;
+  /* very: the words "Very important" above it, for the few rules nobody may break. items: short points under its text. */
+  HC.callout = (c) => `<div class="note ${esc(c.tone || 'tip')}${c.very ? ' very' : ''}" role="note">${I(c.very ? 'forbid' : { warn: 'alert', no: 'no', ok: 'ok' }[c.tone] || 'bulb', c.very ? 24 : 20)}<div>${c.very ? `<p class="vip">${HC.te('very')}</p>` : ''}${c.title ? `<b>${rich(c.title)}</b>` : ''}<p>${rich(c.text)}</p>${c.items ? nums(c.items) : ''}${c.links ? HC.links(c.links) : ''}</div></div>`;
+  /* Wrong and right, side by side: two screenshots, each with its sign and a line that says why. */
+  const versus = (b) => `<div class="vrs">${b.items.map((x) => `<div class="vr ${esc(x.tone)}"><p class="vr-h">${I(x.tone === 'no' ? 'no' : 'ok', 20)}<b>${rich(x.t)}</b></p>${HC.picture({ shot: x.shot, alt: x.alt })}<p>${rich(x.d)}</p></div>`).join('')}</div>`;
   const dd = (b) => { const col = (cls, h, ic, list) => (list && list.length ? `<div class="${cls}"><p class="dd-h">${I(ic, 17)} ${h}</p><ul>${list.map((x) => `<li>${rich(x)}</li>`).join('')}</ul></div>` : ''); return `<div class="dd${b.do && b.dont ? '' : ' one'}">${col('do', HC.te('do'), 'ok', b.do)}${col('dont', HC.te('dont'), 'no', b.dont)}</div>`; };
   const nums = (items) => `<ol class="nums">${items.map((x, i) => `<li>${HC.art.hex(i + 1)}<div>${typeof x === 'string' ? `<p>${rich(x)}</p>` : `${x.t ? `<b>${rich(x.t)}</b>` : ''}<p>${rich(x.d)}</p>`}</div></li>`).join('')}</ol>`;
   const table = (b) => `<div class="tbl"><table><thead><tr>${b.head.map((h) => `<th scope="col">${rich(h)}</th>`).join('')}</tr></thead><tbody>${b.rows.map((r) => `<tr>${r.map((c, i) => `<td data-l="${esc(HC.plain(b.head[i] || ''))}">${rich(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
@@ -158,7 +161,7 @@
   const B = {
     text: (b) => `<p class="lead">${rich(b.text)}</p>`,
     nums: (b) => nums(b.items), list: (b) => `<ul class="ticks${b.tone ? ' ' + b.tone : ''}">${b.items.map((x) => `<li>${I(b.tone === 'no' ? 'no' : 'ok', 18)}<span>${rich(x)}</span></li>`).join('')}</ul>`,
-    dd, table, callout: HC.callout, copy: copyBox, qa: (b) => qa(b.items), checks,
+    dd, table, versus, callout: HC.callout, copy: copyBox, qa: (b) => qa(b.items), checks,
     picture: (b) => HC.picture(b), pictures: (b) => `<div class="pics">${pictures(b.items)}</div>`, media: (b) => HC.media(b.picture, b.clip), clip: (b) => HC.video(b.clip, b), clips: (b) => HC.guides(b.clips),
     cards: (b) => `<div class="cards c${b.cols || Math.min(3, b.items.length)}">${b.items.map((x) => { const inner = `<span class="cd-ic">${x.n ? HC.art.hex(x.n) : HC.art.hex(I(x.icon, 19), 'soft')}</span><span><b>${rich(x.t)}</b><small>${rich(x.d)}</small></span>`; return x.route ? `<a class="card" href="#${esc(x.route)}">${inner}</a>` : x.act === 'tour' ? `<button type="button" class="card" data-tour>${inner}</button>` : `<div class="card">${inner}</div>`; }).join('')}</div>`,
     links: (b) => HC.links(b.items),

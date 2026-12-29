@@ -31,7 +31,7 @@
     const LIMIT = () => (r ? (win ? 4 : 5) : m.topic ? 7 : F.popular.length);
     const answer = (e) => {
       ans.hidden = !e; if (!e) { shown = ''; return; } if (shown === e.id) return; shown = e.id;
-      ans.innerHTML = `<h3>${esc(e.q)}</h3>${HC.notice.answer(e.id)}<div class="md">${e.html}</div>${e.mock ? HC.mock(e.mock) : ''}<div class="row">${e.links.map((l, i) => `<a class="btn sm${i ? '' : ' pri'}" href="#${esc(l)}">${esc(HC.placeName(l))} ${I('arrow', 16)}</a>`).join('')}${win || !HC.site.url ? '' : `<button type="button" class="btn sm ghost" data-copy="${esc(`${HC.site.url}?lang=${HC.lang}#troubleshooting/${e.id}`)}">${I('link', 15)} ${HC.te('faq.copyLink')}</button>`}</div>`;
+      ans.innerHTML = `<h3>${esc(e.q)}</h3>${HC.notice.answer(e.id)}<div class="md">${e.html}</div>${e.mock ? HC.mock(e.mock) : ''}<div class="row">${e.links.map((l, i) => `<a class="btn sm${i ? '' : ' pri'}" href="#${esc(l)}">${esc(HC.placeName(l))} ${I('arrow', 16)}</a>`).join('')}${win || !HC.here() ? '' : `<button type="button" class="btn sm ghost" data-copy="${esc(`${HC.here()}?lang=${HC.lang}#troubleshooting/${e.id}`)}">${I('link', 15)} ${HC.te('faq.copyLink')}</button>`}</div>`;
       if (!HC.reduced() && ans.animate) ans.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)' });
     };
     const light = (i) => { on = i; HC.$$('li', list).forEach((li, k) => li.setAttribute('aria-selected', String(k === i))); if (i >= 0) input.setAttribute('aria-activedescendant', `faq-o-${id}-${i}`); else input.removeAttribute('aria-activedescendant'); };

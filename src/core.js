@@ -69,6 +69,8 @@
   if (mq.addEventListener) mq.addEventListener('change', HC.applyTheme);
 
   /* A link from content/site.json. Without an address it shows as "link coming soon", never as a broken link. */
+  /* The hub's own address, for links people copy: where it's open right now, or the one in site.json (a copy that was sent around has none). */
+  HC.here = () => (HC.variant === 'web' && /^https?:$/.test(root.location.protocol) ? root.location.origin + root.location.pathname : HC.site.url || '');
   HC.link = (k) => { const l = HC.site.links[k]; return l && l.url ? l.url : ''; };
   HC.ext = (url, inner, cls) => `<a href="${HC.esc(url)}" target="_blank" rel="noopener noreferrer"${cls ? ` class="${cls}"` : ''}>${inner}<span class="sr-only"> ${HC.te('newTab')}</span></a>`;
 

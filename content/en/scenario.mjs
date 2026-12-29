@@ -11,7 +11,7 @@ export default {
   english: 'The goal, the prompt and the follow-ups again, in English.',
   trace: 'Source, category, tools and connectors.',
   chat: [
-    ['me', 'I need a quiet blender under $120 CAD. Compare two I can buy in Canada this week and give me a one page PDF'],
+    ['me', 'I need a quiet blender under $120 CAD. Compare two I can buy in Canada this week and give me a one page PDF', 'kitchen_counter.jpg'],
     ['ai', 'Both fit your budget and can arrive by Friday. The Hush 500 is quieter (68 dB). The MixWell 2 is cheaper ($89.99).', 'blender-comparison.pdf'],
     ['me', 'Which one is easier to clean?'],
     ['ai', 'The Hush 500. Its blades come out, and the jug can go in the dishwasher. The MixWell 2 is hand wash only.'],

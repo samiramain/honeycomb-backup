@@ -10,7 +10,7 @@ export default {
   english: 'Ziel, Prompt und Folgefragen noch einmal auf Englisch.',
   trace: 'Quelle, Kategorie, Tools und Connectors.',
   chat: [
-    ['me', 'Ich suche einen leisen Standmixer unter 80 €. Vergleich zwei, die ich diese Woche in Deutschland kaufen kann, und gib mir ein einseitiges PDF'],
+    ['me', 'Ich suche einen leisen Standmixer unter 80 €. Vergleich zwei, die ich diese Woche in Deutschland kaufen kann, und gib mir ein einseitiges PDF', 'kuechenzeile.jpg'],
     ['ai', 'Beide passen zu deinem Budget und können bis Freitag da sein. Der Hush 500 ist leiser (68 dB). Der MixWell 2 ist günstiger (59,99 €).', 'mixer-vergleich.pdf'],
     ['me', 'Welcher lässt sich leichter reinigen?'],
     ['ai', 'Der Hush 500. Die Messer lassen sich herausnehmen, und der Behälter darf in die Spülmaschine. Den MixWell 2 musst du von Hand spülen.'],

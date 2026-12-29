@@ -9,7 +9,7 @@ It is based on the Beekeeper Hub, with the same sections in the same order.
 | Version | File | For |
 |---|---|---|
 | Website | `dist/index.html` with `dist/media/` | GitHub Pages or any web server |
-| One file | `dist/honeycomb-hub.html` (about 16 MB) | Sending around. Pictures and videos are inside. |
+| One file | `dist/honeycomb-hub.html` (about 21 MB) | Sending around. Pictures and videos are inside, except for the clips of the first walkthrough. |
 | Claude preview | `dist/claude/` | A private preview as a Claude artifact |
 
 ```bash
@@ -28,7 +28,7 @@ npm test
 npm run test:ui
 ```
 
-`npm test` checks the content (every translation, link, picture and clip), the rating rules, the search and the Video splitter. `npm run test:ui` opens every page in a real browser, in three languages, on a computer and a phone, and presses everything. It needs Playwright and stops all requests to other sites, so no test ever sends feedback.
+`npm test` checks the content (every translation, link, picture and clip), the rating rules, the search and the Video splitter. `npm run test:ui` opens every page in a real browser, in three languages, on a computer and a phone, and presses everything. It needs Playwright, stops all requests to other sites, and checks that the hub doesn’t even try one: it never sends anything.
 
 On GitHub, `.github/workflows/test.yml` runs `npm test` and the build on every push. It publishes nothing.
 
@@ -42,10 +42,11 @@ English holds the whole structure. German and Korean hold the same shape with on
 | The task, step by step | `content/<lang>/task.mjs`. What a step adds for one kind of task only stands in it under `two` or `three`. |
 | Self-help answers | `content/<lang>/faq.mjs`. An answer's id is its link, so never rename it. |
 | Full guidelines | `content/<lang>/guidelines.md` |
-| Links, the order of pages, the feedback form | `content/site.json` |
+| Links and the order of pages | `content/site.json` |
+| The approved GPT model | The rule is on the page `gpt` (`content/<lang>/pages.mjs`), and it stands wherever GPT is set up. When the team approves a newer model than Astra 6.3, search for `6.3` in `content/`, in `src/mocks.js` and `src/core.js` (the drawings) and in `scripts/film.mjs`, then film the guide clips again. The tests name the model, too. |
 | The QM team's working hours | `qms` in `content/site.json`, once for all languages, in the time zone the team posts them in. The page shows them on each visitor's own clock (`src/hours.js`, `src/qm.js`). |
-| The messages that pop up when the hub is opened | `notice` in `content/site.json`, words in `content/<lang>/notice.mjs`. Each message has its own switch. **Set its `on` to `false`** and the message goes, with its reminders on the pages. All off: nothing pops up. **Problem fixed?** With `fixed: true` it turns into good news, in green, and with `until` it goes by itself after that day. `page` is where the big button leads. They show in the order they stand there. A message with a `list` shows the numbered points of that page, each with a link to it. `strict` is for a rule nobody may break: it's shown in red. `icon` puts a sign before the title, `mock` a drawing beside the text. **Tasks with two models switched off again?** Set `two-models` to `true`: the hub then says so and shows the other kind first. |
-| Why tasks get sent back: the rule and the eight points | the first list on the page `checklist` in `content/<lang>/pages.mjs`. The pop-up and the page Common mistakes take the titles from there. `rule: true` puts a point above the numbers, in red, and `sub` holds short points under a text. The full guidelines repeat them under `{#reviews}`; the tests compare the titles. |
+| The messages that pop up when the hub is opened | `notice` in `content/site.json`, words in `content/<lang>/notice.mjs`. Each message has its own switch. **Set its `on` to `false`** and the message goes, with its reminders on the pages. All off: nothing pops up. **Problem fixed?** With `fixed: true` it turns into good news, in green, and with `until` it goes by itself after that day. `page` is where the big button leads. They show in the order they stand there. A message with a `list` shows the numbered points of that page, each with a link to it. `strict` is for a rule nobody may break: it's shown in red, and with `very: true` the words “Very important” stand above it. `icon` puts a sign before the title, `mock` a drawing beside the text. **Tasks with two models switched off again?** Set `two-models` to `true`: the hub then says so and shows the other kind first. |
+| Why tasks get sent back: the three rules and the eight points | the first list on the page `checklist` in `content/<lang>/pages.mjs`. The pop-up and the page Common mistakes take the titles from there. `rule: true` puts a point above the numbers, in red, and `sub` holds short points under a text. The full guidelines repeat them under `{#reviews}`; the tests compare the titles. |
 | The new address of a page or part that moved | `moved` in `content/site.json`: old address, new address. Links that people already shared keep working. |
 | The red holiday note | `season` in `content/site.json`: first and last day. It goes by itself. |
 | The War Room's address | `links.warRoom` in `content/site.json` |
@@ -66,7 +67,17 @@ In texts, `**bold**` is bold, `` `Label` `` is a label exactly as the task shows
 
 ## Pictures and clips
 
-The ten clips and the screenshots come from the team's walkthrough. The pages with real logins, the real scenario, the real chat and the names of test models are not in them: drawn scenes with made-up data stand in, under the original voice. `content/clips.mjs` is the cut list with the subtitles in three languages. To cut them again (needs ffmpeg, Playwright and the original recording, which is not in this repository):
+Everything in the clips and screenshots is safe to show: the pages with real logins, the real scenario, the real chats, names and the pages that show a pay rate are not in them. Drawn scenes with made-up data stand in, under the original voice. The recordings themselves are not in this repository. All of it needs ffmpeg and Playwright.
+
+**The second walkthrough** (fifteen clips, `w-…`) goes through a task with two models, page by page. `content/walk.mjs` is its cut list, with the subtitles in three languages, what is covered on each picture, and `go`: the pages of the hub that belong to a clip. Under the clip, buttons lead there, and those pages lead back to the clip. After `npm run build`:
+
+```bash
+WALKTHROUGH2="/path/to/recording.mov" node scripts/walk.mjs
+```
+
+Only some clips: add their names. Only the still pictures of the task's pages: add `stills`.
+
+**The first walkthrough** (ten clips) also shows a task with three models. `content/clips.mjs` is its cut list:
 
 ```bash
 WALKTHROUGH="/path/to/recording.mp4" node scripts/clips.mjs
@@ -76,7 +87,9 @@ WALKTHROUGH="/path/to/recording.mp4" node scripts/clips.mjs
 WALKTHROUGH="/path/to/recording.mp4" node scripts/stills.mjs
 ```
 
-**The guide clips** (GPT with the green chip, and without it) need no recording. They are the hub's own drawings in motion, without sound. Their subtitles and lengths are in `content/clips.mjs` → `GUIDES`, their scenes in `scripts/guides.mjs`. To film them again (needs ffmpeg and Playwright):
+The screenshots that were uploaded while recording are covered too: small drawn ones stand in for them, also while the page scrolls (`thumbs`). Neon wasn't available then, so another model is shown. The note under each of these clips (`note` in `content/<lang>/clips.mjs`) says that this is only for the demo.
+
+**The four guide clips** (Astra 6.3 and never Instant, the green chip, regular GPT, the pay rate) need no recording. They are the hub's own drawings in motion, without sound. Their subtitles and lengths are in `content/clips.mjs` → `GUIDES`, their scenes in `scripts/film.mjs`. To film them again:
 
 ```bash
 node scripts/guides.mjs
@@ -88,11 +101,7 @@ The same clips with the subtitles in the picture, to post or send around (`en`, 
 node scripts/guides.mjs --words en --out /path/to/folder
 ```
 
-The screenshots that were uploaded while recording are covered too: small drawn ones stand in for them, also while the page scrolls (`thumbs` in `content/clips.mjs`).
-
-In the walkthrough, Neon wasn't available, so another model is shown. The note under each of these clips (`note` in `content/<lang>/clips.mjs`) says that this is only for the demo.
-
-Never add a picture or clip that shows a login, a real scenario or a real conversation.
+Never add a picture or clip that shows a login, a pay rate, a real scenario or a real conversation.
 
 ## Publish
 
@@ -103,8 +112,4 @@ So merge only what may be public: anyone with the link can open a GitHub Pages s
 - **Publish again without a change:** Actions → Publish to GitHub Pages → Run workflow, and type `publish`. With anything else, it stops without publishing.
 - **In a new repository, turn on Pages first:** Settings → Pages → Source: GitHub Actions. While Pages is off, nothing is published.
 
-After the first publish, put the hub's address into `content/site.json` → `url`. The self-help then offers a link to copy for each answer.
-
-## Feedback
-
-Both “Send feedback” and “Was this page helpful?” use a dedicated Honeycomb Google Form linked to a separate private response sheet. Contributors use the controls in the Hub. The private preview sends nothing. Page views are never sent. See [the feedback setup and column guide](support/README.md).
+On the website, the self-help offers a link to copy for each answer. The one-file version offers it too once the hub's address stands in `content/site.json` → `url`.

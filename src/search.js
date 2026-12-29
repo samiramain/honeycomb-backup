@@ -15,7 +15,7 @@
   /* stop: words that carry nothing. soft: words that help the order but never hide an answer. */
   const PACK = {
     en: {
-      stop: set('a an the and or but if of to in on at by for from with about into onto after before as i im ive id me my mine we us our you your youre it its they them their this that these those there here is are was were be been being am do does did doing done have has had having can could should would will shall may might must what whats which who whom whose when where why how please pls hi hello thanks just also still even very really ok okay so then than too any some'),
+      stop: set('a an the and or but if of to in on at by for from with about into onto after before as i im ive me my mine we us our you your youre it its they them their this that these those there here is are was were be been being am do does did doing done have has had having can could should would will shall may might must what whats which who whom whose when where why how please pls hi hello thanks just also still even very really ok okay so then than too any some'),
       soft: set('get got make made find found need want know use used using no not yes help problem problems issue error wrong question work works working doesnt dont didnt isnt arent cant cannot couldnt wont see show able happen mean say tell right correct something anything'),
       forms: (w) => {
         const out = [w]; if (w.length < 4 || /\d/.test(w)) return out;

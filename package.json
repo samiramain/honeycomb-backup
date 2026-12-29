@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node --test tests/build.test.mjs tests/tools.test.mjs tests/feedback.test.mjs tests/splitter.test.mjs tests/hours.test.mjs",
+    "test": "node --test tests/build.test.mjs tests/tools.test.mjs tests/splitter.test.mjs tests/hours.test.mjs",
     "test:ui": "node tests/ui.cjs"
   },
   "devDependencies": {

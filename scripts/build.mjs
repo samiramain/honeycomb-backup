@@ -11,6 +11,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Marked } from 'marked';
 import { CLIPS, GUIDES, STILLS, captions, secondsOf, sizeOf } from '../content/clips.mjs';
+import { WALK, WALK_STILLS, PHOTOS } from '../content/walk.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), at = (...p) => join(ROOT, ...p);
 const read = (p) => readFileSync(at(p), 'utf8');
@@ -86,18 +87,18 @@ const sizeOfWebp = (p) => {
 /* ---------- everything the page needs ---------- */
 export async function collect() {
   const site = JSON.parse(read('content/site.json')), en = {}, lang = {};
-  for (const k of ['feedback', 'qms', 'season', 'notice']) delete site[k].about;
-  /* The clips of the walkthrough in their order, and the guide clips. */
-  site.clipOrder = site.clips; const media = [], every = [...site.clipOrder, ...site.guides], CUTS = [...CLIPS, ...GUIDES];
+  for (const k of ['qms', 'season', 'notice']) delete site[k].about;
+  /* The clips of the walkthrough in their order, those of the first walkthrough, and the guide clips. */
+  site.clipOrder = site.clips; const media = [], every = [...site.clipOrder, ...site.first, ...site.guides], CUTS = [...WALK, ...CLIPS, ...GUIDES];
   site.clips = Object.fromEntries(every.map((id) => {
     const c = CUTS.find((x) => x.id === id), src = `media/clips/${id}.mp4`, poster = `media/posters/${id}.webp`;
     if (!c) throw new Error(`site.json: no clip called ${id}`);
     for (const f of [src, poster]) if (existsSync(at(f))) media.push(f); else warn(`missing file: ${f}`);
-    return [id, { src, poster, seconds: secondsOf(c), size: sizeOf(c) }];
+    return [id, { src, poster, seconds: secondsOf(c), size: sizeOf(c), ...(c.go ? { go: c.go } : {}) }];
   }));
-  site.shots = Object.fromEntries(Object.entries(STILLS).map(([name, s]) => {
+  site.shots = Object.fromEntries(Object.entries({ ...STILLS, ...WALK_STILLS, ...Object.fromEntries(PHOTOS.map((n) => [n, {}])) }).map(([name, s]) => {
     const src = `media/shots/${name}.webp`; if (!existsSync(at(src))) { warn(`missing file: ${src}`); return [name, { src, w: 1, h: 1 }]; }
-    media.push(src); const [w, h] = sizeOfWebp(at(src)); return [name, { src, w, h, marks: s.marks || [] }];
+    media.push(src); const [w, h] = sizeOfWebp(at(src)); return [name, { src, w, h, marks: s.marks || [], ...(s.corner ? { corner: s.corner } : {}) }]; /* corner: where the magnifier goes, if there's something to see at the bottom */
   }));
   for (const name of [...TEXTS, 'faq']) en[name] = await load('en', name);
 
@@ -130,7 +131,7 @@ function check(site, lang) {
     for (const b of flat(p.blocks)) { if (b.id) ids.get(id).add(b.id); if (b.kind === 'qa') b.items.forEach((q) => ids.get(id).add('q-' + q.id)); if (b.num) b.items.forEach((x) => ids.get(id).add(x.id)); }
   }
   for (const id of Object.keys(E.pages)) if (!ids.has(id)) warn(`page ${id}: not in site.json`);
-  Object.keys(E.task.steps).forEach((k) => ids.get('task').add(k)); ['guides', ...Object.keys(site.clips)].forEach((k) => ids.get('videos').add(k));
+  Object.keys(E.task.steps).forEach((k) => ids.get('task').add(k)); ['guides', 'first', ...Object.keys(site.clips)].forEach((k) => ids.get('videos').add(k)); for (const [id, c] of Object.entries(site.clips)) for (const r of c.go || []) links.push([`content/walk.mjs: ${id}`, r]);
   E.faq.entries.forEach((e) => ids.get('troubleshooting').add(e.id)); E.guidelines.toc.forEach((g) => ids.get('guidelines').add(g.id));
   for (const l of LANGS) {
     const walk = (x, path) => {
@@ -158,11 +159,16 @@ function check(site, lang) {
 }
 
 /* ---------- the page ---------- */
-const SCRIPTS = ['core', 'art', 'mocks', 'blocks', 'search', 'faq', 'check', 'track', 'hours', 'qm', 'mp4', 'splitter', 'pages', 'tour', 'notice', 'main'];
+const SCRIPTS = ['core', 'art', 'mocks', 'blocks', 'search', 'faq', 'check', 'hours', 'qm', 'mp4', 'splitter', 'pages', 'tour', 'notice', 'main'];
 const safe = (s) => s.replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--');
 export function page(variant, { data, media }) {
-  /* One file, sent around: it can't be told when a problem is fixed, so every message stays out of it. */
-  if (variant === 'file') { data = { ...data, site: { ...data.site, notice: { ...data.site.notice, items: data.site.notice.items.map((x) => ({ ...x, on: false })) } } }; }
+  /* One file, sent around: it can't be told when a problem is fixed, so every message stays out of it. And it has to stay small
+     enough to send, so the first walkthrough stays out too. A step without its clip still has its picture. */
+  if (variant === 'file') {
+    const site = data.site, gone = site.first, keep = (o) => Object.fromEntries(Object.entries(o).filter(([id]) => !gone.includes(id)));
+    media = media.filter((f) => !gone.some((id) => f.endsWith(`/${id}.mp4`) || f.endsWith(`posters/${id}.webp`)));
+    data = { site: { ...site, first: [], clips: keep(site.clips), notice: { ...site.notice, items: site.notice.items.map((x) => ({ ...x, on: false })) } }, lang: Object.fromEntries(Object.entries(data.lang).map(([l, D]) => [l, { ...D, clips: keep(D.clips), captions: keep(D.captions) }])) };
+  }
   const json = JSON.stringify(data).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
   let html = read('src/index.html'); const put = (k, v) => { if (html.indexOf(k) < 0) throw new Error('src/index.html: no ' + k); html = html.split(k).join('\u0000'); const n = html.split('\u0000').length - 1; if (n !== 1) throw new Error(`src/index.html: ${k} appears ${n} times`); html = html.split('\u0000').join(v); };
   let dataText = json, videos = '';

@@ -153,26 +153,45 @@ export const CLIPS = [
 // The guide clips: short, without sound, and drawn from the first picture to the last (scripts/guides.mjs films the hub's own
 // drawings). No real account, chat or task is in them. The words in the picture are the apps' own, so one film fits all three
 // languages.
-// part:  [ seconds, the scene in scripts/guides.mjs, English, German, Korean ]
+// part:  [ seconds, the scene in scripts/film.mjs, English, German, Korean ]
 export const GUIDES = [
-  { id: 'gpt-chip', poster: 10.6, parts: [
+  { id: 'gpt-astra', poster: 17, parts: [
+    [3, 'new', 'Open a new, empty GPT chat. Keep the sidebar open.', 'Öffne einen neuen, leeren GPT-Chat. Lass die Seitenleiste offen.', '비어 있는 새 GPT 대화를 여세요. 사이드바는 열어 두세요.'],
+    [6.4, 'pick', 'Choose the model yourself: click its name, then the line with the arrow, then GPT-6.3 Astra.', 'Wähl das Modell selbst: Klick auf seinen Namen, dann auf die Zeile mit dem Pfeil, dann auf GPT-6.3 Astra.', '모델을 직접 고르세요. 모델 이름, 화살표가 있는 줄, GPT-6.3 Astra를 차례로 누르세요.'],
+    [4.4, 'command', 'Now type /shoppingresearch, without your prompt, and send it.', 'Tipp jetzt /shoppingresearch ein, ohne deinen Prompt, und schick es ab.', '이제 프롬프트 없이 /shoppingresearch만 입력해서 보내세요.'],
+    [6, 'instant', 'Look at the model again. GPT may have switched to Instant by itself. Then the task gets sent back, even with the green chip.', 'Sieh noch einmal auf das Modell. GPT kann von selbst auf Instant wechseln. Dann kommt die Aufgabe zurück, auch mit grünem Chip.', '모델을 다시 보세요. GPT가 저절로 Instant로 바뀌었을 수 있습니다. 그러면 초록색 칩이 있어도 작업이 반려됩니다.'],
+    [6, 'again', 'It says Instant? Choose GPT-6.3 Astra again, the same way.', 'Da steht Instant? Wähl GPT-6.3 Astra noch einmal, genauso wie vorher.', 'Instant라고 나오나요? 같은 방법으로 GPT-6.3 Astra를 다시 고르세요.'],
+    [5, 'shot', 'Take the selection screenshot now, before the first prompt. The green chip and Astra are both in it.', 'Mach jetzt den Screenshot der Auswahl, vor dem ersten Prompt. Der grüne Chip und Astra sind beide im Bild.', '첫 프롬프트를 보내기 전에 지금 선택 화면 스크린샷을 찍으세요. 초록색 칩과 Astra가 모두 나와야 합니다.'],
+    [6, 'versus', 'Wrong: Shopping Research with Instant. Right: Shopping Research with Astra 6.3.', 'Falsch: Shopping Research mit Instant. Richtig: Shopping Research mit Astra 6.3.', '잘못된 예: Shopping Research와 Instant. 올바른 예: Shopping Research와 Astra 6.3.']
+  ] },
+  { id: 'gpt-chip', poster: 16.4, parts: [
     [3, 'new', 'Open a new, empty GPT chat.', 'Öffne einen neuen, leeren GPT-Chat.', '비어 있는 새 GPT 대화를 여세요.'],
+    [6, 'pick', 'Choose GPT-6.3 Astra first.', 'Wähl zuerst GPT-6.3 Astra.', '먼저 GPT-6.3 Astra를 고르세요.'],
     [4.4, 'command', 'Type /shoppingresearch, without your prompt, and send it.', 'Tipp /shoppingresearch ein, ohne deinen Prompt, und schick es ab.', '프롬프트 없이 /shoppingresearch만 입력해서 보내세요.'],
-    [6, 'chip', 'Look at GPT’s answer. A green chip beside “Shopping research”? Then it’s on.', 'Sieh dir die Antwort von GPT an. Ein grüner Chip neben „Shopping research“? Dann ist es an.', 'GPT의 답변을 보세요. “Shopping research” 옆에 초록색 칩이 있나요? 그러면 켜진 것입니다.'],
-    [4, 'chip-shot', 'Take the selection screenshot now, with the chip in it.', 'Mach jetzt den Screenshot der Auswahl, mit dem Chip im Bild.', '지금 선택 화면 스크린샷을 찍으세요. 칩이 나와야 합니다.'],
-    [6, 'chip-prompt', 'Leave the form empty. Paste the first prompt into the message box, exactly as it is.', 'Lass das Formular leer. Füg den ersten Prompt genau so, wie er ist, ins Nachrichtenfeld ein.', '양식은 비워 두세요. 첫 프롬프트를 메시지 입력칸에 그대로 붙여 넣으세요.'],
-    [4.6, 'chip-active', 'Now the chip says Active. Go on with the next steps of your scenario.', 'Jetzt steht auf dem Chip Active. Mach mit den nächsten Schritten deines Szenarios weiter.', '이제 칩에 Active라고 나옵니다. 시나리오의 다음 단계로 계속하세요.'],
+    [6, 'chip', 'Look at GPT’s answer. A green chip beside “Shopping Research”? Then it’s on.', 'Sieh dir die Antwort von GPT an. Ein grüner Chip neben „Shopping Research“? Dann ist es an.', 'GPT의 답변을 보세요. “Shopping Research” 옆에 초록색 칩이 있나요? 그러면 켜진 것입니다.'],
+    [4.4, 'ready', 'Check the model again. It still has to say 6.3 Astra. If not, choose it again.', 'Prüf das Modell noch einmal. Da muss immer noch 6.3 Astra stehen. Wenn nicht, wähl es noch einmal.', '모델을 다시 확인하세요. 여전히 6.3 Astra여야 합니다. 아니면 다시 고르세요.'],
+    [4.4, 'shot', 'Take the selection screenshot now, with the chip and Astra in it.', 'Mach jetzt den Screenshot der Auswahl, mit dem Chip und Astra im Bild.', '지금 선택 화면 스크린샷을 찍으세요. 칩과 Astra가 모두 나와야 합니다.'],
+    [6, 'prompt', 'Leave the form empty. Paste the first prompt into the message box, exactly as it is, and attach its files.', 'Lass das Formular leer. Füg den ersten Prompt genau so, wie er ist, ins Nachrichtenfeld ein und häng seine Dateien an.', '양식은 비워 두세요. 첫 프롬프트를 메시지 입력칸에 그대로 붙여 넣고 파일을 첨부하세요.'],
+    [4.6, 'answer', 'Then go on with the next steps of your scenario.', 'Mach dann mit den nächsten Schritten deines Szenarios weiter.', '그다음 시나리오의 다음 단계로 계속하세요.'],
+    [4.4, 'shot2', 'Take the conversation screenshot: first prompt, files, a piece of the answer, chip and Astra.', 'Mach den Screenshot der Unterhaltung: erster Prompt, Dateien, ein Stück der Antwort, Chip und Astra.', '대화 스크린샷을 찍으세요. 첫 프롬프트, 파일, 답변의 일부, 칩과 Astra가 보여야 합니다.'],
     [6, 'mode-chip', 'At the end, after Conversation Evidence, choose this in GPT Run Mode.', 'Wähl am Ende, nach Conversation Evidence, das hier in GPT Run Mode.', '마지막에 Conversation Evidence 다음, GPT Run Mode에서 이것을 고르세요.']
   ] },
-  { id: 'gpt-regular', poster: 10.6, parts: [
+  { id: 'gpt-regular', poster: 16.4, parts: [
     [3, 'new', 'Open a new, empty GPT chat.', 'Öffne einen neuen, leeren GPT-Chat.', '비어 있는 새 GPT 대화를 여세요.'],
+    [6, 'pick', 'Choose GPT-6.3 Astra first, or the highest Astra version in your account.', 'Wähl zuerst GPT-6.3 Astra oder die höchste Astra-Version in deinem Konto.', '먼저 GPT-6.3 Astra를 고르세요. 없으면 계정에서 쓸 수 있는 가장 높은 Astra 버전을 고르세요.'],
     [4.4, 'command', 'Type /shoppingresearch, without your prompt, and send it.', 'Tipp /shoppingresearch ein, ohne deinen Prompt, und schick es ab.', '프롬프트 없이 /shoppingresearch만 입력해서 보내세요.'],
-    [6, 'text', 'GPT only answers with a text, without a green chip? Then go on in regular GPT.', 'GPT antwortet nur mit einem Text, ohne grünen Chip? Dann mach in normalem GPT weiter.', 'GPT가 초록색 칩 없이 글로만 답하나요? 그러면 일반 GPT로 계속하세요.'],
-    [6, 'model', 'Choose Astra 6.3, or the highest Astra version in your account.', 'Wähl Astra 6.3 oder die höchste Astra-Version in deinem Konto.', 'Astra 6.3을 고르세요. 없으면 계정에서 쓸 수 있는 가장 높은 Astra 버전을 고르세요.'],
-    [4, 'text-shot', 'Take the selection screenshot now, with the name of the model in it.', 'Mach jetzt den Screenshot der Auswahl, mit dem Namen des Modells im Bild.', '지금 선택 화면 스크린샷을 찍으세요. 모델 이름이 나와야 합니다.'],
-    [5.4, 'text-prompt', 'Paste the first prompt into the message box, exactly as it is, and send it.', 'Füg den ersten Prompt genau so, wie er ist, ins Nachrichtenfeld ein und schick ihn ab.', '첫 프롬프트를 메시지 입력칸에 그대로 붙여 넣고 보내세요.'],
-    [4.2, 'text-reply', 'Go on with your scenario, and keep this model for the whole chat.', 'Mach mit deinem Szenario weiter und bleib den ganzen Chat bei diesem Modell.', '시나리오를 계속하고, 대화가 끝날 때까지 이 모델을 그대로 쓰세요.'],
+    [6, 'text', 'Only text comes back, without a green chip? Then Shopping Research isn’t on, whatever the text says.', 'Es kommt nur Text zurück, ohne grünen Chip? Dann ist Shopping Research nicht an, egal was im Text steht.', '초록색 칩 없이 글만 오나요? 글에 뭐라고 적혀 있든 Shopping Research는 켜지지 않은 것입니다.'],
+    [4.6, 'text-ready', 'You go on with regular GPT. Check that the model still says 6.3 Astra.', 'Du machst mit normalem GPT weiter. Prüf, ob beim Modell immer noch 6.3 Astra steht.', '일반 GPT로 계속합니다. 모델이 여전히 6.3 Astra인지 확인하세요.'],
+    [4.4, 'text-shot', 'Take the selection screenshot now, with Astra in it.', 'Mach jetzt den Screenshot der Auswahl, mit Astra im Bild.', '지금 선택 화면 스크린샷을 찍으세요. Astra가 나와야 합니다.'],
+    [5.4, 'text-prompt', 'Paste the first prompt exactly as it is, and attach its files.', 'Füg den ersten Prompt genau so ein, wie er ist, und häng seine Dateien an.', '첫 프롬프트를 그대로 붙여 넣고 파일을 첨부하세요.'],
+    [4.4, 'text-reply', 'Keep Astra for the whole run, and go on with the next steps.', 'Bleib den ganzen Durchlauf über bei Astra und mach mit den nächsten Schritten weiter.', '실행이 끝날 때까지 Astra를 유지하면서 다음 단계로 계속하세요.'],
     [6, 'mode-regular', 'At the end, after Conversation Evidence, choose this in GPT Run Mode.', 'Wähl am Ende, nach Conversation Evidence, das hier in GPT Run Mode.', '마지막에 Conversation Evidence 다음, GPT Run Mode에서 이것을 고르세요.']
+  ] },
+  { id: 'pay-rate', poster: 2.6, parts: [
+    [5.4, 'pay-see', 'Look at your screen first. Is a page of Outlier open? It can show your pay rate.', 'Sieh dir zuerst deinen Bildschirm an. Ist eine Seite von Outlier offen? Dort kann dein Stundensatz stehen.', '먼저 화면을 보세요. Outlier 페이지가 열려 있나요? 거기에 시급이 나올 수 있습니다.'],
+    [5.2, 'pay-close', 'Close it before you record or take a screenshot.', 'Schließ sie, bevor du etwas aufnimmst oder einen Screenshot machst.', '녹화하거나 스크린샷을 찍기 전에 닫으세요.'],
+    [4.8, 'pay-shot', 'Only the window with the model belongs in the picture.', 'Nur das Fenster mit dem Modell gehört ins Bild.', '모델 창만 화면에 나와야 합니다.'],
+    [6, 'pay-check', 'Never show your pay rate: not in a screenshot, not in a recording, not in a post or a call.', 'Zeig nie deinen Stundensatz: nicht im Screenshot, nicht in der Aufnahme, nicht im Beitrag und nicht im Call.', '시급은 절대 보여 주지 마세요. 스크린샷, 녹화, 게시글, 통화 어디에서도 안 됩니다.']
   ] }
 ];
 
@@ -180,7 +199,8 @@ export const GUIDES = [
 const spans = (s) => (typeof s === 'number' ? [[0, s]] : Array.isArray(s[0]) ? s : [s]);
 /* A part lasts a whole number of pictures, so sound and picture never drift apart. */
 export const FPS = 20;
-export const lengthOf = (part) => Math.round(spans(part[0]).reduce((n, [a, b]) => n + b - a, 0) * FPS) / FPS;
+/* A part of the second walkthrough can last a moment longer than its words (its sixth entry). */
+export const lengthOf = (part) => Math.round((spans(part[0]).reduce((n, [a, b]) => n + b - a, 0) + (part[5] || 0)) * FPS) / FPS;
 export const captions = (clip, k) => { let t = 0; return clip.parts.map((p) => { const a = t; t += lengthOf(p); return [+a.toFixed(2), +t.toFixed(2), p[2 + k]]; }); };
 export const sizeOf = (clip) => clip.size || [1600, 900];
 export const secondsOf = (clip) => +clip.parts.reduce((n, p) => n + lengthOf(p), 0).toFixed(2);
@@ -194,7 +214,6 @@ export const STILLS = {
   files: { at: 193.5, box: [1125, 196, 1700, 420], marks: [[93, 36.5], [32, 47], [11.5, 71.5]] },
   identity: { at: 222, box: [1125, 196, 1700, 1010], marks: [[27.5, 4.2], [28.5, 32.2], [31, 60.5]] },
   evidence: { at: 426.87, box: [1125, 196, 1700, 456], marks: [[31.5, 24.7], [20.5, 69.8]] },
-  preference: { at: 446, box: [1125, 196, 1700, 470] },
   rating: { at: 440, box: [1125, 196, 1700, 1200] },
   done: { at: 516.5, box: [1412, 760, 1134, 560] }
 };

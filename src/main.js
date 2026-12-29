@@ -21,7 +21,6 @@
         <div class="find" role="search">${I('search', 20)}<input id="q" type="search" role="combobox" aria-expanded="false" aria-controls="find-r" aria-label="${HC.te('search')}" placeholder="${HC.te(root.matchMedia('(max-width: 560px)').matches ? 'searchShort' : 'searchPh')}" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120"><kbd>/</kbd><div class="find-r" id="find-r" role="listbox" aria-label="${HC.te('search')}" hidden></div></div>
         <button type="button" class="btn pri top-help" data-spot title="${HC.te('selfHelpTip')}">${I('sparkle', 18)} ${HC.te('selfHelp')}</button>
         ${HC.toSplitter('top-vs')}
-        <button type="button" class="btn top-fb" data-fb title="${HC.te('feedbackTip')}" aria-haspopup="dialog">${I('bulb', 18)} <span>${HC.te('feedback')}</span></button>
         <div class="seg" role="group" aria-label="${HC.te('language')}">${HC.LANGS.map(([l, b, n]) => `<button type="button" data-lang="${l}" lang="${l}" title="${n}" aria-label="${n}" aria-pressed="${l === HC.lang}">${b}</button>`).join('')}</div>
         <div class="lang-m"><select aria-label="${HC.te('language')}">${HC.LANGS.map(([l, b]) => `<option value="${l}"${l === HC.lang ? ' selected' : ''}>${b}</option>`).join('')}</select>${I('chev', 14)}</div>
         <button type="button" class="ib" id="theme">${cls(I('moon', 20), 'i-moon')}${cls(I('sun', 20), 'i-sun')}</button>
@@ -29,8 +28,8 @@
       <nav class="chips" aria-label="${HC.te('pages')}"></nav>
       <div class="shell"><nav class="rail" aria-label="${HC.te('hubSections')}">${tree()}</nav>
         <main class="main" id="main-content" tabindex="-1"><div id="view"></div>
-          <footer class="foot"><span>${esc(HC.t('foot', { d: HC.date(HC.site.updated) }))}</span><span>${HC.te('footRule')} ${g ? HC.ext(g, HC.te('footOpen')) : ''}</span><a href="#feedback">${HC.te('footFb')}</a>${HC.site.credit ? `<p class="foot-by">${A.bee()}<span>${HC.rich(HC.t('footBy', { n: `**${HC.site.credit}**` }))}</span></p>` : ''}</footer></main></div>
-      <nav class="tabs" aria-label="${HC.te('hubSections')}"><a href="#home" data-tab="home">${I('home', 22)}${HC.te('sections.home')}</a><a href="#onboarding" data-tab="onboarding"${HC.isNew() ? ' class="new"' : ''}>${I('flag', 22)}${HC.te('sections.onboarding')}</a><a href="#troubleshooting" data-tab="troubleshooting" data-faq>${I('sparkle', 22)}${HC.te('selfHelp')}</a><button type="button" data-fb aria-haspopup="dialog">${I('bulb', 22)}${HC.te('feedback')}</button><button type="button" data-tab="menu" aria-haspopup="dialog">${I('menu', 22)}${HC.te('menu')}</button></nav>`;
+          <footer class="foot"><span>${esc(HC.t('foot', { d: HC.date(HC.site.updated) }))}</span><span>${HC.te('footRule')} ${g ? HC.ext(g, HC.te('footOpen')) : ''}</span><a href="#help">${HC.te('footHelp')}</a>${HC.site.credit ? `<p class="foot-by">${A.bee()}<span>${HC.rich(HC.t('footBy', { n: `**${HC.site.credit}**` }))}</span></p>` : ''}</footer></main></div>
+      <nav class="tabs" aria-label="${HC.te('hubSections')}"><a href="#home" data-tab="home">${I('home', 22)}${HC.te('sections.home')}</a><a href="#onboarding" data-tab="onboarding"${HC.isNew() ? ' class="new"' : ''}>${I('flag', 22)}${HC.te('sections.onboarding')}</a><a href="#troubleshooting" data-tab="troubleshooting" data-faq>${I('sparkle', 22)}${HC.te('selfHelp')}</a><a href="#task" data-tab="task">${I('task', 22)}${HC.te('sections.task')}</a><button type="button" data-tab="menu" aria-haspopup="dialog">${I('menu', 22)}${HC.te('menu')}</button></nav>`;
     const skip = HC.$('.skip'); if (skip) skip.textContent = HC.t('skip');
     paintTheme(); wireSearch();
   };
@@ -161,7 +160,7 @@
   doc.addEventListener('click', (e) => {
     const t = e.target, spot = t.closest('[data-spot]'), l = t.closest('[data-lang]'), th = t.closest('#theme'), a = t.closest('a[href^="#"]'), m = t.closest('[data-tab="menu"]');
     if (!t.closest('.find')) { const b = $('#find-r'); if (b && !b.hidden) { b.hidden = true; $('#q').setAttribute('aria-expanded', 'false'); } }
-    if (t.closest('[data-tour]')) HC.tour.start(); else if (t.closest('[data-fb]')) HC.feedback(); else if (spot) { e.preventDefault(); HC.spot.open(); } else if (l) setLang(l.getAttribute('data-lang'), `.top [data-lang="${l.getAttribute('data-lang')}"]`); else if (th) flip(th); else if (m) openMenu();
+    if (t.closest('[data-tour]')) HC.tour.start(); else if (spot) { e.preventDefault(); HC.spot.open(); } else if (l) setLang(l.getAttribute('data-lang'), `.top [data-lang="${l.getAttribute('data-lang')}"]`); else if (th) flip(th); else if (m) openMenu();
     if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button || a.classList.contains('skip')) return;
     if (a.hasAttribute('data-faq')) HC.faqFocus = true;
     byLink = true;

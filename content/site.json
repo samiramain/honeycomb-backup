@@ -1,7 +1,7 @@
 {
   "name": "Honeycomb Hub",
-  "updated": "2026-12-28",
-  "url": "https://jp-999.github.io/honeycomb/",
+  "updated": "2026-12-29",
+  "url": "",
   "credit": "Taha H",
   "links": {
     "guidelines": { "label": "Official Honeycomb guidelines", "url": null },
@@ -13,18 +13,19 @@
   },
   "sections": [
     { "id": "home", "icon": "home", "pages": ["home"] },
-    { "id": "onboarding", "icon": "flag", "pages": ["onboarding", "dashboard", "community", "war-room", "qm-team", "accounts", "questions", "first-task"] },
+    { "id": "onboarding", "icon": "flag", "pages": ["onboarding", "dashboard", "community", "war-room", "qm-team", "accounts", "in-task", "questions", "first-task"] },
     { "id": "start", "icon": "rocket", "pages": ["start", "videos", "updates"] },
     { "id": "task", "icon": "task", "pages": ["task", "gpt", "gemini-agent", "reset", "run", "record", "proof", "splitter"] },
     { "id": "rate", "icon": "star", "pages": ["compare", "outcome", "drivers", "comment"] },
     { "id": "quality", "icon": "check", "pages": ["rating-check", "mistakes", "checklist", "examples"] },
     { "id": "troubleshooting", "icon": "tool", "pages": ["troubleshooting", "not-available", "wrong-setup"] },
-    { "id": "help", "icon": "help", "pages": ["help", "guidelines", "glossary", "feedback"] }
+    { "id": "help", "icon": "help", "pages": ["help", "guidelines", "glossary"] }
   ],
-  "moved": { "no-share-link": "record", "checklist/nine": "checklist/reasons", "checklist/mode": "checklist/chat" },
+  "moved": { "feedback": "help", "gpt/unsure": "gpt/ask", "no-share-link": "record", "checklist/nine": "checklist/reasons", "checklist/mode": "checklist/chat" },
   "wide": ["home", "onboarding", "qm-team", "videos", "task", "rating-check"],
-  "clips": ["overview", "accounts", "evidence", "scenario", "files", "setup", "selection", "conversation", "link", "ratings"],
-  "guides": ["gpt-chip", "gpt-regular"],
+  "clips": ["w-hub", "w-setup", "w-chip", "w-rules", "w-accounts", "w-pause", "w-links", "w-scenario", "w-files", "w-gemini", "w-gpt", "w-regular", "w-upload", "w-rating", "w-comment"],
+  "first": ["overview", "accounts", "evidence", "scenario", "files", "setup", "selection", "conversation", "link", "ratings"],
+  "guides": ["gpt-astra", "gpt-chip", "gpt-regular", "pay-rate"],
   "shots": {},
   "qms": {
     "about": "The QM team's working hours, Monday to Friday, as the team posts them: on a 24-hour clock, in the time zone below. The page QM team shows them on each visitor's own clock. hours: [] means not posted yet. holidays: false on a person means not on holidays; days are the holidays that count for them, month and day.",
@@ -47,12 +48,16 @@
     "from": "2026-12-20", "to": "2027-01-03"
   },
   "notice": {
-    "about": "Messages for everyone. They pop up together, every time the hub is opened. Each one has its own switch: set its on to false, and the message goes, with every reminder on the pages and in the answers below. When all are off, nothing pops up. until: the last day of a message that goes by itself. date: the day of the last change. page: where the big button leads. pages: a page, a step of the task (task/rating) or a question (questions/q-blocked); task/two is the task guide for two models. list: a page with numbered points, and the message shows their titles. strict: a rule nobody may break, in red. icon: a sign before the title. mock: a drawing beside the text (src/mocks.js). fixed: a problem that is solved, in green. more: where its link leads. thread: the team's post about it. off: this kind of task is switched off, so the hub shows the other kind to everyone who has not chosen one; two-models is ready for that, and off right now. Their words: content/<lang>/notice.mjs, under the same id. They are never in the one-file version, because copies that were sent around could not take them back.",
-    "date": "2026-12-28",
+    "about": "Messages for everyone. They pop up together, every time the hub is opened. Each one has its own switch: set its on to false, and the message goes, with every reminder on the pages and in the answers below. When all are off, nothing pops up. until: the last day of a message that goes by itself. date: the day of the last change. page: where the big button leads. pages: a page, a step of the task (task/rating) or a question (questions/q-blocked); task/two is the task guide for two models. list: a page with numbered points, and the message shows their titles. strict: a rule nobody may break, in red. very: with the words “Very important” above it. icon: a sign before the title. mock: a drawing beside the text (src/mocks.js). fixed: a problem that is solved, in green. more: where its link leads. thread: the team's post about it. off: this kind of task is switched off, so the hub shows the other kind to everyone who has not chosen one; two-models is ready for that, and off right now. Their words: content/<lang>/notice.mjs, under the same id. They are never in the one-file version, because copies that were sent around could not take them back.",
+    "date": "2026-12-29",
     "page": "checklist",
     "items": [
       {
-        "id": "gpt-mode", "on": true, "icon": "sparkle", "mock": "chips",
+        "id": "astra", "on": true, "strict": true, "very": true, "mock": "chips",
+        "pages": [], "answers": []
+      },
+      {
+        "id": "pay-rate", "on": true, "strict": true, "very": true,
         "pages": [], "answers": []
       },
       {
@@ -80,11 +85,5 @@
   "splitter": {
     "about": "The Video splitter. sizes: how big a part may be at most, in MB; people choose one of them. usual: the one that is chosen at first. The page remembers the choice, and its words follow these numbers. The recording is only cut, so its quality stays the same. fewer: with more parts than this, the page also offers to make the recording smaller, for fewer parts. 0: it never does.",
     "sizes": [10, 500, 1000, 2000, 5000], "usual": 10, "fewer": 10
-  },
-  "feedback": {
-    "about": "Honeycomb feedback only. Use this project’s dedicated Google Form submission URL and the entry key for its single paragraph question. Keep the form editor and response sheet private. See support/README.md.",
-    "form": "https://docs.google.com/forms/d/e/1FAIpQLSfUbMU8SYXglLn_ekhsbQwqfz4QgC4sYOmYkBDgCyuiG6MKRQ/formResponse",
-    "field": "entry.37315877",
-    "usage": false
   }
 }
