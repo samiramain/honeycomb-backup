@@ -49,7 +49,7 @@ English holds the whole structure. German and Korean hold the same shape with on
 | Why tasks get sent back: the three rules and the eight points | the first list on the page `checklist` in `content/<lang>/pages.mjs`. The pop-up and the page Common mistakes take the titles from there. `rule: true` puts a point above the numbers, in red, and `sub` holds short points under a text. The full guidelines repeat them under `{#reviews}`; the tests compare the titles. |
 | The new address of a page or part that moved | `moved` in `content/site.json`: old address, new address. Links that people already shared keep working. |
 | The red holiday note | `season` in `content/site.json`: first and last day. It goes by itself. |
-| The War Room's address | `links.warRoom` in `content/site.json` |
+| The War Room's address | `links.warRoom` in `content/site.json`. The button that is always in reach is `HC.toWarRoom` in `src/pages.js`: it opens the call in a new tab. Without an address, it's gone. |
 | The tour | its stops in `src/tour.js`, its words in `content/<lang>/ui.mjs` → `tour`, in the same order |
 | Words of buttons and menus | `content/<lang>/ui.mjs` |
 | Rating check | words in `content/<lang>/tools.mjs`, rules in `src/check.js` |

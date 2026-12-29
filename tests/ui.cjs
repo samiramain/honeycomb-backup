@@ -473,14 +473,28 @@ check('glow: the Video splitter is one click away on every page, says what it is
   const W = { en: ['Video splitter', /too big\?.*10\sMB/], de: ['Video-Teiler', /zu groß\?.*10\sMB/], ko: ['영상 나누기', /너무 큰가요\?.*10\sMB/] };
   for (const l of LANGS) {
     const p = await visit('home', { lang: l }), [name, why] = W[l]; assert.equal(await p.textContent('.hero .vs-go.glow b'), name); assert.match(await p.textContent('.hero .vs-go small'), why);
-    if (p.phone) { await p.click('.tabs [data-tab="menu"]'); const b = p.locator('.sheet nav > :first-child'); assert.match(await b.getAttribute('class'), /vs-go glow/); assert.match(await b.textContent(), why); await b.click(); await p.waitForFunction(() => !document.querySelector('.sheet').open); }
+    if (p.phone) { await p.click('.tabs [data-tab="menu"]'); const b = p.locator('.sheet nav > .vs-go'); assert.match(await b.getAttribute('class'), /vs-go glow/); assert.match(await b.textContent(), why); await b.click(); await p.waitForFunction(() => !document.querySelector('.sheet').open); }
     else { for (const id of ['proof', 'help', 'questions']) { await p.evaluate((x) => HC.go2(x), id); await on(p, id); assert.ok(await p.isVisible('.top .vs-go.glow'), id); assert.match(await p.getAttribute('.top .vs-go', 'title'), why); } await p.click('.top .vs-go'); }
     await on(p, 'splitter'); assert.equal(await p.textContent('#view h1'), name); assert.deepEqual(await p.$eval('.top-vs', (x) => [x.classList.contains('glow'), x.getAttribute('aria-current')]), [false, 'page']); await p.evaluate(() => HC.go2('home')); await on(p, 'home'); assert.deepEqual(await p.$eval('.top-vs', (x) => [x.classList.contains('glow'), x.getAttribute('aria-current')]), [true, null]); if (!p.phone) assert.ok(await p.evaluate(() => { const a = document.getAnimations().filter((x) => x.effect.target.closest('.top-vs')); return a.length > 1 && a.every((x) => x.effect.getTiming().iterations < 5); }), 'in the top bar it comes to rest'); await p.click('.hero .vs-go'); await on(p, 'splitter');
     for (const r of ['task/evidence', 'record']) { await p.evaluate((x) => HC.go2(x), r); await on(p, r.split('/')[0]); assert.equal(await p.locator('#view .vs-go.glow[href="#splitter"]').count(), 1, r); } await p.done();
   }
 });
+check('War Room: its button stands between self-help and the Video splitter on every page, and opens the call in a new tab', async () => {
+  const WHAT = { en: 'Live help on Google Meet', de: 'Live-Hilfe auf Google Meet', ko: 'Google Meet 실시간 도움' }, url = site.links.warRoom.url; assert.match(url, /^https:\/\/meet\.google\.com\//);
+  for (const l of LANGS) {
+    const p = await visit('home', { lang: l, still: true }), at = (s) => p.$eval(s, (x) => [x.href, x.target, x.rel, x.querySelector('b').textContent, (x.previousElementSibling || { className: '' }).className, (x.nextElementSibling || { className: '' }).className]);
+    if (p.phone) {
+      const h = await at('.hero .wr-go'); assert.deepEqual(h.slice(0, 5), [url, '_blank', 'noopener noreferrer', 'War Room', 'starry']); assert.match(h[5], /vs-go/); assert.ok(await p.isVisible('.hero .wr-go')); assert.equal(await p.textContent('.hero .wr-go small'), WHAT[l]);
+      await p.click('.tabs [data-tab="menu"]'); const m = await at('.sheet .wr-go'); assert.deepEqual(m.slice(0, 4), [url, '_blank', 'noopener noreferrer', 'War Room']); assert.match(m[5], /vs-go/); assert.ok(await p.isVisible('.sheet .wr-go'));
+    } else {
+      assert.equal(await p.isVisible('.hero .wr-go'), false, 'once is enough'); for (const id of ['home', 'proof', 'troubleshooting', 'splitter']) { await go(p, id); assert.ok(await p.isVisible('.top .wr-go b'), id); }
+      const t = await at('.top .wr-go'); assert.deepEqual(t.slice(0, 4), [url, '_blank', 'noopener noreferrer', 'War Room']); assert.match(t[4], /top-help/); assert.match(t[5], /top-vs/); assert.equal(await p.getAttribute('.top .wr-go', 'title'), WHAT[l]);
+    }
+    await p.done();
+  }
+});
 check('top bar: everything fits at every width, and a button without words still has its name', async () => {
-  for (const l of LANGS) { const p = await visit('home', { lang: l, still: true, phone: false }); for (const width of [921, 1080, 1081, 1240, 1241, 1366, 1920]) { await p.setViewportSize({ width, height: 800 }); const r = await p.evaluate(() => { const t = document.querySelector('.top-in'), k = [...t.children].filter((x) => x.getClientRects().length).map((x) => x.getBoundingClientRect()); return { over: t.scrollWidth - t.clientWidth, overlap: k.some((b, i) => i && b.left < k[i - 1].right - 1), search: document.querySelector('.find').offsetWidth, name: document.querySelector('.top-vs').textContent.trim() }; }); assert.ok(r.over <= 0 && !r.overlap && r.search >= 200 && r.name.length > 4, `${l} ${width}: ${JSON.stringify(r)}`); } await p.done(); }
+  for (const l of LANGS) { const p = await visit('home', { lang: l, still: true, phone: false }); for (const width of [921, 1080, 1081, 1180, 1181, 1240, 1241, 1366, 1920]) { await p.setViewportSize({ width, height: 800 }); const r = await p.evaluate(() => { const t = document.querySelector('.top-in'), k = [...t.children].filter((x) => x.getClientRects().length).map((x) => x.getBoundingClientRect()); return { over: t.scrollWidth - t.clientWidth, overlap: k.some((b, i) => i && b.left < k[i - 1].right - 1), search: document.querySelector('.find').offsetWidth, name: document.querySelector('.top-vs').textContent.trim(), room: document.querySelector('.top-wr').textContent.trim() }; }); assert.ok(r.over <= 0 && !r.overlap && r.search >= 200 && r.name.length > 4 && /^War Room/.test(r.room), `${l} ${width}: ${JSON.stringify(r)}`); } await p.done(); }
 }, 'computer');
 
 /* ---------- the tour ---------- */

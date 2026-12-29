@@ -5,7 +5,7 @@ export default {
   isNew: 'New here?', pages: 'Pages in this section', hubSections: 'Sections', menu: 'Menu', close: 'Close', language: 'Language',
   themeDark: 'Switch to the dark theme', themeLight: 'Switch to the light theme',
   very: 'Very important', inHub: 'In the hub:',
-  selfHelp: 'Self-help', selfHelpTip: 'Type your problem, get the answer (Ctrl+F on any page)',
+  selfHelp: 'Self-help', selfHelpTip: 'Type your problem, get the answer (Ctrl+F on any page)', warRoomTip: 'Live help on Google Meet',
   tour: {
     start: 'Take the tour', time: '1 min', end: 'End the tour', stop: '{a} of {n}',
     hello: { t: 'Welcome to the Honeycomb Hub', d: 'Take a one-minute tour. It shows you where everything is.', go: 'Start the tour', no: 'Not now' },
