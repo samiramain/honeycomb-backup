@@ -48,7 +48,7 @@ export const CLIPS = [
     [[41.62, 46.78], 'scene:types', 'On the first page, we have an overview of our assigned task, including the target market,', 'Auf der ersten Seite steht ein Überblick über unsere Aufgabe: der Zielmarkt,', '첫 페이지에는 배정된 작업의 개요가 있습니다. 대상 시장,'],
     [[47.78, 50.34], 'scene:types', 'the models we are comparing and the project requirements.', 'die Modelle, die wir vergleichen, und die Anforderungen des Projekts.', '비교할 모델, 프로젝트 요건이 나와 있습니다.'],
     [[50.94, 56.05], 'scene:types-two', 'A two-way task compares Gemini Neon with Task active against GPT Shopping Research.', 'Zwei Modelle heißt: Gemini Neon mit aktivem Task gegen GPT Shopping Research.', '두 모델 작업은 Task를 켠 Gemini Neon과 GPT Shopping Research를 비교합니다.'],
-    [[56.54, 59.88], 'scene:types-three', 'A three-way task compares Monothread, Dots and Muse.', 'Drei Modelle heißt: Monothread, Dots und Muse.', '세 모델 작업은 Monothread, Dots, Muse를 비교합니다.'],
+    [[56.54, 59.88], 'scene:types-three', 'A three-way task compares Gemini Agent, Dots and Muse.', 'Drei Modelle heißt: Gemini Agent, Dots und Muse.', '세 모델 작업은 Gemini Agent, Dots, Muse를 비교합니다.'],
     [[59.9, 64.3], 'scene:same-prompt', 'Each model must receive the exact same native initial prompt, in a fresh conversation.', 'Jedes Modell bekommt genau denselben nativen ersten Prompt, in einer neuen Unterhaltung.', '모든 모델에 똑같은 원어 첫 프롬프트를, 새 대화에서 보내야 합니다.'],
     [[64.8, 71.25], 'scene:turns', 'We have a maximum of five user turns per model, and we can stop earlier if the user’s goal is achieved.', 'Pro Modell sind höchstens fünf Nachrichten erlaubt. Ist das Ziel früher erreicht, hören wir früher auf.', '모델마다 메시지는 최대 다섯 개입니다. 사용자의 목표가 이루어지면 더 일찍 멈춰도 됩니다.'],
     [[71.68, 77.05], ['rules2', 'play', 71.7], 'You’ll also find the evidence requirements and the evaluation criteria here. More on those later.', 'Hier stehen auch die Anforderungen an die Nachweise und die Bewertungskriterien. Dazu später mehr.', '증빙 자료 요건과 평가 기준도 여기 있습니다. 자세한 내용은 뒤에서 다룹니다.']
@@ -96,7 +96,7 @@ export const CLIPS = [
     [[229.42, 231.15], ['picker', 'play', 229.9], 'And then you must select Neon as well.', 'Danach musst du auch Neon auswählen.', '그다음 Neon도 반드시 선택해야 합니다.'],
     [[231.92, 236.55], ['picker', 'play', 232], 'It’s not available for this account at the moment, so I’ll show this with a different one.', 'Für dieses Konto ist es gerade nicht verfügbar, darum zeige ich es mit einem anderen.', '지금 이 계정에서는 쓸 수 없어서 다른 것으로 보여 드리겠습니다.'],
     [[[237.12, 238.52], [239.94, 240.66], [241.1, 241.85]], 'scene:neon', 'Always remember: Neon is the correct model to choose.', 'Denk immer daran: Neon ist das richtige Modell.', '꼭 기억하세요. 골라야 할 모델은 Neon입니다.'],
-    [[243.04, 248.1], ['sidebar', 245], 'In a three-way task, Monothread uses the Agent in Gemini’s sidebar instead.', 'Bei drei Modellen nutzt Monothread stattdessen den Agent in der Seitenleiste von Gemini.', '세 모델 작업의 Monothread는 Gemini 사이드바에 있는 Agent를 씁니다.'],
+    [[[243.04, 245.6], [246.2, 248.1]], ['sidebar', 245], 'In a three-way task, use Gemini Agent instead: the Agent in Gemini’s sidebar.', 'Bei drei Modellen nimmst du stattdessen Gemini Agent: den Agent in der Seitenleiste von Gemini.', '세 모델 작업에서는 그 대신 Gemini 사이드바에 있는 Agent, 즉 Gemini Agent를 씁니다.'],
     [[251.96, 256.95], 'scene:neon', 'In real tasks, don’t substitute another model, and don’t pretend that you completed the run.', 'Nimm in echten Aufgaben kein anderes Modell, und tu nicht so, als hättest du den Durchlauf gemacht.', '실제 작업에서는 다른 모델로 대신하거나, 하지 않은 실행을 한 것처럼 꾸미지 마세요.']
   ] },
   { id: 'selection', poster: 16, parts: [
@@ -150,11 +150,57 @@ export const CLIPS = [
   ] }
 ];
 
+// The guide clips: short, without sound, and drawn from the first picture to the last (scripts/guides.mjs films the hub's own
+// drawings). No real account, chat or task is in them. The words in the picture are the apps' own, so one film fits all three
+// languages.
+// part:  [ seconds, the scene in scripts/film.mjs, English, German, Korean ]
+export const GUIDES = [
+  { id: 'gpt-astra', poster: 17, parts: [
+    [3, 'new', 'Open a new, empty GPT chat. Keep the sidebar open.', 'Öffne einen neuen, leeren GPT-Chat. Lass die Seitenleiste offen.', '비어 있는 새 GPT 대화를 여세요. 사이드바는 열어 두세요.'],
+    [6.4, 'pick', 'Choose the model yourself: click its name, then the line with the arrow, then GPT-6.3 Astra.', 'Wähl das Modell selbst: Klick auf seinen Namen, dann auf die Zeile mit dem Pfeil, dann auf GPT-6.3 Astra.', '모델을 직접 고르세요. 모델 이름, 화살표가 있는 줄, GPT-6.3 Astra를 차례로 누르세요.'],
+    [4.4, 'command', 'Now type /shoppingresearch, without your prompt, and send it.', 'Tipp jetzt /shoppingresearch ein, ohne deinen Prompt, und schick es ab.', '이제 프롬프트 없이 /shoppingresearch만 입력해서 보내세요.'],
+    [6, 'instant', 'Look at the model again. GPT may have switched to Instant by itself. Then the task gets sent back, even with the green chip.', 'Sieh noch einmal auf das Modell. GPT kann von selbst auf Instant wechseln. Dann kommt die Aufgabe zurück, auch mit grünem Chip.', '모델을 다시 보세요. GPT가 저절로 Instant로 바뀌었을 수 있습니다. 그러면 초록색 칩이 있어도 작업이 반려됩니다.'],
+    [6, 'again', 'It says Instant? Choose GPT-6.3 Astra again, the same way.', 'Da steht Instant? Wähl GPT-6.3 Astra noch einmal, genauso wie vorher.', 'Instant라고 나오나요? 같은 방법으로 GPT-6.3 Astra를 다시 고르세요.'],
+    [5, 'shot', 'Take the selection screenshot now, before the first prompt. The green chip and Astra are both in it.', 'Mach jetzt den Screenshot der Auswahl, vor dem ersten Prompt. Der grüne Chip und Astra sind beide im Bild.', '첫 프롬프트를 보내기 전에 지금 선택 화면 스크린샷을 찍으세요. 초록색 칩과 Astra가 모두 나와야 합니다.'],
+    [6, 'versus', 'Wrong: Shopping Research with Instant. Right: Shopping Research with Astra 6.3.', 'Falsch: Shopping Research mit Instant. Richtig: Shopping Research mit Astra 6.3.', '잘못된 예: Shopping Research와 Instant. 올바른 예: Shopping Research와 Astra 6.3.']
+  ] },
+  { id: 'gpt-chip', poster: 16.4, parts: [
+    [3, 'new', 'Open a new, empty GPT chat.', 'Öffne einen neuen, leeren GPT-Chat.', '비어 있는 새 GPT 대화를 여세요.'],
+    [6, 'pick', 'Choose GPT-6.3 Astra first.', 'Wähl zuerst GPT-6.3 Astra.', '먼저 GPT-6.3 Astra를 고르세요.'],
+    [4.4, 'command', 'Type /shoppingresearch, without your prompt, and send it.', 'Tipp /shoppingresearch ein, ohne deinen Prompt, und schick es ab.', '프롬프트 없이 /shoppingresearch만 입력해서 보내세요.'],
+    [6, 'chip', 'Look at GPT’s answer. A green chip beside “Shopping Research”? Then it’s on.', 'Sieh dir die Antwort von GPT an. Ein grüner Chip neben „Shopping Research“? Dann ist es an.', 'GPT의 답변을 보세요. “Shopping Research” 옆에 초록색 칩이 있나요? 그러면 켜진 것입니다.'],
+    [4.4, 'ready', 'Check the model again. It still has to say 6.3 Astra. If not, choose it again.', 'Prüf das Modell noch einmal. Da muss immer noch 6.3 Astra stehen. Wenn nicht, wähl es noch einmal.', '모델을 다시 확인하세요. 여전히 6.3 Astra여야 합니다. 아니면 다시 고르세요.'],
+    [4.4, 'shot', 'Take the selection screenshot now, with the chip and Astra in it.', 'Mach jetzt den Screenshot der Auswahl, mit dem Chip und Astra im Bild.', '지금 선택 화면 스크린샷을 찍으세요. 칩과 Astra가 모두 나와야 합니다.'],
+    [6, 'prompt', 'Leave the form empty. Paste the first prompt into the message box, exactly as it is, and attach its files.', 'Lass das Formular leer. Füg den ersten Prompt genau so, wie er ist, ins Nachrichtenfeld ein und häng seine Dateien an.', '양식은 비워 두세요. 첫 프롬프트를 메시지 입력칸에 그대로 붙여 넣고 파일을 첨부하세요.'],
+    [4.6, 'answer', 'Then go on with the next steps of your scenario.', 'Mach dann mit den nächsten Schritten deines Szenarios weiter.', '그다음 시나리오의 다음 단계로 계속하세요.'],
+    [4.4, 'shot2', 'Take the conversation screenshot: first prompt, files, a piece of the answer, chip and Astra.', 'Mach den Screenshot der Unterhaltung: erster Prompt, Dateien, ein Stück der Antwort, Chip und Astra.', '대화 스크린샷을 찍으세요. 첫 프롬프트, 파일, 답변의 일부, 칩과 Astra가 보여야 합니다.'],
+    [6, 'mode-chip', 'At the end, after Conversation Evidence, choose this in GPT Run Mode.', 'Wähl am Ende, nach Conversation Evidence, das hier in GPT Run Mode.', '마지막에 Conversation Evidence 다음, GPT Run Mode에서 이것을 고르세요.']
+  ] },
+  { id: 'gpt-regular', poster: 16.4, parts: [
+    [3, 'new', 'Open a new, empty GPT chat.', 'Öffne einen neuen, leeren GPT-Chat.', '비어 있는 새 GPT 대화를 여세요.'],
+    [6, 'pick', 'Choose GPT-6.3 Astra first, or the highest Astra version in your account.', 'Wähl zuerst GPT-6.3 Astra oder die höchste Astra-Version in deinem Konto.', '먼저 GPT-6.3 Astra를 고르세요. 없으면 계정에서 쓸 수 있는 가장 높은 Astra 버전을 고르세요.'],
+    [4.4, 'command', 'Type /shoppingresearch, without your prompt, and send it.', 'Tipp /shoppingresearch ein, ohne deinen Prompt, und schick es ab.', '프롬프트 없이 /shoppingresearch만 입력해서 보내세요.'],
+    [6, 'text', 'Only text comes back, without a green chip? Then Shopping Research isn’t on, whatever the text says.', 'Es kommt nur Text zurück, ohne grünen Chip? Dann ist Shopping Research nicht an, egal was im Text steht.', '초록색 칩 없이 글만 오나요? 글에 뭐라고 적혀 있든 Shopping Research는 켜지지 않은 것입니다.'],
+    [4.6, 'text-ready', 'You go on with regular GPT. Check that the model still says 6.3 Astra.', 'Du machst mit normalem GPT weiter. Prüf, ob beim Modell immer noch 6.3 Astra steht.', '일반 GPT로 계속합니다. 모델이 여전히 6.3 Astra인지 확인하세요.'],
+    [4.4, 'text-shot', 'Take the selection screenshot now, with Astra in it.', 'Mach jetzt den Screenshot der Auswahl, mit Astra im Bild.', '지금 선택 화면 스크린샷을 찍으세요. Astra가 나와야 합니다.'],
+    [5.4, 'text-prompt', 'Paste the first prompt exactly as it is, and attach its files.', 'Füg den ersten Prompt genau so ein, wie er ist, und häng seine Dateien an.', '첫 프롬프트를 그대로 붙여 넣고 파일을 첨부하세요.'],
+    [4.4, 'text-reply', 'Keep Astra for the whole run, and go on with the next steps.', 'Bleib den ganzen Durchlauf über bei Astra und mach mit den nächsten Schritten weiter.', '실행이 끝날 때까지 Astra를 유지하면서 다음 단계로 계속하세요.'],
+    [6, 'mode-regular', 'At the end, after Conversation Evidence, choose this in GPT Run Mode.', 'Wähl am Ende, nach Conversation Evidence, das hier in GPT Run Mode.', '마지막에 Conversation Evidence 다음, GPT Run Mode에서 이것을 고르세요.']
+  ] },
+  { id: 'pay-rate', poster: 2.6, parts: [
+    [5.4, 'pay-see', 'Look at your screen first. Is a page of Outlier open? It can show your pay rate.', 'Sieh dir zuerst deinen Bildschirm an. Ist eine Seite von Outlier offen? Dort kann dein Stundensatz stehen.', '먼저 화면을 보세요. Outlier 페이지가 열려 있나요? 거기에 시급이 나올 수 있습니다.'],
+    [5.2, 'pay-close', 'Close it before you record or take a screenshot.', 'Schließ sie, bevor du etwas aufnimmst oder einen Screenshot machst.', '녹화하거나 스크린샷을 찍기 전에 닫으세요.'],
+    [4.8, 'pay-shot', 'Only the window with the model belongs in the picture.', 'Nur das Fenster mit dem Modell gehört ins Bild.', '모델 창만 화면에 나와야 합니다.'],
+    [6, 'pay-check', 'Never show your pay rate: not in a screenshot, not in a recording, not in a post or a call.', 'Zeig nie deinen Stundensatz: nicht im Screenshot, nicht in der Aufnahme, nicht im Beitrag und nicht im Call.', '시급은 절대 보여 주지 마세요. 스크린샷, 녹화, 게시글, 통화 어디에서도 안 됩니다.']
+  ] }
+];
+
 /* When each line shows, in seconds: [[from, to, text], …] for one clip and language (0 en, 1 de, 2 ko). */
-const spans = (s) => (Array.isArray(s[0]) ? s : [s]);
+const spans = (s) => (typeof s === 'number' ? [[0, s]] : Array.isArray(s[0]) ? s : [s]);
 /* A part lasts a whole number of pictures, so sound and picture never drift apart. */
 export const FPS = 20;
-export const lengthOf = (part) => Math.round(spans(part[0]).reduce((n, [a, b]) => n + b - a, 0) * FPS) / FPS;
+/* A part of the second walkthrough can last a moment longer than its words (its sixth entry). */
+export const lengthOf = (part) => Math.round((spans(part[0]).reduce((n, [a, b]) => n + b - a, 0) + (part[5] || 0)) * FPS) / FPS;
 export const captions = (clip, k) => { let t = 0; return clip.parts.map((p) => { const a = t; t += lengthOf(p); return [+a.toFixed(2), +t.toFixed(2), p[2 + k]]; }); };
 export const sizeOf = (clip) => clip.size || [1600, 900];
 export const secondsOf = (clip) => +clip.parts.reduce((n, p) => n + lengthOf(p), 0).toFixed(2);
@@ -162,14 +208,16 @@ export { spans };
 
 /* Screenshots from the recording (scripts/stills.mjs makes media/shots/<name>.webp from them): at which second, what part of
    the picture, and where its numbered markers sit, in percent of the finished picture. */
-const URLS = [[1176, 496, 900, 48, 'the link from the Share button'], [1176, 1060, 900, 48, 'the link from the Share button']];
 export const STILLS = {
   rules: { at: 50, box: [1125, 322, 1700, 700] },
   sidebar: { at: 245, box: [0, 0, 1000, 560], ring: [14, 102, 492, 64] },
   files: { at: 193.5, box: [1125, 196, 1700, 420], marks: [[93, 36.5], [32, 47], [11.5, 71.5]] },
   identity: { at: 222, box: [1125, 196, 1700, 1010], marks: [[27.5, 4.2], [28.5, 32.2], [31, 60.5]] },
-  evidence: { at: 409, box: [1125, 196, 1700, 1140], covers: URLS, marks: [[33.5, 8.6], [62, 28.2]] },
-  preference: { at: 446, box: [1125, 196, 1700, 470] },
+  evidence: { at: 426.87, box: [1125, 196, 1700, 456], marks: [[31.5, 24.7], [20.5, 69.8]] },
   rating: { at: 440, box: [1125, 196, 1700, 1200] },
   done: { at: 516.5, box: [1412, 760, 1134, 560] }
 };
+
+/* Said in the recording, but silent in the clips (in the recording's own seconds): an old name for Gemini Agent. The subtitles
+   say which model it is. */
+export const QUIET = [[57.665, 58.6], [245.35, 246.2]];

@@ -1,9 +1,13 @@
-name: Publish to GitHub Pages (by hand)
+name: Publish to GitHub Pages
 
-# This never runs by itself: no push, no schedule. Someone has to start it (Actions > this workflow > Run workflow) and type
-# "publish". A GitHub Pages site is public: anyone with the link can open the hub.
+# Every merge into main publishes the site: this checks the content again, builds the hub and puts it online. If a check fails,
+# nothing is published and the site stays as it is. It can also be started by hand: Actions > this workflow > Run workflow, and
+# type "publish". A GitHub Pages site is public: anyone with the link can open the hub. A copy of this repository (a fork)
+# never publishes by itself.
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       confirm:
@@ -20,7 +24,7 @@ concurrency:
 
 jobs:
   not-confirmed:
-    if: ${{ inputs.confirm != 'publish' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm != 'publish' }}
     runs-on: ubuntu-latest
     steps:
       - name: Nothing is published
@@ -29,7 +33,7 @@ jobs:
           exit 1
 
   build:
-    if: ${{ inputs.confirm == 'publish' }}
+    if: ${{ (github.event_name == 'push' && !github.event.repository.fork) || inputs.confirm == 'publish' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read

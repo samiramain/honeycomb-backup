@@ -10,7 +10,7 @@ import scenario from '../content/en/scenario.mjs';
 import ui from '../content/en/ui.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), read = (p) => readFileSync(join(ROOT, p), 'utf8');
-const CARDS = (hi) => `<div class="cols"><div class="tcard${hi === 'three' ? ' lo' : hi ? ' hi' : ''}"><span class="cluster k2">HEX1HEX2</span><h2>Two models</h2><p>Task and GPT_ShoppingResearch</p><small>One is better, or it’s a tie</small></div><div class="tcard${hi === 'two' ? ' lo' : hi ? ' hi' : ''}"><span class="cluster k3">HEX1HEX2HEX3</span><h2>Three models</h2><p>Monothread, Dots and Muse</p><small>Rank 1, 2 and 3</small></div></div>`;
+const CARDS = (hi) => `<div class="cols"><div class="tcard${hi === 'three' ? ' lo' : hi ? ' hi' : ''}"><span class="cluster k2">HEX1HEX2</span><h2>Two models</h2><p>Task and GPT_ShoppingResearch</p><small>One is better, or it’s a tie</small></div><div class="tcard${hi === 'two' ? ' lo' : hi ? ' hi' : ''}"><span class="cluster k3">HEX1HEX2HEX3</span><h2>Three models</h2><p>Gemini Agent, Dots and Muse</p><small>Rank 1, 2 and 3</small></div></div>`;
 export const SCENES = {
   title: `<div class="mid"><span class="big-logo">LOGO</span><h1>Honeycomb</h1><p>Task walkthrough</p></div>`,
   types: CARDS(), 'types-two': CARDS('two'), 'types-three': CARDS('three'),

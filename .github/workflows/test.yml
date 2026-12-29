@@ -1,7 +1,7 @@
 name: Check the hub
 
 # Every push builds the hub and checks every page, link, translation, picture and clip. It publishes nothing: that's
-# deploy.yml, which only runs when someone starts it by hand.
+# deploy.yml, after a merge into main.
 
 on:
   push:

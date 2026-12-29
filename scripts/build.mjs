@@ -10,19 +10,22 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync, rmSyn
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Marked } from 'marked';
-import { CLIPS, STILLS, captions, secondsOf, sizeOf } from '../content/clips.mjs';
+import { CLIPS, GUIDES, STILLS, captions, secondsOf, sizeOf } from '../content/clips.mjs';
+import { WALK, WALK_STILLS, PHOTOS } from '../content/walk.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), at = (...p) => join(ROOT, ...p);
 const read = (p) => readFileSync(at(p), 'utf8');
 export const LANGS = ['en', 'de', 'ko'], warnings = [];
 const warn = (s) => { if (warnings.indexOf(s) < 0) warnings.push(s); };
+/* The files with a page's or a tool's words, in every language. The answers and the guidelines are read on their own. */
+const TEXTS = ['ui', 'pages', 'task', 'scenario', 'tools', 'clips', 'notice'];
 const load = async (l, name) => (existsSync(at('content', l, name + '.mjs')) ? (await import(pathToFileURL(at('content', l, name + '.mjs')).href)).default : undefined);
 
 /* ---------- a translation laid over English ---------- */
 /* These come from English in every language: how a page is built, and the task's own labels, which stay in English. */
-const FIXED = new Set(['kind', 'id', 'icon', 'tone', 'mock', 'shot', 'mode', 'clip', 'clip2', 'route', 'link', 'key', 'cols', 'type', 'date', 'pick', 'to', 'start', 'url', 'name', 'n']);
+const FIXED = new Set(['kind', 'id', 'icon', 'tone', 'mock', 'who', 'shot', 'mode', 'clip', 'clip2', 'clips', 'route', 'link', 'key', 'cols', 'type', 'date', 'pick', 'to', 'start', 'url', 'name', 'n', 'act', 'list']);
 const official = (path) => /: pages\.examples\.good\.\d+\.(f|c)$/.test(path); /* a finished rating: exact options and English comments */
-const fixed = (path, k, v) => official(`${path}.${k}`) || (/: task$/.test(path) && k !== 'steps') /* the order of the steps */ || (FIXED.has(k) && typeof v !== 'object' && !/: ui\b/.test(path));
+const fixed = (path, k, v) => official(`${path}.${k}`) || (/: task$/.test(path) && k !== 'steps') /* the order of the steps */ || (FIXED.has(k) && (typeof v !== 'object' || k === 'clips') && !/: ui\b/.test(path));
 /* Nothing to translate: no words left once labels, numbers and signs are gone. */
 const bare = (s) => !/[A-Za-z]{2}/.test(s.replace(/`[^`]*`/g, '').replace(/\*\*(Neon|Task|Agent|Shopping Research|Share)\*\*/g, ''));
 function lay(en, tr, path) {
@@ -84,31 +87,32 @@ const sizeOfWebp = (p) => {
 /* ---------- everything the page needs ---------- */
 export async function collect() {
   const site = JSON.parse(read('content/site.json')), en = {}, lang = {};
-  delete site.feedback.about;
-  site.clipOrder = site.clips; const media = [];
-  site.clips = Object.fromEntries(site.clipOrder.map((id) => {
-    const c = CLIPS.find((x) => x.id === id), src = `media/clips/${id}.mp4`, poster = `media/posters/${id}.webp`;
+  for (const k of ['qms', 'season', 'notice']) delete site[k].about;
+  /* The clips of the walkthrough in their order, those of the first walkthrough, and the guide clips. */
+  site.clipOrder = site.clips; const media = [], every = [...site.clipOrder, ...site.first, ...site.guides], CUTS = [...WALK, ...CLIPS, ...GUIDES];
+  site.clips = Object.fromEntries(every.map((id) => {
+    const c = CUTS.find((x) => x.id === id), src = `media/clips/${id}.mp4`, poster = `media/posters/${id}.webp`;
     if (!c) throw new Error(`site.json: no clip called ${id}`);
     for (const f of [src, poster]) if (existsSync(at(f))) media.push(f); else warn(`missing file: ${f}`);
-    return [id, { src, poster, seconds: secondsOf(c), size: sizeOf(c) }];
+    return [id, { src, poster, seconds: secondsOf(c), size: sizeOf(c), ...(c.go ? { go: c.go } : {}) }];
   }));
-  site.shots = Object.fromEntries(Object.entries(STILLS).map(([name, s]) => {
+  site.shots = Object.fromEntries(Object.entries({ ...STILLS, ...WALK_STILLS, ...Object.fromEntries(PHOTOS.map((n) => [n, {}])) }).map(([name, s]) => {
     const src = `media/shots/${name}.webp`; if (!existsSync(at(src))) { warn(`missing file: ${src}`); return [name, { src, w: 1, h: 1 }]; }
-    media.push(src); const [w, h] = sizeOfWebp(at(src)); return [name, { src, w, h, marks: s.marks || [] }];
+    media.push(src); const [w, h] = sizeOfWebp(at(src)); return [name, { src, w, h, marks: s.marks || [], ...(s.corner ? { corner: s.corner } : {}) }]; /* corner: where the magnifier goes, if there's something to see at the bottom */
   }));
-  for (const name of ['ui', 'pages', 'task', 'scenario', 'tools', 'clips', 'faq']) en[name] = await load('en', name);
+  for (const name of [...TEXTS, 'faq']) en[name] = await load('en', name);
 
   for (const [k, l] of LANGS.entries()) {
     const D = {};
-    for (const name of ['ui', 'pages', 'task', 'scenario', 'tools', 'clips']) { const tr = l === 'en' ? en[name] : await load(l, name); if (!tr) warn(`content/${l}/${name}.mjs: missing`); D[name] = l === 'en' || !tr ? en[name] : lay(en[name], tr, `${l}: ${name}`); }
-    D.captions = Object.fromEntries(site.clipOrder.map((id) => [id, captions(CLIPS.find((x) => x.id === id), k)]));
+    for (const name of TEXTS) { const tr = l === 'en' ? en[name] : await load(l, name); if (!tr) warn(`content/${l}/${name}.mjs: missing`); D[name] = l === 'en' || !tr ? en[name] : lay(en[name], tr, `${l}: ${name}`); }
+    D.captions = Object.fromEntries(every.map((id) => [id, captions(CUTS.find((x) => x.id === id), k)]));
     /* The answers: German and Korean ones are matched by id; topics, order and links come from English. */
     const F = en.faq, T = l === 'en' ? F : await load(l, 'faq'), by = new Map(((T && T.entries) || []).map((e) => [e.id, e]));
     if (!T) warn(`content/${l}/faq.mjs: missing`);
     for (const id of by.keys()) if (!F.entries.some((e) => e.id === id)) warn(`${l} faq: ${id} is not in English`);
     D.faq = {
       topics: F.topics.map((t) => ({ id: t.id, label: l === 'en' ? t.label : (T && T.topics[t.id]) || (warn(`${l} faq: topic ${t.id} not translated`), t.label) })), popular: F.popular, examples: (T || F).examples, synonyms: (T || F).synonyms,
-      entries: F.entries.map((e) => { const t = by.get(e.id) || (T && warn(`${l} faq: ${e.id} not translated`), e); where = `${l} faq ${e.id}`; const html = md.parse(t.a); e.links.forEach((r) => links.push([where, r])); return { id: e.id, topic: e.topic, q: t.q, ph: t.ph, html, x: text(html), links: e.links }; })
+      entries: F.entries.map((e) => { const t = by.get(e.id) || (T && warn(`${l} faq: ${e.id} not translated`), e); where = `${l} faq ${e.id}`; const html = md.parse(t.a); e.links.forEach((r) => links.push([where, r])); return { id: e.id, topic: e.topic, q: t.q, ph: t.ph, html, x: text(html), links: e.links, ...(e.mock ? { mock: e.mock } : {}) }; })
     };
     const g = guidelines(l) || lang.en.guidelines; D.guidelines = g;
     if (l !== 'en' && g.toc.map((x) => x.id).join() !== lang.en.guidelines.toc.map((x) => x.id).join()) warn(`content/${l}/guidelines.md: other sections than in English`);
@@ -124,28 +128,47 @@ function check(site, lang) {
   const flat = (list) => (list || []).flatMap((b) => [b, ...(b.kind === 'byType' ? flat([...b.two, ...b.three]) : [])]);
   for (const id of pages) {
     const p = E.pages[id]; if (!p) { warn(`page ${id}: no content`); continue; }
-    for (const b of flat(p.blocks)) { if (b.id) ids.get(id).add(b.id); if (b.kind === 'qa') b.items.forEach((q) => ids.get(id).add('q-' + q.id)); }
+    for (const b of flat(p.blocks)) { if (b.id) ids.get(id).add(b.id); if (b.kind === 'qa') b.items.forEach((q) => ids.get(id).add('q-' + q.id)); if (b.num) b.items.forEach((x) => ids.get(id).add(x.id)); }
   }
   for (const id of Object.keys(E.pages)) if (!ids.has(id)) warn(`page ${id}: not in site.json`);
-  Object.keys(E.task.steps).forEach((k) => ids.get('task').add(k)); site.clipOrder.forEach((k) => ids.get('videos').add(k));
+  Object.keys(E.task.steps).forEach((k) => ids.get('task').add(k)); ['guides', 'first', ...Object.keys(site.clips)].forEach((k) => ids.get('videos').add(k)); for (const [id, c] of Object.entries(site.clips)) for (const r of c.go || []) links.push([`content/walk.mjs: ${id}`, r]);
   E.faq.entries.forEach((e) => ids.get('troubleshooting').add(e.id)); E.guidelines.toc.forEach((g) => ids.get('guidelines').add(g.id));
   for (const l of LANGS) {
     const walk = (x, path) => {
       if (typeof x === 'string') { for (const m of x.matchAll(/\]\(([\w/-]+)\)/g)) links.push([path, m[1]]); if ((x.match(/`/g) || []).length % 2) warn(`${path}: an open \``); if ((x.match(/\*\*/g) || []).length % 2) warn(`${path}: an open **`); return; }
       if (Array.isArray(x)) { x.forEach((y, i) => walk(y, `${path}.${i}`)); return; }
-      if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) { if (k === 'route') links.push([path, v]); else if (k === 'link' && typeof v === 'string' && !site.links[v]) warn(`${path}: no link called ${v} in site.json`); else if (k === 'clip' && typeof v === 'string' && !site.clips[v]) warn(`${path}: no clip called ${v}`); else if (k === 'shot' && !site.shots[v]) warn(`${path}: no picture called ${v}`); walk(v, `${path}.${k}`); }
+      if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) { if (k === 'route') links.push([path, v]); else if (k === 'link' && typeof v === 'string' && !site.links[v]) warn(`${path}: no link called ${v} in site.json`); else if (k === 'clip' && typeof v === 'string' && !site.clips[v]) warn(`${path}: no clip called ${v}`); else if (k === 'clips' && Array.isArray(v) && v.some((y) => !site.clips[y])) warn(`${path}: no clip called ${v.find((y) => !site.clips[y])}`); else if (k === 'shot' && !site.shots[v]) warn(`${path}: no picture called ${v}`); walk(v, `${path}.${k}`); }
     };
-    for (const name of ['ui', 'pages', 'task', 'scenario', 'tools', 'clips']) walk(lang[l][name], `${l} ${name}`);
+    for (const name of TEXTS) walk(lang[l][name], `${l} ${name}`);
   }
+  /* A page or part that moved: its old address is free, and the new one exists. */
+  for (const [old, to] of Object.entries(site.moved || {})) { const [p, a] = old.split('/'); links.push([`site.json: moved, ${old}`, to]); if (a ? ids.has(p) && ids.get(p).has(a) : ids.has(p)) warn(`site.json: moved, ${old}: still has something of its own`); }
+  /* The pop-up's big button, and the link of a message. */
+  links.push(['site.json: notice, page', site.notice.page]); for (const x of site.notice.items) if (x.more) links.push([`site.json: notice, ${x.id}`, x.more]);
   for (const [from, r] of links) { const [p, a] = r.split('/'); if (!ids.has(p)) warn(`${from}: no page ${r}`); else if (a && !ids.get(p).has(a)) warn(`${from}: no part ${r}`); }
   for (const t of ['two', 'three']) for (const s of E.task[t]) if (!E.task.steps[s]) warn(`task ${t}: no step ${s}`);
+  /* The pop-up's messages: each has its words, and its places and answers are there. */
+  for (const x of site.notice.items) {
+    if (!E.notice.items[x.id]) warn(`notice ${x.id}: no words in content/en/notice.mjs`);
+    if (x.list && !(E.pages[x.list] && flat(E.pages[x.list].blocks).some((b) => b.num && b.items.every((y) => y.id && y.t)))) warn(`notice ${x.id}: no numbered points on the page ${x.list}`);
+    for (const r of x.pages) { const [p, a] = r.split('/'); if (!ids.has(p) || (a && !ids.get(p).has(a) && !(p === 'task' && E.task[a]))) warn(`notice ${x.id}: no place ${r}`); }
+    for (const id of x.answers) if (!E.faq.entries.some((e) => e.id === id)) warn(`notice ${x.id}: no answer ${id}`);
+  }
+  for (const id of Object.keys(E.notice.items)) if (!site.notice.items.some((x) => x.id === id)) warn(`notice ${id}: not in site.json`);
   for (const k of E.faq.popular) if (!E.faq.entries.some((e) => e.id === k)) warn(`faq popular: no answer ${k}`);
 }
 
 /* ---------- the page ---------- */
-const SCRIPTS = ['core', 'art', 'mocks', 'blocks', 'search', 'faq', 'check', 'track', 'mp4', 'splitter', 'pages', 'main'];
+const SCRIPTS = ['core', 'art', 'mocks', 'blocks', 'search', 'faq', 'check', 'hours', 'qm', 'mp4', 'splitter', 'pages', 'tour', 'notice', 'main'];
 const safe = (s) => s.replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--');
 export function page(variant, { data, media }) {
+  /* One file, sent around: it can't be told when a problem is fixed, so every message stays out of it. And it has to stay small
+     enough to send, so the first walkthrough stays out too. A step without its clip still has its picture. */
+  if (variant === 'file') {
+    const site = data.site, gone = site.first, keep = (o) => Object.fromEntries(Object.entries(o).filter(([id]) => !gone.includes(id)));
+    media = media.filter((f) => !gone.some((id) => f.endsWith(`/${id}.mp4`) || f.endsWith(`posters/${id}.webp`)));
+    data = { site: { ...site, first: [], clips: keep(site.clips), notice: { ...site.notice, items: site.notice.items.map((x) => ({ ...x, on: false })) } }, lang: Object.fromEntries(Object.entries(data.lang).map(([l, D]) => [l, { ...D, clips: keep(D.clips), captions: keep(D.captions) }])) };
+  }
   const json = JSON.stringify(data).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
   let html = read('src/index.html'); const put = (k, v) => { if (html.indexOf(k) < 0) throw new Error('src/index.html: no ' + k); html = html.split(k).join('\u0000'); const n = html.split('\u0000').length - 1; if (n !== 1) throw new Error(`src/index.html: ${k} appears ${n} times`); html = html.split('\u0000').join(v); };
   let dataText = json, videos = '';

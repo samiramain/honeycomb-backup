@@ -12,14 +12,15 @@
   const item = (s, id, k) => `<a class="nav-a${s.id === 'onboarding' && S.pos['read:' + id] ? ' seen' : ''}" href="#${id}" data-page="${id}">${s.id === 'onboarding' && k ? A.hex(k) : ''}<span>${esc(HC.navName(id))}</span></a>`;
   const tree = (menu) => SECTIONS.map((s) => {
     const many = s.pages.length > 1, inner = `${I(s.icon, 20)}<span>${HC.te('sections.' + s.id)}</span>${s.id === 'onboarding' && HC.isNew() ? `<em>${HC.te('isNew')}</em>` : ''}`;
-    return `<section class="nav-s" data-sec="${s.id}">${menu && many ? `<button type="button" class="nav-h" data-fold aria-expanded="false">${inner}${cls(I('chev', 16), 'nav-c')}</button>` : `<a class="nav-h" href="#${s.pages[0]}"${many ? '' : ` data-page="${s.pages[0]}"`}>${inner}</a>`}${many ? `<div class="nav-l"><div>${s.pages.map((id, k) => item(s, id, k)).join('')}</div></div>` : ''}</section>`;
-  }).join('');
+    return `<section class="nav-s${s.id === 'onboarding' && HC.isNew() ? ' new' : ''}" data-sec="${s.id}">${menu && many ? `<button type="button" class="nav-h" data-fold aria-expanded="false">${inner}${cls(I('chev', 16), 'nav-c')}</button>` : `<a class="nav-h" href="#${s.pages[0]}"${many ? '' : ` data-page="${s.pages[0]}"`}>${inner}</a>`}${many ? `<div class="nav-l"><div>${s.pages.map((id, k) => item(s, id, k)).join('')}</div></div>` : ''}</section>`;
+  }).join('') + `<button type="button" class="nav-t" data-tour>${A.bee()}<span>${HC.te('tour.start')}</span><i>${HC.te('tour.time')}</i></button>`;
   const frame = () => {
     const g = HC.link('guidelines');
     app.innerHTML = `<header class="top"><div class="top-in">
         <a class="brand" href="#home" aria-label="${HC.te('name')}">${A.logo()}<span>${HC.te('name')}</span></a>
         <div class="find" role="search">${I('search', 20)}<input id="q" type="search" role="combobox" aria-expanded="false" aria-controls="find-r" aria-label="${HC.te('search')}" placeholder="${HC.te(root.matchMedia('(max-width: 560px)').matches ? 'searchShort' : 'searchPh')}" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120"><kbd>/</kbd><div class="find-r" id="find-r" role="listbox" aria-label="${HC.te('search')}" hidden></div></div>
         <button type="button" class="btn pri top-help" data-spot title="${HC.te('selfHelpTip')}">${I('sparkle', 18)} ${HC.te('selfHelp')}</button>
+        ${HC.toSplitter('top-vs')}
         <div class="seg" role="group" aria-label="${HC.te('language')}">${HC.LANGS.map(([l, b, n]) => `<button type="button" data-lang="${l}" lang="${l}" title="${n}" aria-label="${n}" aria-pressed="${l === HC.lang}">${b}</button>`).join('')}</div>
         <div class="lang-m"><select aria-label="${HC.te('language')}">${HC.LANGS.map(([l, b]) => `<option value="${l}"${l === HC.lang ? ' selected' : ''}>${b}</option>`).join('')}</select>${I('chev', 14)}</div>
         <button type="button" class="ib" id="theme">${cls(I('moon', 20), 'i-moon')}${cls(I('sun', 20), 'i-sun')}</button>
@@ -27,8 +28,8 @@
       <nav class="chips" aria-label="${HC.te('pages')}"></nav>
       <div class="shell"><nav class="rail" aria-label="${HC.te('hubSections')}">${tree()}</nav>
         <main class="main" id="main-content" tabindex="-1"><div id="view"></div>
-          <footer class="foot"><span>${esc(HC.t('foot', { d: HC.date(HC.site.updated) }))}</span><span>${HC.te('footRule')} ${g ? HC.ext(g, HC.te('footOpen')) : ''}</span><a href="#feedback">${HC.te('footFb')}</a></footer></main></div>
-      <nav class="tabs" aria-label="${HC.te('hubSections')}"><a href="#home" data-tab="home">${I('home', 22)}${HC.te('sections.home')}</a><a href="#onboarding" data-tab="onboarding">${I('flag', 22)}${HC.te('sections.onboarding')}</a><a href="#troubleshooting" data-tab="troubleshooting" data-faq>${I('sparkle', 22)}${HC.te('selfHelp')}</a><button type="button" data-tab="menu" aria-haspopup="dialog">${I('menu', 22)}${HC.te('menu')}</button></nav>`;
+          <footer class="foot"><span>${esc(HC.t('foot', { d: HC.date(HC.site.updated) }))}</span><span>${HC.te('footRule')} ${g ? HC.ext(g, HC.te('footOpen')) : ''}</span><a href="#help">${HC.te('footHelp')}</a>${HC.site.credit ? `<p class="foot-by">${A.bee()}<span>${HC.rich(HC.t('footBy', { n: `**${HC.site.credit}**` }))}</span></p>` : ''}</footer></main></div>
+      <nav class="tabs" aria-label="${HC.te('hubSections')}"><a href="#home" data-tab="home">${I('home', 22)}${HC.te('sections.home')}</a><a href="#onboarding" data-tab="onboarding"${HC.isNew() ? ' class="new"' : ''}>${I('flag', 22)}${HC.te('sections.onboarding')}</a><a href="#troubleshooting" data-tab="troubleshooting" data-faq>${I('sparkle', 22)}${HC.te('selfHelp')}</a><a href="#task" data-tab="task">${I('task', 22)}${HC.te('sections.task')}</a><button type="button" data-tab="menu" aria-haspopup="dialog">${I('menu', 22)}${HC.te('menu')}</button></nav>`;
     const skip = HC.$('.skip'); if (skip) skip.textContent = HC.t('skip');
     paintTheme(); wireSearch();
   };
@@ -49,18 +50,21 @@
     if (!sheet) { sheet = HC.h('<dialog class="sheet"></dialog>'); doc.body.appendChild(sheet); sheet.addEventListener('click', (e) => {
       const f = e.target.closest('[data-fold]');
       if (f) { const s = f.closest('.nav-s'), on = !s.classList.contains('here'); HC.$$('.nav-s', sheet).forEach((x) => { const me = x === s && on; x.classList.toggle('here', me); const h = HC.$('[data-fold]', x); if (h) h.setAttribute('aria-expanded', String(me)); }); return; }
-      if (e.target === sheet || e.target.closest('[data-x], a[href^="#"]')) sheet.close();
+      if (e.target === sheet || e.target.closest('[data-x], [data-tour], a[href^="#"]')) sheet.close();
     }); }
     sheet.setAttribute('aria-label', HC.t('menu'));
-    sheet.innerHTML = `<header><b>${HC.te('menu')}</b><button type="button" class="ib" data-x aria-label="${HC.te('close')}">${I('x', 20)}</button></header><nav aria-label="${HC.te('hubSections')}">${tree(true)}</nav>`;
+    sheet.innerHTML = `<header role="presentation"><b>${HC.te('menu')}</b><button type="button" class="ib" data-x aria-label="${HC.te('close')}">${I('x', 20)}</button></header><nav aria-label="${HC.te('hubSections')}">${HC.toSplitter('nav-v', true)}${tree(true)}</nav>`;
     mark(sheet, at.id); sheet.showModal();
     const c = HC.$('[aria-current="page"]', sheet); if (c) c.scrollIntoView({ block: 'nearest' });
   };
 
   /* ---------- addresses ---------- */
   const at = { id: '', anchor: '', hash: '' };
+  /* Pages and parts that have a new address (content/site.json → moved): the old one still leads there. */
+  const MOVED = new Map(Object.entries(HC.site.moved || {}));
   const parse = () => {
     let h = ''; try { h = root.decodeURIComponent((root.location.hash || '').replace(/^#\/?/, '')); } catch (e) { h = ''; }
+    const old = h.split('/')[0], to = MOVED.get(h) || (MOVED.has(old) ? MOVED.get(old) + h.slice(old.length) : ''); if (to) { h = to; HC.setHash(h); }
     const i = h.indexOf('/'), id = i < 0 ? h : h.slice(0, i);
     return HC.ORDER.indexOf(id) >= 0 ? { id, anchor: i < 0 ? '' : h.slice(i + 1) } : { id: 'home', anchor: '' };
   };
@@ -94,7 +98,8 @@
     HC.renderPage(host, r.id, r.anchor);
     Object.assign(at, r, { hash: (root.location.hash || '').replace(/^#\/?/, '') });
     const rail = $('.rail'); mark(rail, r.id);
-    if (sec.id === 'onboarding') { const em = HC.$('.nav-h em', rail); if (em && !HC.isNew()) em.remove(); const n = HC.$(`[data-page="${r.id}"]`, rail); if (n && S.pos['read:' + r.id]) n.classList.add('seen'); }
+    if (sec.id === 'onboarding') { if (!HC.isNew()) { HC.$$('.nav-s.new, .tabs .new', app).forEach((x) => x.classList.remove('new')); const em = HC.$('.nav-h em', rail); if (em) em.remove(); } const n = HC.$(`[data-page="${r.id}"]`, rail); if (n && S.pos['read:' + r.id]) n.classList.add('seen'); }
+    const v = $('.top-vs'), inIt = r.id === 'splitter'; v.classList.toggle('glow', !inIt); if (inIt) v.setAttribute('aria-current', 'page'); else v.removeAttribute('aria-current'); /* there, it rests */
     HC.$$('.tabs [data-tab]').forEach((t) => t.setAttribute('aria-current', String(t.getAttribute('data-tab') === (/^(home|onboarding|troubleshooting)$/.test(sec.id) ? sec.id : 'menu'))));
     const chips = $('.chips'); chips.hidden = sec.pages.length < 2;
     chips.innerHTML = sec.pages.length < 2 ? '' : sec.pages.map((id) => `<a href="#${id}"${id === r.id ? ' aria-current="page"' : ''}>${esc(HC.navName(id))}</a>`).join('');
@@ -106,7 +111,7 @@
     /* The new page's title gets the focus: screen readers say it, and Tab goes on from there. */
     if (!first && !still && !same) { const h = HC.$('h1', host); if (h && r.id !== 'troubleshooting') h.focus({ preventScroll: true }); }
     byLink = false;
-    if (!still) HC.countPage(r.id, sec.id);
+    if (r.id === 'home') HC.tour.offer();
   };
   root.addEventListener('hashchange', () => { if (HC.spot.isOpen()) HC.spot.close(true); show(); });
 
@@ -116,7 +121,7 @@
     S.pref.lang = l; HC.save(true); HC.setLang(l);
     if (/[?&]lang=/.test(root.location.search)) { try { root.history.replaceState(null, '', root.location.search.replace(/([?&]lang=)[\w-]+/, '$1' + l) + root.location.hash); } catch (e) { /* a sandboxed frame */ } }
     const y = root.scrollY, draw = () => { frame(); show({ still: true, y }); const b = $(focus); if (b) b.focus({ preventScroll: true }); };
-    if (doc.startViewTransition && !HC.reduced()) doc.startViewTransition(draw); else draw();
+    if (doc.startViewTransition && !HC.reduced()) doc.startViewTransition(draw).ready.catch(() => { /* another one came right after it */ }); else draw();
   };
 
   /* Two models or three: the page draws itself again for the other one. The task guide stays on the same step. */
@@ -155,7 +160,7 @@
   doc.addEventListener('click', (e) => {
     const t = e.target, spot = t.closest('[data-spot]'), l = t.closest('[data-lang]'), th = t.closest('#theme'), a = t.closest('a[href^="#"]'), m = t.closest('[data-tab="menu"]');
     if (!t.closest('.find')) { const b = $('#find-r'); if (b && !b.hidden) { b.hidden = true; $('#q').setAttribute('aria-expanded', 'false'); } }
-    if (spot) { e.preventDefault(); HC.spot.open(); } else if (l) setLang(l.getAttribute('data-lang'), `.top [data-lang="${l.getAttribute('data-lang')}"]`); else if (th) flip(th); else if (m) openMenu();
+    if (t.closest('[data-tour]')) HC.tour.start(); else if (spot) { e.preventDefault(); HC.spot.open(); } else if (l) setLang(l.getAttribute('data-lang'), `.top [data-lang="${l.getAttribute('data-lang')}"]`); else if (th) flip(th); else if (m) openMenu();
     if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button || a.classList.contains('skip')) return;
     if (a.hasAttribute('data-faq')) HC.faqFocus = true;
     byLink = true;
@@ -164,11 +169,11 @@
   doc.addEventListener('change', (e) => { if (e.target.closest && e.target.closest('.lang-m')) setLang(e.target.value, '.lang-m select'); });
   HC.$('.skip').addEventListener('click', (e) => { e.preventDefault(); const m = $('#main-content'); m.focus(); m.scrollIntoView(); });
   doc.addEventListener('keydown', (e) => {
-    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((doc.activeElement || {}).tagName || ''), other = doc.querySelector('dialog[open]:not(.spot)'), plain = !e.ctrlKey && !e.metaKey && !e.altKey;
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((doc.activeElement || {}).tagName || ''), other = doc.querySelector('dialog[open]:not(.spot), dialog.fbw[open]'), plain = !e.ctrlKey && !e.metaKey && !e.altKey;
     if (plain && !typing && !other && !HC.spot.isOpen()) { if (e.key === '/') { e.preventDefault(); $('#q').focus(); } else if (e.key === '?') { e.preventDefault(); HC.spot.open(); } }
     /* Ctrl+F or ⌘F: self-help over the page. Pressed again while it's open, it closes and the browser's own search opens. */
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === 'f' || e.key === 'F' || e.code === 'KeyF') && !other) { if (HC.spot.isOpen()) { HC.spot.close(); return; } e.preventDefault(); HC.spot.open(); }
   });
 
-  frame(); show();
+  frame(); show(); HC.notice.start();
 })(window);

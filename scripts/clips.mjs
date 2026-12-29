@@ -6,7 +6,7 @@ import { mkdirSync, rmSync, writeFileSync, existsSync, mkdtempSync } from 'node:
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
-import { CLIPS, VIEWS, FPS, lengthOf, secondsOf, sizeOf, spans } from '../content/clips.mjs';
+import { CLIPS, QUIET, VIEWS, FPS, lengthOf, secondsOf, sizeOf, spans } from '../content/clips.mjs';
 import { drawScenes } from './scenes.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), SRC = process.env.WALKTHROUGH;
@@ -48,8 +48,9 @@ for (const c of clips) c.parts.forEach((p, i) => jobs.push(async () => {
   else if (pic[1] === 'play') { args.push('-ss', String(pic[2]), '-t', String(len + 0.3), '-i', SRC, ...coverInputs(pic[0])); inputs += (VIEWS[pic[0]].covers || VIEWS[pic[0]].thumbs || []).length; vf = `[0:v]fps=${FPS}[r];` + look(pic[0], size, '[r]', 1, pic[3]); }
   else { const still = join(tmp, `${c.id}-${i}.png`); await ff(['-ss', String(pic[1]), '-i', SRC, ...coverInputs(pic[0]), '-frames:v', '1', '-update', '1', '-filter_complex', look(pic[0], size, '[0:v]', 1, pic[2]), still]); args.push(...loop, still); vf = '[0:v]null'; }
   const s = spans(p[0]); s.forEach(([a, b]) => args.push('-ss', String(a), '-t', (b - a).toFixed(3), '-vn', '-i', SRC));
-  /* Each piece of sound fades for a moment at both ends: no clicks at the cuts. */
-  const af = s.map(([a, b], k) => `[${k + inputs}:a]aresample=44100,aformat=channel_layouts=mono,afade=t=in:d=0.03,afade=t=out:st=${(b - a - 0.04).toFixed(3)}:d=0.04[a${k}]`).join(';') + ';' + s.map((_, k) => `[a${k}]`).join('') + `concat=n=${s.length}:v=0:a=1,apad,atrim=0:${len}[a]`;
+  /* Each piece of sound fades for a moment at both ends: no clicks at the cuts. What stays silent fades the same way. */
+  const hush = (a, b) => QUIET.filter(([x, y]) => y > a && x < b).map(([x, y]) => `aeval='val(0)*clip(max((${(x - a).toFixed(3)}-t)/0.03+1,(t-${(y - a).toFixed(3)})/0.03+1),0,1)':c=same,`).join('');
+  const af = s.map(([a, b], k) => `[${k + inputs}:a]aresample=44100,aformat=channel_layouts=mono,${hush(a, b)}afade=t=in:d=0.03,afade=t=out:st=${(b - a - 0.04).toFixed(3)}:d=0.04[a${k}]`).join(';') + ';' + s.map((_, k) => `[a${k}]`).join('') + `concat=n=${s.length}:v=0:a=1,apad,atrim=0:${len}[a]`;
   await ff([...args, '-filter_complex', `${vf},format=yuv420p,trim=0:${len},setpts=PTS-STARTPTS[v];${af}`, '-map', '[v]', '-map', '[a]', '-r', String(FPS), '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '8', '-c:a', 'pcm_s16le', '-t', String(len), out]);
 }));
 await pool(jobs, 4);

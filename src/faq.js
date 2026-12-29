@@ -28,10 +28,10 @@
     const $ = (s) => HC.$(s, host), input = $('input'), list = $('.faq-list'), ans = $('.faq-a'), st = $('.faq-st'), more = $('.faq-m'), none = $('.faq-none'), pages = $('.faq-p'), x = $('.faq-x'), bee = $('.faq-bee');
     let items = [], on = -1, all = false, r = null, shown = '';
     const topicName = (k) => (F.topics.filter((t) => t.id === k)[0] || {}).label || '';
-    const LIMIT = () => (r ? (win ? 4 : 5) : 7);
+    const LIMIT = () => (r ? (win ? 4 : 5) : m.topic ? 7 : F.popular.length);
     const answer = (e) => {
       ans.hidden = !e; if (!e) { shown = ''; return; } if (shown === e.id) return; shown = e.id;
-      ans.innerHTML = `<h3>${esc(e.q)}</h3><div class="md">${e.html}</div><div class="row">${e.links.map((l, i) => `<a class="btn sm${i ? '' : ' pri'}" href="#${esc(l)}">${esc(HC.placeName(l))} ${I('arrow', 16)}</a>`).join('')}${win || !HC.site.url ? '' : `<button type="button" class="btn sm ghost" data-copy="${esc(`${HC.site.url}?lang=${HC.lang}#troubleshooting/${e.id}`)}">${I('link', 15)} ${HC.te('faq.copyLink')}</button>`}</div>`;
+      ans.innerHTML = `<h3>${esc(e.q)}</h3>${HC.notice.answer(e.id)}<div class="md">${e.html}</div>${e.mock ? HC.mock(e.mock) : ''}<div class="row">${e.links.map((l, i) => `<a class="btn sm${i ? '' : ' pri'}" href="#${esc(l)}">${esc(HC.placeName(l))} ${I('arrow', 16)}</a>`).join('')}${win || !HC.here() ? '' : `<button type="button" class="btn sm ghost" data-copy="${esc(`${HC.here()}?lang=${HC.lang}#troubleshooting/${e.id}`)}">${I('link', 15)} ${HC.te('faq.copyLink')}</button>`}</div>`;
       if (!HC.reduced() && ans.animate) ans.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)' });
     };
     const light = (i) => { on = i; HC.$$('li', list).forEach((li, k) => li.setAttribute('aria-selected', String(k === i))); if (i >= 0) input.setAttribute('aria-activedescendant', `faq-o-${id}-${i}`); else input.removeAttribute('aria-activedescendant'); };
@@ -98,7 +98,7 @@
       }
       const k = HC.t('faq.keys');
       d.setAttribute('aria-label', HC.t('faq.title'));
-      d.innerHTML = `<header>${HC.art.bee()}<b>${HC.te('faq.title')}</b><button type="button" class="ib" data-x aria-label="${HC.te('close')}">${I('x', 20)}</button></header><div class="spot-b"></div><footer><span><kbd>↑</kbd><kbd>↓</kbd>${esc(k[0])}</span><span><kbd>Enter</kbd>${esc(k[1])}</span><span><kbd>Esc</kbd>${esc(k[2])}</span><span><kbd>${MAC ? '⌘' : 'Ctrl'}</kbd><kbd>F</kbd>${esc(k[3])}</span></footer>`;
+      d.innerHTML = `<header role="presentation">${HC.art.bee()}<b>${HC.te('faq.title')}</b><button type="button" class="ib" data-x aria-label="${HC.te('close')}">${I('x', 20)}</button></header><div class="spot-b"></div><footer><span><kbd>↑</kbd><kbd>↓</kbd>${esc(k[0])}</span><span><kbd>Enter</kbd>${esc(k[1])}</span><span><kbd>Esc</kbd>${esc(k[2])}</span><span><kbd>${MAC ? '⌘' : 'Ctrl'}</kbd><kbd>F</kbd>${esc(k[3])}</span></footer>`;
       const w = HC.selfHelp(HC.$('.spot-b', d), { window: true });
       back = doc.activeElement; d.showModal(); w.focus();
     },

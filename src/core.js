@@ -23,6 +23,7 @@
   const write = () => { try { root.localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage blocked: keep going */ } };
   HC.save = (now) => { clearTimeout(t); if (now) write(); else t = setTimeout(write, 120); };
   root.addEventListener('pagehide', write); /* the last change counts too */
+  HC.saves = (() => { try { root.localStorage.setItem(KEY + ':try', '1'); root.localStorage.removeItem(KEY + ':try'); return true; } catch (e) { return false; } })();
 
   /* ---------- the language ----------
      The link's own (?lang=de), then the one chosen before, then the browser's, then English. */
@@ -44,7 +45,10 @@
     return typeof s === 'string' ? HC.fmt(s, vars) : s;
   };
   HC.te = (path, vars) => HC.esc(HC.t(path, vars));
-  HC.date = (iso) => { const d = new Date(iso + 'T12:00:00'); return isNaN(d) ? iso : d.toLocaleDateString({ en: 'en-GB', de: 'de-DE', ko: 'ko-KR' }[HC.lang], { day: 'numeric', month: 'short', year: 'numeric' }); };
+  HC.date = (iso, short) => { const d = new Date(iso + 'T12:00:00'); return isNaN(d) ? iso : d.toLocaleDateString({ en: 'en-GB', de: 'de-DE', ko: 'ko-KR' }[HC.lang], short ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' }); }; /* short: without the year */
+
+  /* Today on the visitor's own calendar, as in content/site.json: 2027-01-03. */
+  HC.today = () => { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`; };
 
   /* Text may hold **bold**, `a label as the task writes it` and [a link](page) or [a link](page/section). */
   HC.rich = (s) => HC.esc(s)
@@ -65,6 +69,8 @@
   if (mq.addEventListener) mq.addEventListener('change', HC.applyTheme);
 
   /* A link from content/site.json. Without an address it shows as "link coming soon", never as a broken link. */
+  /* The hub's own address, for links people copy: where it's open right now, or the one in site.json (a copy that was sent around has none). */
+  HC.here = () => (HC.variant === 'web' && /^https?:$/.test(root.location.protocol) ? root.location.origin + root.location.pathname : HC.site.url || '');
   HC.link = (k) => { const l = HC.site.links[k]; return l && l.url ? l.url : ''; };
   HC.ext = (url, inner, cls) => `<a href="${HC.esc(url)}" target="_blank" rel="noopener noreferrer"${cls ? ` class="${cls}"` : ''}>${inner}<span class="sr-only"> ${HC.te('newTab')}</span></a>`;
 
@@ -113,6 +119,7 @@
     ok: '<circle cx="12" cy="12" r="9"/><path d="m8 12.2 2.8 2.8L16.2 9"/>',
     tick: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
     no: '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>',
+    forbid: '<circle cx="12" cy="12" r="9"/><path d="m5.8 5.8 12.4 12.4"/>',
     bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>',
     list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
     redo: '<path d="M3.5 12a8.5 8.5 0 0 1 14.6-5.9L20.5 8.5"/><path d="M20.5 3.5v5h-5"/>',
@@ -127,7 +134,18 @@
     folder: '<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2.2 2.5h8.3A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/>',
     file: '<path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5"/><path d="M8.5 13h7M8.5 16.5h5"/>',
     globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2.500"/><path d="m4 7.500 8 6 8-6"/>',
+    cal: '<rect x="3.500" y="5" width="17" height="15.500" rx="2.500"/><path d="M3.500 10h17M8 3v4M16 3v4"/>',
+    bug: '<path d="M8.500 8.500a3.500 3.500 0 0 1 7 0"/><rect x="7.500" y="8.500" width="9" height="11.500" rx="4.500"/><path d="M12 12v4.500M3.500 13.500h4M16.500 13.500h4M4.500 7l3.300 2.800M19.500 7l-3.300 2.800M4.500 20.500l3.300-2.800M19.500 20.500l-3.300-2.800"/>',
+    more: '<circle cx="5.500" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18.500" cy="12" r="1"/>',
+    lines: '<path d="M4.500 9h15M4.500 15h15"/>',
+    gear: '<circle cx="12" cy="12" r="3.300"/><path d="M12 2.800v3M12 18.200v3M2.800 12h3M18.200 12h3M5.500 5.500l2.100 2.100M16.400 16.400l2.100 2.100M5.500 18.500l2.100-2.100M16.400 7.600l2.100-2.100"/>',
+    pointer: '<path d="M5 3.200l14.200 8.300-6.300 1.500-3 5.800z" fill="#fff"/>',
+    trash: '<path d="M4 7h16M9.500 7V4h5v3M6.500 7l.9 12.600a1 1 0 0 0 1 .9h7.200a1 1 0 0 0 1-.9L17.500 7"/><path d="M10.200 11v5.500M13.800 11v5.500"/>',
+    thumb: '<path d="M8 3.5h9.2a2.3 2.3 0 0 1 2.2 1.7l1.4 5.5A2.3 2.3 0 0 1 18.600 13.500H14.500l.8 4.300a2.200 2.200 0 0 1-2.150 2.600L8 12.500z"/><path d="M8 3.500H4.500a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1H8"/>',
     pause: '<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>',
+    bag: '<path d="M6.300 8.500h11.400l1.100 9.900a2.300 2.300 0 0 1-2.300 2.600H7.500a2.300 2.300 0 0 1-2.300-2.600z"/><path d="M8.700 11V7a3.300 3.300 0 0 1 6.600 0v4"/>',
+    mic: '<rect x="9.200" y="3" width="5.600" height="11" rx="2.800"/><path d="M5.800 11.500a6.200 6.200 0 0 0 12.400 0M12 17.700V21"/>',
     eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
     window: '<rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M3 9h18"/><path d="M6 6.8h.01M8.5 6.8h.01"/>',
     hex: '<path d="M12 2.5 20.2 7.2v9.6L12 21.5 3.8 16.8V7.2z"/>'
