@@ -1,0 +1,20 @@
+{
+  "name": "chat-to-pdf",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Saves ChatGPT and Gemini share links as an exact, checked PDF",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node tests/run.cjs",
+    "test:breaks": "node tests/breaks.cjs",
+    "test:wild": "node tests/wild.cjs"
+  },
+  "dependencies": {
+    "pdfjs-dist": "^6.5.438",
+    "playwright": "^1.49.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

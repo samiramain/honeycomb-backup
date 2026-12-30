@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Rain jacket check</title>
+<!-- A made-up chat, built like a real share page of ChatGPT for visitors: the same marks, other content. -->
+<style>
+  * { box-sizing: border-box; } html { height: 100%; } body { margin: 0; min-height: 100%; background: #fcfcfc; color: #0d0d0d; font: 16px/26px system-ui, -apple-system, "Segoe UI", Inter, Helvetica, Arial, sans-serif; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; } a { color: inherit; }
+  .shell { display: grid; grid-template-columns: 208px minmax(0, 1fr); min-height: 100vh; } .side { position: sticky; top: 0; height: 100vh; padding: 16px 12px; border-right: 1px solid #ececec; font-size: 14px; line-height: 20px; color: #333; } .side b { display: block; margin: 0 8px 14px; font-size: 16px; } .side a { display: block; padding: 8px; border-radius: 9px; text-decoration: none; } .side small { display: block; margin: 18px 8px 4px; color: #8a8a8a; font-size: 12.5px; }
+  .top { position: sticky; top: 0; z-index: 3; display: flex; justify-content: flex-end; gap: 8px; padding: 10px 16px; background: linear-gradient(#fcfcfc 60%, #fcfcfc00); } .top button { padding: 7px 14px; border-radius: 99px; border: 1px solid #ddd; background: #fff; font-size: 14px; line-height: 20px; font-weight: 600; } .top button:first-child { background: #0d0d0d; color: #fff; }
+  .col { max-width: 640px; margin: 0 auto; padding: 0 20px 170px; } .notice { text-align: center; color: #8f8f8f; font-size: 13px; line-height: 18px; } .notice p { margin: 4px 0 0; } .notice button { font-weight: 600; color: #0d0d0d; font-size: 12.5px; } .date { margin: 18px 0 20px; font-size: 14px; }
+  ol.chat { list-style: none; margin: 0; padding: 0; } .chat > li { margin-top: 40px; } .chat > li:first-child { margin-top: 0; } .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: 0; }
+  .ask { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; } .files { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; } .files img { display: block; width: 172px; height: 172px; object-fit: cover; border-radius: 16px; } .file { display: flex; align-items: center; gap: 10px; padding: 10px 14px 10px 10px; border: 1px solid #e4e4e4; border-radius: 14px; background: #fff; font-size: 14px; line-height: 19px; } .file i { width: 36px; height: 36px; border-radius: 9px; background: #e8453c; } .file span { display: block; color: #777; font-size: 13px; }
+  .bubble { max-width: 78%; padding: 10px 16px; border-radius: 22px; background: #f3f3f3; } .bubble p { margin: 0; } .tools { display: flex; gap: 4px; opacity: 0; } li:hover .tools { opacity: 1; } .tools button, .acts button { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; color: #777; } .acts { display: flex; align-items: center; gap: 4px; margin-top: 10px; font-size: 14px; color: #777; } .acts button.w { width: auto; padding: 0 8px; }
+  .cot { color: #8f8f8f; } .md > *:first-child { margin-top: 10px; } .md p { margin: 12px 0; } .md h3 { margin: 24px 0 12px; font-size: 19px; line-height: 25px; } .md ul { margin: 12px 0; padding-left: 26px; } .md li { padding-left: 4px; }
+  .tb { position: relative; padding-top: 44px; } .tb .copy { position: absolute; top: 6px; right: 0; display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid #e4e4e4; border-radius: 99px; background: #fff; color: #777; } .tb .x { overflow-x: auto; } table { border-collapse: collapse; width: 100%; font-size: 14.5px; line-height: 23px; } th { text-align: left; font-weight: 640; border-bottom: 1px solid #c9c9c9; } td { border-bottom: 1px solid #ececec; vertical-align: top; } th, td { padding: 9px 14px 9px 0; }
+  .src { display: inline-flex; align-items: center; gap: 5px; padding: 1px 9px 1px 5px; border-radius: 99px; background: #f0f0f0; color: #666; font-size: 12px; line-height: 18px; vertical-align: 1px; } .src img { width: 12px; height: 12px; border-radius: 99px; } .quote { margin: 14px 0; padding: 14px 18px; border: 1px solid #e4e4e4; border-radius: 16px; background: #fff; }
+  .foot { position: fixed; bottom: 0; left: 208px; right: 0; padding: 12px 20px 16px; background: linear-gradient(#fcfcfc00, #fcfcfc 30%); text-align: center; color: #8f8f8f; font-size: 12.5px; line-height: 18px; } .foot div { max-width: 600px; margin: 0 auto 8px; padding: 13px 20px; border: 1px solid #ddd; border-radius: 99px; background: #fff; text-align: left; font-size: 15px; }
+  @media (max-width: 620px) { .shell { grid-template-columns: 132px minmax(0, 1fr); } .side { padding: 14px 6px; font-size: 13px; } .foot { left: 132px; } .files img { width: 118px; height: 118px; } .bubble { max-width: 92%; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <nav class="side" aria-label="Menu"><b>Chat</b><a>New chat</a><a>Images</a><a>Plugins</a><small>Recent</small><a>Birthday ideas for Ann</a><a>Letter to the landlord</a><a>Salary talk, notes</a></nav>
+  <main>
+    <div class="top"><button type="button">Log in</button><button type="button">Sign up</button></div>
+    <div class="col">
+      <aside class="notice" data-shared-content-notice=""><p>This is a copy of a shared chat.</p><button type="button">Report conversation</button><div class="date" role="separator" aria-label="Today 2:14 PM" data-shared-content-original-timestamp=""><time datetime="2026-12-30T14:14:00Z">Today 2:14 PM</time></div></aside>
+      <ol class="chat" data-conversation-transcript="" role="list">
+        <li data-message-role="user" id="m1"><h4 class="sr">You said:</h4>
+          <div class="ask">
+            <div class="files" data-user-file-attachments="" role="list"><div role="listitem"><img alt="Uploaded an image" width="172" height="172" src="@photo1@"></div><div role="listitem"><img alt="Uploaded an image" width="172" height="172" src="@photo2@"></div><div class="file" role="listitem"><i></i><div>my-rules.pdf<span>PDF</span></div></div></div>
+            <div class="bubble" data-user-message-bubble=""><p data-user-message-copy="" dir="auto">I took these photos in the shop. Which jacket fits my rules better? Waterproof from 10,000 mm, no down, under €120, and I need it by Friday.</p></div>
+            <div class="tools" data-user-message-actions="" data-message-actions="" role="group"><button type="button" aria-label="Copy">@i_copy@</button></div>
+          </div></li>
+        <li data-message-role="assistant" id="m2"><h4 class="sr">The assistant said:</h4>
+          <div data-assistant-markdown="" data-assistant-markdown-root=""><div class="cot" data-cot-summary="">Worked for 14s</div>
+            <div class="md">
+              <p><strong>The Harbour jacket fits all four rules.</strong> The Ridge jacket is warmer, but it is filled with down and costs more than your limit.</p>
+              <h3>Your four rules, checked</h3>
+              <div class="tb"><span data-message-content-controls="" style="display:contents"><button type="button" class="copy" aria-label="Copy table">@i_copy@</button></span><div class="x"><table>
+                <thead><tr><th>Rule</th><th>Harbour</th><th>Ridge</th></tr></thead>
+                <tbody><tr><td>Waterproof from 10,000 mm</td><td>✅ 15,000 mm</td><td>✅ 20,000 mm</td></tr><tr><td>No down</td><td>✅ Recycled polyester</td><td>❌ Duck down</td></tr><tr><td>Under €120</td><td>✅ €99.90</td><td>❌ €149.00</td></tr><tr><td><strong>Here by Friday</strong></td><td>🟡 Thursday, if you order today</td><td>✅ Wednesday</td></tr></tbody></table></div></div>
+              <p>The label in your second photo says “90 % duck down”. <button type="button" class="src" aria-haspopup="dialog"><img alt="" src="@dot@"><span>care-labels.example</span><span>+1</span></button></p>
+              <h3>What I would do</h3>
+              <ul><li>Order the Harbour jacket in size M today.</li><li>Keep the Ridge jacket in mind for dry, cold days.</li></ul>
+            </div></div>
+          <div class="acts" data-assistant-message-actions="" data-message-actions="" role="group"><button type="button" aria-label="Copy response">@i_copy@</button><button type="button" aria-label="Share">@i_share@</button><button type="button" class="w">Sources</button></div></li>
+        <li data-message-role="user" id="m3"><h4 class="sr">You said:</h4><div class="ask"><div class="bubble" data-user-message-bubble=""><p data-user-message-copy="" dir="auto">Good. Write a short message to the shop and ask if size M is in stock.</p></div><div class="tools" data-user-message-actions="" data-message-actions="" role="group"><button type="button" aria-label="Copy">@i_copy@</button></div></div></li>
+        <li data-message-role="assistant" id="m4"><h4 class="sr">The assistant said:</h4>
+          <div data-assistant-markdown="" data-assistant-markdown-root=""><div class="cot" data-cot-summary="">Worked for 6s</div>
+            <div class="md"><p>Here is a message you can send:</p><div class="quote">Hello, do you have the Harbour rain jacket in size M in stock? I would like to pick it up on Thursday. Thank you!</div><p>€99.90 is the price on the tag in your first photo. Please check it before you pay.</p></div></div>
+          <div class="acts" data-assistant-message-actions="" data-message-actions="" role="group"><button type="button" aria-label="Copy response">@i_copy@</button><button type="button" aria-label="Share">@i_share@</button></div></li>
+      </ol>
+    </div>
+    <div class="foot"><div>Ask anything</div>The assistant can make mistakes. Check important information.</div>
+  </main>
+</div>
+</body>
+</html>

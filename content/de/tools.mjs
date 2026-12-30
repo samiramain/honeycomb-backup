@@ -1,4 +1,4 @@
-// Die Wörter der beiden Werkzeuge auf Deutsch: Bewertungs-Check und Video-Teiler.
+// Die Wörter der drei Werkzeuge auf Deutsch: Bewertungs-Check, Chat als PDF und Video-Teiler.
 export default {
   check: {
     choose: 'Auswählen …', blank: '(leer lassen)', chars: 'Zeichen: {n} (50 bis 1.500)', sentences: 'Sätze: {n} (2 bis 4)', clear: 'Alles löschen',
@@ -21,6 +21,12 @@ export default {
         website: 'Ist **{m}** eine Webseite? Lass sie weg und beschreib den Unterschied ohne ihren Namen.'
       }
     }
+  },
+  pdf: {
+    drag: 'Zieh diesen Knopf in deine Lesezeichenleiste', once: 'Einmal reicht, in Chrome oder Edge am Computer. Du siehst die Leiste nicht? Drück **Strg + Umschalt + B**, am Mac **⌘ + Umschalt + B**.', phone: 'Dafür brauchst du einen Computer mit Chrome oder Edge. Wie es geht, kannst du aber hier schon ausprobieren.', dont: 'Hier nicht klicken. Zieh ihn in die Lesezeichenleiste.',
+    other: 'Das Ziehen klappt nicht?', otherText: 'Kopiere den Code des Knopfs. Klick mit der rechten Maustaste auf die Lesezeichenleiste, wähle „Seite hinzufügen“, schreib „{name}“ als Namen und füge den Code als Adresse ein.', code: 'Code kopieren',
+    example: 'Beispielchat', try: 'Zum Ausprobieren hier klicken.', slip: 'Einen Fehler in die erste Kopie schmuggeln', again: 'Von vorn', made: 'Beide Chats sind erfunden.', saved: 'Auf der echten Seite öffnet sich jetzt das Fenster zum Speichern. Dateiname:',
+    task: 'Aufgaben-ID', share: 'Freigabelink von ChatGPT oder Gemini', open: 'Chat öffnen', not: 'Das ist kein Freigabelink von ChatGPT oder Gemini.'
   },
   splitter: {
     drop: 'Wähle deine Bildschirmaufnahme', dropFor: 'Jetzt die Aufnahme von {m}', opening: 'Die Aufnahme wird geöffnet …', sub: 'MP4, MOV, WebM oder MKV, beliebig groß.', choose: 'Aufnahme auswählen', orDrop: 'oder hier ablegen',

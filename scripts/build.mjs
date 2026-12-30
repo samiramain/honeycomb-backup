@@ -12,6 +12,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Marked } from 'marked';
 import { CLIPS, GUIDES, STILLS, captions, secondsOf, sizeOf } from '../content/clips.mjs';
 import { WALK, WALK_STILLS, PHOTOS } from '../content/walk.mjs';
+import { CODE, example } from '../chat-to-pdf/kit.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), at = (...p) => join(ROOT, ...p);
 const read = (p) => readFileSync(at(p), 'utf8');
@@ -100,6 +101,7 @@ export async function collect() {
     const src = `media/shots/${name}.webp`; if (!existsSync(at(src))) { warn(`missing file: ${src}`); return [name, { src, w: 1, h: 1 }]; }
     media.push(src); const [w, h] = sizeOfWebp(at(src)); return [name, { src, w, h, marks: s.marks || [], ...(s.corner ? { corner: s.corner } : {}) }]; /* corner: where the magnifier goes, if there's something to see at the bottom */
   }));
+  site.pdf = { code: CODE, demo: { gpt: example('gpt'), gemini: example('gemini') } }; /* the program behind Chat to PDF, and its two made-up chats */
   for (const name of [...TEXTS, 'faq']) en[name] = await load('en', name);
 
   for (const [k, l] of LANGS.entries()) {
@@ -159,7 +161,7 @@ function check(site, lang) {
 }
 
 /* ---------- the page ---------- */
-const SCRIPTS = ['core', 'art', 'mocks', 'blocks', 'search', 'faq', 'check', 'hours', 'qm', 'mp4', 'splitter', 'pages', 'tour', 'notice', 'main'];
+const SCRIPTS = ['core', 'art', 'mocks', 'blocks', 'search', 'faq', 'check', 'hours', 'qm', 'mp4', 'splitter', 'pdf', 'pages', 'tour', 'notice', 'main'];
 const safe = (s) => s.replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--');
 export function page(variant, { data, media }) {
   /* One file, sent around: it can't be told when a problem is fixed, so every message stays out of it. And it has to stay small
@@ -182,7 +184,7 @@ export function page(variant, { data, media }) {
   put('/*CSS*/', read('src/styles.css').replace(/<\/style/gi, '<\\/style'));
   put('/*VIDEOS*/', videos); put('/*DATA*/', dataText);
   put('/*JS*/', SCRIPTS.map((s) => safe(read(`src/${s}.js`))).join('\n'));
-  if (variant === 'claude') html = html.replace('</title>', '</title>\n<meta name="claude:search" content="A contributor hub for Honeycomb, a project where people compare AI models side by side. It explains each page of the task with drawings, screenshots and short clips, answers questions as you type, checks whether a rating fits together, and makes screen recordings smaller. Warm white pages with honeycomb cells and a small bee, in English, German and Korean.">');
+  if (variant === 'claude') html = html.replace('</title>', '</title>\n<meta name="claude:search" content="A contributor hub for Honeycomb, a project where people compare AI models side by side. It explains each page of the task with drawings, screenshots and short clips, answers questions as you type, checks whether a rating fits together, cuts big screen recordings into parts, and saves chats as PDFs. Warm white pages with honeycomb cells and a small bee, in English, German and Korean.">');
   return html;
 }
 

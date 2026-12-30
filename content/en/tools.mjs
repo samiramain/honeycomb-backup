@@ -1,4 +1,4 @@
-// The words of the two tools: the Rating check (src/check.js) and the Video splitter (src/splitter.js).
+// The words of the three tools: the Rating check (src/check.js), Chat to PDF (src/pdf.js) and the Video splitter (src/splitter.js).
 export default {
   check: {
     choose: 'Choose…', blank: '(leave blank)', chars: 'Characters: {n} (50 to 1,500)', sentences: 'Sentences: {n} (2 to 4)', clear: 'Clear all',
@@ -21,6 +21,12 @@ export default {
         website: 'Is **{m}** a website? Leave it out, and describe the difference without its name.'
       }
     }
+  },
+  pdf: {
+    drag: 'Drag this button into your bookmarks bar', once: 'Once is enough, in Chrome or Edge on a computer. You don’t see the bar? Press **Ctrl + Shift + B**, on a Mac **⌘ + Shift + B**.', phone: 'You need a computer with Chrome or Edge for this. But you can try here how it works.', dont: 'Don’t click it here. Drag it into the bookmarks bar.',
+    other: 'Dragging doesn’t work?', otherText: 'Copy the code of the button. Right-click the bookmarks bar, choose “Add page”, write “{name}” as the name and paste the code as the address.', code: 'Copy the code',
+    example: 'Example chat', try: 'Click here to try it.', slip: 'Sneak a mistake into the first copy', again: 'Start again', made: 'Both chats are made up.', saved: 'On the real page, the save window opens now. File name:',
+    task: 'Task ID', share: 'Share link from ChatGPT or Gemini', open: 'Open the chat', not: 'This isn’t a Share link from ChatGPT or Gemini.'
   },
   splitter: {
     drop: 'Choose your screen recording', dropFor: 'Now the recording of {m}', opening: 'Opening the recording…', sub: 'MP4, MOV, WebM or MKV, any size.', choose: 'Choose the recording', orDrop: 'or drop it here',

@@ -5,7 +5,7 @@
 export default {
   home: {
     title: 'Home',
-    hero: { h: 'Your Honeycomb task, one clear step at a time.', p: 'You send the same prompt to two or three AI models, save proof of each chat, and say which one helped the user most.', go: 'Start now', help: 'I’m stuck', video: 'Recording too big? Get parts from {a} to {b}' },
+    hero: { h: 'Your Honeycomb task, one clear step at a time.', p: 'You send the same prompt to two or three AI models, save proof of each chat, and say which one helped the user most.', go: 'Start now', help: 'I’m stuck', video: 'Recording too big? Get parts from {a} to {b}', pdf: 'An exact copy, straight from the Share link' },
     pick: { h: 'What does your task compare?', two: { t: 'Two models', d: '`Task` and `GPT_ShoppingResearch`. A tie is allowed.' }, three: { t: 'Three models', d: '`Gemini Agent`, `Dots` and `Muse`. Rank them, no ties.' } },
     ob: { t: 'New here? Start with Onboarding', d: 'Eight short steps: the platform, where to get help, your accounts, and your first task.', cont: 'Continue Onboarding', go: 'Start Onboarding' },
     back: { t: 'Why tasks get sent back', d: 'Three strict rules, and eight mistakes that are easy to avoid.', go: 'See what to check' },
@@ -146,6 +146,7 @@ export default {
   updates: {
     title: 'What’s new', icon: 'news', summary: 'Changes to the project and to this hub, newest first.',
     items: [
+      { date: '2026-12-30', t: 'New: save a chat as a PDF', d: 'One click on a Share link from ChatGPT or Gemini, and you get an exact copy of the chat. You find [Chat to PDF](chat-pdf) beside the Video splitter, on every page.' },
       { date: '2026-12-29', t: 'Very important: always Astra 6.3 in GPT', d: 'GPT can start with GPT-6.2, and it can switch to Instant by itself when you send `/shoppingresearch`. Then the task can get sent back, even if Shopping Research is active. So choose **Astra 6.3** before the command, and check it again after it. [How it works](gpt/astra)' },
       { date: '2026-12-29', t: 'Very important: never show your pay rate', d: 'Not in a screenshot, a recording, a shared link, a post or a call. [What to check](proof/pay)' },
       { date: '2026-12-29', t: 'New walkthrough: a whole task, page by page', d: 'Fifteen short clips through a task with two models, from its first page to the last. Each one leads you to the pages of this hub that tell you more. [Watch them](videos)' },
@@ -295,11 +296,32 @@ export default {
       { kind: 'picture', id: 'where', title: 'Where the Share link is', mock: 'sharelink', who: 'gpt', play: true, alt: 'GPT: the Share button at the top right, and the message Public link copied', marks: ['**GPT**: click the **Share** button at the top right.', 'The link is copied. Paste it into your task.'] },
       { kind: 'picture', mock: 'sharelink', who: 'gemini', play: true, alt: 'Gemini: the three dots at the top right, then Share conversation, then Copy', marks: ['**Gemini**: click the **three dots** at the top right.', 'Choose `Share conversation`.', 'Click `Copy`, then paste the link into your task.'] },
       { kind: 'callout', title: 'Check it before you paste it', text: 'Open the link in a private window (Incognito in Chrome), where you’re not logged in. Does it open the right conversation, and all of it? If it doesn’t open, the team judges from your recording. No full recording? Then the task gets sent back.' },
+      { kind: 'callout', id: 'pdf', title: 'You need the chat as a PDF?', text: 'Chat to PDF makes an exact copy from the Share link. It’s an extra: you still need your recording and both screenshots.', links: [{ label: 'Open Chat to PDF', route: 'chat-pdf' }] },
       { kind: 'list', id: 'not-proof', title: 'This doesn’t count as proof', tone: 'no', items: ['The address from the top of your browser', 'A Share link that asks people to log in', 'A file in Drive or Docs, or a web page the model made', 'A clip that shows only the end of the chat', 'A logo, a star or “Working on it”', 'A model name typed in a message', 'An option that’s in the list but not selected', 'An exported document instead of a screenshot', 'A photo of your screen'] },
       { kind: 'dd', id: 'private', title: 'Hide what’s private, keep what proves', do: ['Before you record, close Outlier’s pages ([your pay rate](proof/pay)), and tabs, inboxes and chats that have nothing to do with the task.', 'Switch off AI tools that control your browser. They’re [strictly forbidden](run/agents).', 'Hide your pay rate, passwords, emails, payment and tax data, and other personal details. Hide your account name too, where you can.', 'Keep the model, the mode and the conversation readable.', 'Use one PNG, JPEG or WebP picture per field.'], dont: ['Crop away the top of the page or the model picker.', 'Put a picture or recording of one model into another model’s field.'] }
     ]
   },
   splitter: { title: 'Video splitter', icon: 'scissors', summary: 'Is your screen recording too big to upload? Get it in parts with clear names, in the same quality. It never leaves your device.' },
+  'chat-pdf': {
+    title: 'Chat to PDF', icon: 'file', summary: 'Save a ChatGPT or Gemini chat as a clean PDF, straight from its Share link. It’s an exact copy, checked word by word and named after your task.',
+    blocks: [
+      { kind: 'pdf', act: 'get' },
+      { kind: 'nums', id: 'how', title: 'Set it up once, then it takes three clicks', items: [{ t: 'Put the button in your bookmarks bar', d: 'Drag it there from the top of this page. You only do this once, in Chrome or Edge on a computer.' }, { t: 'Open the Share link and click the button', d: 'Do this **after** your run, never while you record. The chat turns into white pages. Green means: the copy is the same as the chat.' }, { t: 'Paste your task ID and save', d: 'Choose “Save as PDF” in the next window. The name is already there: `TASK_ID_GPT.pdf` or `TASK_ID_GEMINI.pdf`.' }] },
+      { kind: 'callout', id: 'extra', tone: 'warn', title: 'The PDF is an extra, not proof', text: 'You still need the full recording and both screenshots. An exported document doesn’t replace them.', links: [{ label: 'What counts as proof', route: 'proof' }] },
+      { kind: 'pdf', act: 'open', id: 'task-id', title: 'Take the task ID along', lead: 'Paste the ID and the Share link here, and open the chat from this page. The ID is then already in the window when you click the button.' },
+      { kind: 'dd', id: 'what', title: 'Everything from the chat, nothing around it', heads: ['Goes into the PDF', 'Stays out'], do: ['Every question and answer, word for word, with bold text, lists, quotes and emojis', 'Photos, files and generated pictures', 'Tables, code with its colours, formulas and diagrams', 'Cards, small apps and the source tags in the text', 'Long questions that the page folds, opened completely', 'The date in ChatGPT, the title and link in Gemini, and lines like “Worked for 26s”'], dont: ['The side menu with your other chats, your name and your picture', '“Log in”, “Sign up” and the input box', 'Buttons for copy, share, rating and sources', 'Notes like “ChatGPT can make mistakes” and “Report conversation”', 'Thoughts that the page keeps folded'] },
+      { kind: 'nums', id: 'check', title: 'It checks its own work', items: [{ t: 'It waits', d: 'Until every photo, table and card has loaded.' }, { t: 'It copies', d: 'Message by message. Then it looks at every message a second time.' }, { t: 'It compares', d: 'The copy with the chat: words, pictures, tables, links, formulas and code.' }, { t: 'It does it again', d: 'If anything differs, up to three times. And it says exactly what was different. You can also click **Redo** yourself.' }] },
+      { kind: 'qa', id: 'know', title: 'Good to know', items: [
+        { id: 'ai', q: 'Is this an AI tool?', a: 'No. There is no AI in it. It copies what is on the page and doesn’t write a single word of its own. Use it after your run, on the Share link, and not while you record.' },
+        { id: 'wrong', q: 'Something looks wrong. What now?', a: 'Click **Redo** in the window. The copy is then made and checked again from the start. Still wrong? Tell a QM, best in the [War Room](war-room).' },
+        { id: 'apps', q: 'There’s a form or a card in the answer. Does it get in?', a: 'Yes, as it is. But Chrome prints these small apps without their background colours, and the check doesn’t read the words inside them.' },
+        { id: 'missing', q: 'Why is a photo or a file missing?', a: 'The PDF shows what the page shows. If the site can’t load a photo, the window tells you. Gemini can also say “This file has been removed” where a file was uploaded.' },
+        { id: 'date', q: 'Why does it say “Yesterday”?', a: 'ChatGPT writes the date like that. The PDF keeps the line as it is on the page.' },
+        { id: 'long', q: 'Can I have it without page breaks?', a: 'Yes. Choose **One long page** in the window.' },
+        { id: 'private', q: 'Where does my chat go?', a: 'Nowhere. Everything happens in your own browser. But the file name holds your task ID, so never post the PDF in a public thread.' }
+      ] }
+    ]
+  },
 
   compare: {
     title: 'Which model was better?', nav: 'Better or tie', icon: 'ranking', summary: 'Compare what the models really gave you, not which app you expected to win.',

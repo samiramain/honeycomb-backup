@@ -1,6 +1,6 @@
 # Honeycomb Hub
 
-Everything a Honeycomb contributor needs, step by step, in English, German and Korean: onboarding, the task page by page, a self-help that answers as you type, a check for finished ratings, and a tool that cuts big screen recordings into small parts. It is one static page. It has no server and no accounts, and it keeps ticks and choices only in the visitor's own browser.
+Everything a Honeycomb contributor needs, step by step, in English, German and Korean: onboarding, the task page by page, a self-help that answers as you type, a check for finished ratings, a tool that cuts big screen recordings into small parts, and one that saves chats as PDFs. It is one static page. It has no server and no accounts, and it keeps ticks and choices only in the visitor's own browser.
 
 It is based on the Beekeeper Hub, with the same sections in the same order.
 
@@ -54,6 +54,7 @@ English holds the whole structure. German and Korean hold the same shape with on
 | Words of buttons and menus | `content/<lang>/ui.mjs` |
 | Rating check | words in `content/<lang>/tools.mjs`, rules in `src/check.js` |
 | Video splitter | words in `content/<lang>/tools.mjs`. **How big a part may be: `splitter.sizes` in `content/site.json`**, in MB, for people to choose from; `usual` is the one chosen at first. The recording is only cut, so its quality stays the same. With more than `splitter.fewer` parts, the page also offers to make it smaller (`0`: never). The page is `src/splitter.js`, the work on the files `src/mp4.js`. The glowing button that leads there is `HC.toSplitter` in `src/pages.js`. |
+| Chat to PDF | the program in `chat-to-pdf/` (it has its own README and tests), the page `chat-pdf` in `content/<lang>/pages.mjs`, the words around the button in `content/<lang>/tools.mjs` → `pdf`. `src/pdf.js` draws the button, the example and the form, and `HC.toPdf` in `src/pages.js` is the glowing button that leads there. The build puts the program into the page. **After a change, people have to drag the button into their bookmarks bar again.** |
 | "Made by" at the end of every page | `credit` in `content/site.json`: the name. Without it, the line is gone. |
 | What's new | `updates.items` in `content/<lang>/pages.mjs`, and `updated` in `content/site.json` |
 | Colours and layout | `src/styles.css`, first lines |
