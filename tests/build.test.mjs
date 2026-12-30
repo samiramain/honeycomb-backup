@@ -378,6 +378,8 @@ test('Chat to PDF: the program is in the page once, whole, and asks no other sit
   for (const n of ['gpt', 'gemini']) { assert.equal(K.demo[n].split('%CODE%').length, 2); assert.equal(K.demo[n].replace('%CODE%', () => CODE.replace(/<\/script/gi, '<\\/script')), demo(n)); assert.deepEqual([...new Set((K.demo[n].match(/https?:\/\/[\w.-]+/g) || []))].filter((u) => !/w3\.org|\.example$/.test(u)), [], n); }
   for (const u of new Set(CODE.match(/https?:\/\/[\w.-]+/g) || [])) assert.match(u, /w3\.org/, u); assert.ok(!/\b(sendBeacon|XMLHttpRequest|WebSocket)\b/.test(CODE)); assert.equal((CODE.match(/\bfetch\(/g) || []).length, 1, 'it only reads the photos that are on the page');
   for (const v of ['web', 'claude', 'file']) assert.equal(page(v, all).split(JSON.stringify(CODE.slice(0, 200)).slice(1, -1)).length, 2, v);
+  /* The button is only hidden on phones and tablets. A computer without a mouse has nothing to hover with either, but still has a bookmarks bar. */
+  assert.match(readFileSync(join(ROOT, 'src/styles.css'), 'utf8'), /@media \(hover: none\) and \(pointer: coarse\) \{ \.pdf-get \{/);
 });
 test('in the task: pausing, the time that is left and the task ID, with nothing made up about skipping', () => {
   const SAYS = { en: [/Time Spent/, /up to 3 hours/, /deadline moves with it/, /Resume Task/, /Entire Screen/, /task time runs again/, /direct message/, /Never.*public thread/], de: [/Time Spent/, /bis zu 3 Stunden/, /Frist verschiebt sich mit/, /Resume Task/, /Entire Screen/, /Aufgabenzeit läuft wieder/, /Direktnachricht/, /Nie.*öffentlichen Beitrag/], ko: [/Time Spent/, /최대 3시간/, /마감 시간도 그만큼 늦춰집니다/, /Resume Task/, /Entire Screen/, /작업 시간은 다시 흐릅니다/, /개인 메시지/, /공개 글에는.*절대/] };
