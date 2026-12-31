@@ -42,7 +42,7 @@ The command opens the link like a visitor without an account, so no name, no sid
 ## How it checks
 
 1. Every message is compared with the page: words, pictures, drawings, tables, links, formulas, code, input fields, small apps.
-2. Every piece of text is compared by its place: it stands on the paper where it stands in the chat. Only what had to be made smaller or opened is left out.
+2. Every piece of text, every picture and every formula is compared by its place: it stands on the paper where it stands in the chat. Only what had to be made smaller or opened is left out. And whatever can be seen or scrolled to in the chat must be visible on the paper to its last letter; nothing may be cut off by a box around it.
 3. A ChatGPT share link is compared with the chat’s own data (`/backend-api/share/…`, the same data the page itself uses): every message, in the right order, with all its words.
 4. No line, no row and no picture may be cut by the end of a page, and nothing may stand in the margins.
 5. The command reads the finished PDF back and compares it once more, word by word and place by place.
@@ -55,6 +55,8 @@ If anything differs, the copy is made again, up to three times, and the window s
 - A page that nobody sees isn’t drawn. As long as another tab is in front, the copy waits.
 - Small apps go in with their colours. The page hands every app its content in a message; the program adds one print rule to it, and a line that tells which words the app shows.
 - The PDF is always white, also if the page is dark. For the time of the copy, ChatGPT is told that its light theme is chosen. Nothing is written down, and afterwards it is as dark as before.
+- A map or another live drawing goes in as a picture, taken in the moment it is drawn. The place cards at its bottom are all there: the first row where it is on the page, the others below the map.
+- Where the page has a scroll bar, its narrow strip stays empty on the paper, so that everything else keeps its place.
 - If Chrome is translating the page, it isn’t the original any more. The window says so.
 - Everything happens in the browser of the person who uses it. The only request the program makes itself is the one for the chat’s own data, to ChatGPT.
 
@@ -69,6 +71,6 @@ If anything differs, the copy is made again, up to three times, and the window s
 | `export.mjs` | the command |
 | `kit.mjs` | what the hub’s page needs: the program of the button and the two example chats |
 | `examples/` | the two example chats, both made up |
-| `tests/` | `npm test` (`node tests/run.cjs "part of a name"` runs only some); `npm run test:breaks` puts deliberate mistakes in to see whether the tests notice them; `npm run test:wild` makes random chats with wild layouts for 40 seconds |
+| `tests/` | `npm test` (`node tests/run.cjs "part of a name"` runs only some); `BARS=1 npm test` does the same with scroll bars that take space, as on most computers; `npm run test:breaks` puts deliberate mistakes in to see whether the tests notice them; `npm run test:wild` makes random chats with wild layouts for 40 seconds |
 
 If ChatGPT or Gemini changes its pages, the place to look is `SITES` at the top of `src/engine.js`.

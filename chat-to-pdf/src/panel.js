@@ -47,7 +47,7 @@
   const aim = () => { if (root === root.top) input.focus({ preventScroll: true }); }; /* not in the example on the tool page */
   let host = null, veil = null, box = null, input = null, mode = 'a4', state = null, busy = false, turn = 0, odd = '', last = null, title = '', found = '';
   const site = () => (state && state.site) || P.here() || 'GPT', put = (...k) => { box.replaceChildren(...k.filter(Boolean)); };
-  const line = (p) => { const t = L.w[p.what] || p.what, both = p.page !== '' && p.copy !== '' && !/^(broken|photo|missing|source)$/.test(p.what); return h('small', {}, `${p.turn ? say('in', { a: p.turn }) + ': ' : ''}${t}${both ? `. ${L.page}: ${p.page} · ${L.copy}: ${p.copy}` : p.page !== '' ? `: ${p.page}` : ''}`); };
+  const line = (p) => { const page = p.page === '\u25a1' ? L.w.pics : p.page, t = L.w[p.what] || p.what, both = p.page !== '' && p.copy !== '' && !/^(broken|photo|missing|source)$/.test(p.what); return h('small', {}, `${p.turn ? say('in', { a: p.turn }) + ': ' : ''}${t}${both ? `. ${L.page}: ${page} · ${L.copy}: ${p.copy}` : page !== '' ? `: ${page}` : ''}`); };
   function draw() {
     const id = P.clean(input.value), ready = state && !busy, name = h('div', { class: 'n' }, h('b', {}, id || 'TASK_ID'), `_${site()}.pdf`, found && input.value === found && h('span', { class: 'f' }, L.found));
     const status = busy ? h('div', { class: 's', role: 'status' }, h('span', { class: 'spin' }), h('b', {}, last || L.wait), h('small', {}, L.stay)) : !state ? h('div', { class: 's bad', role: 'status' }, icon(I.warn, 20), h('b', {}, last || L.none), odd && h('small', {}, odd)) : state.ok

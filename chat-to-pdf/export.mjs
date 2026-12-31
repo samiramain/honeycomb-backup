@@ -71,7 +71,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     try {
       const r = await exportChat(browser, { ...j, out, long, html, lang, log: (t) => console.log('  ' + t) }), t = r.total; if (!r.same) bad++;
       console.log(`${r.same ? 'same ' : 'CHECK'} ${r.name}.pdf  ${[[t.messages, 'messages'], [t.words, 'words'], [t.pics, 'pictures'], [t.tables, 'tables'], [t.maths, 'formulas'], [t.code, 'code blocks'], [t.frames, 'small apps'], [r.pages, 'pages']].filter(([n]) => n).map((x) => x.join(' ')).join(', ')}`);
-      if (!r.same) { r.problems.slice(0, 8).forEach((p) => console.log(`  message ${p.turn || '-'}: ${WHAT[p.what] || p.what} | page: ${p.page} | copy: ${p.copy}`)); if (r.missing.length) console.log('  not in the PDF: ' + r.missing.slice(0, 12).join(', ')); if (r.added.length) console.log('  only in the PDF: ' + r.added.slice(0, 12).join(', ')); }
+      if (!r.same) { r.problems.slice(0, 8).forEach((p) => console.log(`  message ${p.turn || '-'}: ${WHAT[p.what] || p.what} | page: ${p.page === '\u25a1' ? 'a picture' : p.page} | copy: ${p.copy}`)); if (r.missing.length) console.log('  not in the PDF: ' + r.missing.slice(0, 12).join(', ')); if (r.added.length) console.log('  only in the PDF: ' + r.added.slice(0, 12).join(', ')); }
       if (/^TASK_ID_/.test(r.name)) console.log('  no task ID was given, and there is none in the chat: please rename the file');
     } catch (e) { bad++; console.log(`FAILED ${j.id || j.url}: ${e.message.split('\n')[0]}`); }
   }

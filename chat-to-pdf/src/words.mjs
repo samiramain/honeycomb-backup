@@ -20,12 +20,14 @@ const count = (list) => { const m = new Map(); for (const x of list) m.set(x, (m
 /* page: the words someone sees on the page. pdf: the words in the file. extra: what the page draws without it being text, like the
    numbers of a list; it may be there or not. The result is empty if the PDF has exactly the letters and digits of the page. A PDF doesn't
    always put them together to the same words: a long word stands on two lines, a list number right in front of a Chinese word. So the
-   letters decide, one by one, and the words only say where it is. */
+   letters decide, one by one, and the words only say where it is. Some fonts have a second shape for a digit; the file says which digit it is,
+   but this reader only sees an unknown sign. Each of those can stand for one letter, and moved() makes sure that it stands at the right place. */
 export function difference(page, pdf, extra = '') {
-  const a = plain(page).match(WORD) || [], b = plain(pdf).match(WORD) || [], free = count((plain(extra).match(WORD) || []).join('')), la = count(a.join('')), lb = count(b.join('')), gone = more(la, lb), new1 = more(count(more(lb, la)), free);
+  const a = plain(page).match(WORD) || [], b = plain(pdf).match(WORD) || [], free = count((plain(extra).match(WORD) || []).join('')), la = count(a.join('')), lb = count(b.join('')), less = more(la, lb), gone = less.length <= (pdf.match(/[\ue000-\uf8ff]/g) || []).length ? [] : less, new1 = more(count(more(lb, la)), free);
   if (!gone.length && !new1.length) return { missing: [], added: [] };
   const only = count((plain(extra).match(WORD) || [])), missing = more(count(a), count(b)); let added = more(count(more(count(b), count(a))), only);
-  /* Pieces that fit together to a missing word are no difference. */
-  const rest = added.slice(), left = missing.filter((w) => { let t = w; const used = []; for (let i = 0; i < rest.length && t; i++) if (rest[i] && t.startsWith(rest[i])) { t = t.slice(rest[i].length); used.push(i); i = -1; for (const u of used) if (rest[u] !== null) rest[u] = null; } return t; });
-  added = rest.filter((x) => x !== null); return left.length || added.length ? { missing: left, added } : { missing: gone, added: new1 };
+  /* Words that are only divided in another way are no difference: pieces on one side fit together to a word on the other. */
+  const join = (list, pieces) => (list.length * pieces.length > 4e6 ? list : list.filter((w) => { let t = w; const used = []; for (let i = 0; i < pieces.length && t; i++) if (pieces[i] && !used.includes(i) && t.startsWith(pieces[i])) { used.push(i); t = t.slice(pieces[i].length); i = -1; } if (!t) used.forEach((i) => { pieces[i] = ''; }); return t; }));
+  const rest = added.slice(), over = join(missing, rest); added = join(rest.filter(Boolean), over); const left = over.filter(Boolean);
+  return { missing: !gone.length ? [] : left.length ? left : gone, added: !new1.length ? [] : added.length ? added : new1 };
 }
