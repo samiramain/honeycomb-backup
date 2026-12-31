@@ -143,7 +143,7 @@
      bubble that came into the chat. So nothing is counted twice when a page redraws its messages, and nothing is missed when it
      doesn't mark them. */
   function watch(o) {
-    const turns = (o.turns || []).map((t) => ({ ...t, el: null, id: '' })), byEl = new WeakMap(), sends = [], fresh = new WeakMap(), waiting = new Map(), other = new Set(), extra = new WeakSet(), dropped = new Set(), files = new Set(), firsts = new Map(); let over = false, rolled = 0, was = '', tried = null, typed = 0, moved = 0, last = 0, queued = 0, pass = 0, told = 0, lost = 0, order = 0;
+    const turns = (o.turns || []).map((t) => ({ ...t, el: null, id: '' })), byEl = new WeakMap(), sends = [], fresh = new WeakMap(), waiting = new Map(), other = new Set(), extra = new WeakMap(), dropped = new Set(), files = new Set(), firsts = new Map(); let over = false, rolled = 0, was = '', tried = null, typed = 0, moved = 0, last = 0, queued = 0, pass = 0, told = 0, lost = 0, order = 0;
     const tell = (what, more) => { try { o.on(what, more); } catch (e) { /* the window is gone */ } };
     /* Whatever stood there before the start isn't a turn of this run. */
     if (!turns.length) for (const e of own()) other.add(e);
@@ -167,7 +167,7 @@
     /* When each text came in for the first time, for the second time, and so on. A page that draws everything anew doesn't change that. The answer:
        a name for each of these bubbles that also stays the same. */
     const note = (list) => { const many = new Map(); return list.map((e) => { const w = key(said(e)), n = (many.get(w) || 0) + 1, l = firsts.get(w) || []; many.set(w, n); if (n > l.length) { l.push(born(e)); firsts.set(w, l); } return `${w}#${n}`; }); };
-    const beside = (e) => { extra.add(e); files.add(key(said(e))); };
+    const beside = (e) => { const w = key(said(e)); extra.set(e, w); files.add(w); }, isFile = (e) => extra.has(e) && extra.get(e) === key(said(e)); /* words can also come into a bubble later */
     /* What left the message box. sure: right after Enter or a click on Send. Otherwise it was probably just deleted, and that alone proves nothing. */
     const left = (t, sure) => { sends.push({ text: t, at: now(), from: sure ? tried.at - 30 : now() - 400, sure, used: false }); if (sends.length > 30) sends.shift(); soon(); };
     function listen() {
@@ -201,7 +201,7 @@
       queued = 0; last = now(); if (over) return; view(); listen();
       /* The colours can change (light, dark), and the width. The last known bubble tells how one's own messages look now. */
       if (look && look.paint) { const t = [...turns].reverse().find((x) => x.el && x.el.isConnected && x.el.tagName === look.tag && paint(x.el)); if (t) { const p = paint(t.el), c = column(), r = t.el.getBoundingClientRect(); if (p !== look.paint) look.paint = p; if (c && r.width && Math.abs(c.r - r.right - look.inset) > 3) look.inset = c.r - r.right; } }
-      const raw = own().filter((e) => !other.has(e)), list = raw.filter((e) => !extra.has(e)), hit = new Array(list.length).fill(null);
+      const raw = own().filter((e) => !other.has(e)), list = raw.filter((e) => !isFile(e)), hit = new Array(list.length).fill(null);
       /* The same bubble, or the same number that the page gave it. */
       list.forEach((e, i) => { const id = idOf(e); hit[i] = byEl.get(e) || id && turns.find((t) => t.id === id && (!t.el || !t.el.isConnected || t.el === e)) || null; });
       /* A page may draw a message anew, or give it another number when it has arrived. It's still the same one if it stands in the same place with the same words. */
@@ -220,7 +220,7 @@
       const whose = new Map(); facts.forEach((x, i) => { if (x && (!whose.has(x) || born(list[i]) < born(list[whose.get(x)]))) whose.set(x, i); });
       list.forEach((e, i) => {
         if (hit[i]) return; const q = facts[i] && !facts[i].used ? facts[i] : proof(e), copy = !!q && whose.has(q) && whose.get(q) !== i, s = copy ? null : q, sure = s && s.sure; if (!waiting.has(names[i])) waiting.set(names[i], now()); const ms = now() - waiting.get(names[i]), along = (t) => firsts.get(key(said(e))).some((x) => x > (t.from === undefined ? t.came : t.from) - 60 && x < t.came + 400), same = (t) => like(said(e), t.text) || part(e, t.text);
-        if (!s && files.has(key(said(e)))) { extra.add(e); return; }
+        if (!s && files.has(key(said(e)))) { beside(e); return; }
         /* Files of a message can have bubbles of their own, one for all of them or one for each. They came in together with the words: between the moment
            these were sent and the one they stood there. */
         const by = !sure && [beyond(e, -1), beyond(e, 1)].find((t) => t && !same(t) && along(t)); if (by) { if (ms > (by.n ? 600 : 300)) beside(e); else soon(200); return; }
@@ -236,7 +236,7 @@
         const ms = now() - s.at; if (s.used || ms < (look ? 900 : 350)) { if (!s.used) soon(300); continue; } if (ms > 2e4) { s.used = true; continue; }
         const b = box(); if (b && !s.chip && typed < s.at && like(text(b), s.text)) { s.used = true; continue; } /* the page put it back into the box: not sent */
         if (s.chip && (known().length || look && look.paint) || !key(s.text) || !s.sure && (turns.length || key(s.text).length < 12 || sends.some((x) => x.sure && !x.chip))) continue; const marked = S && S.mine && marks && known().length > 0; if (marked && ms < 5000) { soon(600); continue; }
-        const e = place(s.text, s.from); if (!e || s.chip && !rightish(e)) { soon(700); continue; } if (s.came === undefined) s.came = born(e); const el = bubble(e, s.text) || e; if (turns.some((t) => t.el && (t.el === el || t.el.contains(el))) || extra.has(el)) { s.used = true; continue; }
+        const e = place(s.text, s.from); if (!e || s.chip && !rightish(e)) { soon(700); continue; } if (s.came === undefined) s.came = born(e); const el = bubble(e, s.text) || e; if (turns.some((t) => t.el && (t.el === el || t.el.contains(el))) || isFile(el)) { s.used = true; continue; }
         /* It doesn't look like the others? Then it could be a quote, so the real one gets a few seconds more. */
         if (look && look.paint && ms < 4000 && !alike(true).includes(el)) { soon(500); continue; } if (marked) marks = false; add({ text: said(el), proof: s, el: marked ? null : el, how: 'box' });
       }
