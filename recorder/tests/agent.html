@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Made-up agent</title>
+<!-- A made-up agent for the tests, in three skins: gemini and dots carry the markers of the real pages, muse carries none.
+     What it should do comes from window.CASE = { skin, quirks: [...] } (set by the test before the page runs).
+     window.TRUTH holds the messages that really were sent. Every quirk is something real chat pages do. -->
+<style>
+  * { box-sizing: border-box; } html, body { height: 100%; } body { margin: 0; font: 16px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; color: #1f1f1f; background: #fbfbfb; display: grid; grid-template-columns: 236px 1fr; overflow: hidden; } body.dark { background: #131314; color: #eee; }
+  .side { background: #f1f3f5; padding: 16px; font-size: 14px; } .dark .side { background: #1e1f20; } .side a { display: block; padding: 8px 10px; border-radius: 10px; color: inherit; text-decoration: none; } .side a[aria-current] { background: #dfe7f5; font-weight: 600; } .dark .side a[aria-current] { background: #333; }
+  .stage { display: flex; flex-direction: column; min-width: 0; min-height: 0; } .scroll { flex: 1; overflow: auto; padding: 26px 0 10px; } .col { width: min(720px, calc(100% - 40px)); margin: 0 auto; }
+  .r { display: flex; margin: 0 0 10px; } .r.u { justify-content: flex-end; } .b { max-width: 82%; padding: 10px 16px; border-radius: 20px; background: #ececec; white-space: pre-wrap; overflow-wrap: anywhere; } .dark .b { background: #2a2b2d; } .r.u .b { background: #cfe3ff; } .dark .r.u .b { background: #1b4a8a; } .r.u .b.dot { background: #0aa5ff; color: #fff; }
+  .cut { max-height: 96px; overflow: hidden; } .grow { flex: 1; min-width: 0; } .flat { margin: 0; } .flatbox { display: contents; } .try { border-radius: 20px; padding: 10px 16px; border: 0; background: #dde; }
+  .nobubble .r.u .b { background: none; padding: 0; border-radius: 0; } .left .r.u { justify-content: flex-start; } .left .r.u .b { background: #ececec; } .t { color: #888; font-size: 13px; } .chips { display: flex; gap: 8px; margin: 4px 0 12px; } .chips button { border: 1px solid #bbb; border-radius: 99px; padding: 6px 14px; background: #fff; font: inherit; } blockquote { margin: 6px 0; padding-left: 10px; border-left: 3px solid #bbb; }
+  .bar { width: min(740px, calc(100% - 24px)); margin: 8px auto 20px; background: #fff; border-radius: 26px; box-shadow: 0 2px 12px #0002; display: flex; align-items: flex-end; padding: 8px 10px; gap: 6px; } .dark .bar { background: #1e1f20; } .ed { flex: 1; min-height: 38px; max-height: 170px; overflow: auto; padding: 7px 10px; outline: 0; white-space: pre-wrap; } .ed p { margin: 0; } textarea.ed { border: 0; resize: none; font: inherit; background: none; color: inherit; } .bar button { width: 38px; height: 38px; border: 0; border-radius: 50%; background: #e8eaed; font-size: 16px; } .bar .go { background: #1a73e8; color: #fff; } .files { display: flex; gap: 6px; } .file { padding: 5px 10px; border-radius: 10px; background: #eef; font-size: 13px; }
+</style>
+</head>
+<body>
+<script>
+(() => {
+  const C = window.CASE || { skin: 'muse', quirks: [] }, Q = new Set(C.quirks), G = C.skin === 'gemini', D = C.skin === 'dots', wait = (ms) => new Promise((k) => setTimeout(k, ms)), T = (window.TRUTH = []); let id = 0, busy = 0;
+  const h = (tag, a, ...k) => { const e = document.createElement(tag); for (const n in a || {}) if (a[n] != null && a[n] !== false) e.setAttribute(n, a[n] === true ? '' : a[n]); e.append(...k.filter((x) => x != null)); return e; };
+  if (Q.has('dark')) document.body.classList.add('dark'); for (const q of ['nobubble', 'left']) if (Q.has(q)) document.body.classList.add(q);
+  const title = h('a', { href: '#' }, 'Older chat'), side = h('nav', { class: 'side' }, h('b', {}, C.skin), h('a', { href: '#' }, 'New chat'), h('a', { href: G ? '/agent' : '#', 'aria-current': 'page' }, 'Agent'), title), list = G ? h('div', { 'data-testid': 'vega-turn-list', role: 'log', class: 'col' }) : D ? h('div', { class: 'message-list col' }) : h('div', { class: 'col xq1' }), scroll = h('div', { class: 'scroll' }, list);
+  const ed = Q.has('textarea') ? h('textarea', { class: 'ed', rows: 1, placeholder: 'Message' }) : h('div', { class: 'ed' + (D ? ' ProseMirror' : ''), contenteditable: 'true', role: 'textbox', 'aria-label': G ? 'Enter a prompt' : 'Message', 'data-test-id': G ? 'prompt-input' : null, translate: 'no' }), files = h('div', { class: 'files' });
+  const plus = h('button', { type: 'button', 'aria-label': 'Attach files' }, '+'), go = h('button', { type: Q.has('nolabel') ? 'button' : 'submit', class: 'go', 'aria-label': Q.has('nolabel') ? null : 'Send', 'data-test-id': G ? 'send-button' : null }, '\u2191'), stop = h('button', { type: 'button', 'aria-label': 'Stop', 'data-test-id': G ? 'stop-button' : null, hidden: true }, '\u25a0'), mic = h('button', { type: 'button', 'aria-label': 'Voice' }, '\u{1F399}');
+  const bar = h('form', { class: 'bar', 'data-dot-composer': D ? 'true' : null }, plus, h('div', { class: 'grow' }, files, ed), go, stop, mic), stage = h('main', { class: 'stage' + (D ? ' messaging-root' : '') }, scroll, bar); document.body.append(side, stage);
+  const words = () => ('value' in ed ? ed.value : ed.innerText).replace(/\u200b/g, '').replace(/\n{3,}/g, '\n\n').trim(), clear = () => { if ('value' in ed) ed.value = ''; else ed.replaceChildren(); size(); }, size = () => { const t = words() || files.children.length; if (!busy || Q.has('queue')) { go.hidden = !t && !G; mic.hidden = !!t; } };
+  const down = () => { scroll.scrollTop = 1e9; }, stamp = () => (Q.has('time') ? h('span', { class: 't' }, ' 9:41') : null);
+  /* One row. me: yours. */
+  function row(me, text, o = {}) {
+    const n = o.id || (me ? 'local-' : 'a-') + ++id, cut = me && Q.has('trunc') && text.length > 220 ? text.slice(0, 200) + '\u2026' : text, more = cut === text ? null : h('button', { type: 'button' }, 'Show more'), body = o.body || cut; let r;
+    if (G) r = me ? h('div', { 'data-test-id': 'user-query', 'data-turn-id': n, class: 'r u' }, h('div', { 'data-testid': 'vega-user-bubble', class: 'b' }, h('div', { 'data-vega-bubble-id': n + ':user' }, h('div', { 'data-testid': 'user-prompt-bubble' }, h('span', {}, body)), more))) : h('div', { 'data-testid': 'vega-agent-bubble', class: 'r' }, h('div', { class: 'b' }, h('p', { class: 'flat' }, body)));
+    else if (D) r = h('article', { class: `message-row r ${me ? 'self u' : 'assistant'}${o.pending ? ' pending' : ''}`, 'data-message-id': n }, h('div', { class: 'message-bubble-wrap flatbox' }, h('div', { class: 'message-bubble b' + (me ? ' dot' : '') }, h('div', { class: 'message-text' }, body), more, stamp())));
+    else r = h('div', { class: 'xa1 r' + (me ? ' u' : '') }, h('div', { class: 'xb2 ' + (me ? 'xm9 b' : 'xo3 b') }, h('div', { class: 'xt4', dir: 'auto' }, h('span', {}, body)), more, stamp()));
+    if (me && Q.has('fold') && text.length > 220) { const b = r.querySelector('.b'), x = h('button', { type: 'button', 'aria-label': 'Expand' }, '\u2304'); b.classList.add('fold'); const t = b.firstElementChild; t.classList.add('cut'); x.onclick = () => t.classList.toggle('cut'); b.append(x); }
+    r.dataset.me = me ? '1' : ''; return r;
+  }
+  const put = (r) => { list.append(r); down(); return r; };
+  async function answer(text) {
+    busy++; if (!Q.has('queue')) go.hidden = true; stop.hidden = false; mic.hidden = true; await wait(C.think || 250); const typing = put(G ? h('div', { 'data-testid': 'vega-typing-bubble', class: 'r' }, h('div', { class: 'b' }, '\u2026')) : D ? h('div', { class: 'typing-indicator r', 'data-visible': 'true', role: 'status' }, h('div', { class: 'b' }, '\u2026')) : h('div', { class: 'xa1 r' }, h('div', { class: 'xb2 xo3 b' }, '\u2026'))); await wait(C.think || 250); typing.remove();
+    const say = (Q.has('quote') ? '' : 'All right. ') + 'I looked at your calendar and wrote a draft for you. It is not sent yet. Tell me if the time or the place should change, and I will do it.', r = put(row(false, '')), p = r.querySelector('p, .message-text, .xt4 span'); if (Q.has('quote')) p.parentElement.prepend(h('blockquote', {}, text));
+    for (let i = 0; i < say.length; i += 8) { p.textContent = say.slice(0, i + 8); down(); if (Q.has('rerender')) redraw(); await wait(C.pace || 12); } if (Q.has('chips')) { const c = h('div', { class: 'chips' }, ...['Yes, please', 'Change the time'].map((t) => { const b = h('button', { type: 'button' }, t); b.onclick = () => { c.remove(); send(t, true); }; return b; })); put(c); }
+    busy--; if (!busy) { stop.hidden = true; } size();
+  }
+  /* The page draws all its messages anew. */
+  function redraw() { [...list.children].forEach((r) => { if (r.dataset.me === '1') { const c = r.cloneNode(true); r.replaceWith(c); } }); }
+  async function send(text, chip) {
+    const f = [...files.children].map((x) => x.textContent); if (!text && !f.length) return; if (busy && !Q.has('queue')) return; const sent = chip ? text : words(); if (!chip) { clear(); files.replaceChildren(); size(); }
+    if (Q.has('fail') && !window.FAILED) { window.FAILED = true; await wait(700); if ('value' in ed) ed.value = sent; else ed.textContent = sent; size(); return; } T.push(sent); if (T.length === 1 && Q.has('title')) title.textContent = sent.slice(0, 90);
+    if (Q.has('late')) await wait(2600); const n = `local-${++id}`; let r = null; const bubbles = () => { if (f.length && Q.has('filebubble')) put(h('div', { class: 'xa1 r u', 'data-me': '1' }, h('div', { class: 'xb2 xm9 b' }, f.join(', ')))); if (text || !Q.has('filebubble')) { r = row(true, text || f.join(', '), { id: n, pending: Q.has('rekey') }); if (f.length && !Q.has('filebubble')) r.querySelector('.b').prepend(h('div', { class: 'file' }, f.join(', '))); put(r); } }; bubbles();
+    if (r && (Q.has('rekey') || Q.has('double'))) setTimeout(() => { const s = row(true, text, { id: `server-${++id}` }); if (Q.has('double')) { r.after(s); setTimeout(() => r.remove(), 900); } else r.replaceWith(s); }, 600);
+    if (Q.has('silent')) return; await answer(text);
+  }
+  bar.addEventListener('submit', (e) => { e.preventDefault(); send(words()); }); go.addEventListener('click', (e) => { if (go.type === 'button') { e.preventDefault(); send(words()); } }); if (Q.has('press')) go.addEventListener('pointerdown', () => send(words()));
+  ed.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(words()); } }); ed.addEventListener('input', size); plus.addEventListener('click', () => { files.append(h('span', { class: 'file' }, `report-${files.children.length + 1}.pdf`)); size(); });
+  ed.addEventListener('paste', (e) => { e.preventDefault(); const t = e.clipboardData.getData('text/plain'); if ('value' in ed) { ed.setRangeText(t, ed.selectionStart, ed.selectionEnd, 'end'); } else if (C.lines === 'p') { ed.replaceChildren(...t.split('\n').map((l) => h('p', {}, l || h('br')))); } else document.execCommand('insertText', false, t); size(); });
+  if (D && !Q.has('textarea')) C.lines = 'p';
+  /* A list that only keeps what is near the window, like ChatGPT's. */
+  if (Q.has('virtual')) { const kept = []; scroll.addEventListener('scroll', () => { const v = scroll.getBoundingClientRect(); for (const r of [...list.children]) { const b = r.getBoundingClientRect(); if (r.dataset.gap) { if (b.bottom > v.top - 60 && b.top < v.bottom + 60) { r.replaceWith(kept[+r.dataset.gap - 1].cloneNode(true)); } } else if (b.bottom < v.top - 60 || b.top > v.bottom + 60) { const g = h('div', { 'data-gap': kept.push(r.cloneNode(true)) }); g.style.height = `${b.height}px`; g.style.marginBottom = '10px'; r.replaceWith(g); } } }); }
+  const keep = () => { if (Q.has('keep')) sessionStorage.setItem('chat', JSON.stringify([...list.children].filter((r) => r.dataset.me !== undefined && !r.querySelector('[role="status"]')).map((r) => [r.dataset.me === '1', (r.querySelector('.message-text, [data-testid="user-prompt-bubble"], .xt4, p') || r).textContent]))); }; if (Q.has('keep')) { setInterval(keep, 150); const old = JSON.parse(sessionStorage.getItem('chat') || '[]').slice(2); if (old.length) setTimeout(() => old.forEach(([me, t]) => put(row(me, t))), 500); }
+  put(row(false, 'Hi! I\u2019m a made-up agent. I can spot ways to help before you ask.')); put(row(false, 'Want to give me a name?'));
+  if (Q.has('right')) put(h('div', { class: 'r u' }, h('button', { type: 'button', class: 'try' }, 'Try: plan my week')));
+  if (Q.has('old')) { put(row(true, 'pizza with nutella?')); put(row(false, 'Absolutely. Bake the crust first.')); }
+  if (Q.has('oldtop')) { for (let i = 0; i < 24; i++) put(row(false, `Good morning! Here is number ${i + 1} of the things on your list for today, with the place and the time.`)); let got = false; scroll.addEventListener('scroll', async () => { if (scroll.scrollTop < 20 && !got) { got = true; await wait(350); const before = scroll.scrollHeight; list.prepend(row(true, 'an older question of mine'), row(false, 'And an older answer.')); scroll.scrollTop += scroll.scrollHeight - before; } }); }
+  size(); down(); window.agent = { send, redraw, row, put, list, scroll, ed, dark: () => document.body.classList.toggle('dark') };
+})();
+</script>
+</body>
+</html>
