@@ -215,9 +215,11 @@
       const names = note(list);
       /* The message right beside a bubble in one direction: a counted one, or one that is just being counted. Its files and a second copy of it, as some
          pages show it for a moment, may stand between the two, but nothing else may be said there. */
-      const beyond = (e, d) => { let p = e; for (let k = raw.indexOf(e) + d; k >= 0 && k < raw.length && next(raw[k], p); p = raw[k], k += d) { const i = list.indexOf(raw[k]); if (i >= 0 && hit[i]) return hit[i]; if (i >= 0 && facts[i] && facts[i].sure && !facts[i].used) return facts[i]; } return null; };
+      const beyond = (e, d) => { let p = e; for (let k = raw.indexOf(e) + d; k >= 0 && k < raw.length && next(raw[k], p); p = raw[k], k += d) { const i = list.indexOf(raw[k]); if (i >= 0 && hit[i]) return hit[i]; if (i >= 0 && facts[i] && facts[i].sure && !facts[i].used && whose.get(facts[i]) === i) return facts[i]; } return null; };
+      /* The same words sent twice in a row: of several bubbles, the one that came in first after they were sent is theirs. The others are copies. */
+      const whose = new Map(); facts.forEach((x, i) => { if (x && (!whose.has(x) || born(list[i]) < born(list[whose.get(x)]))) whose.set(x, i); });
       list.forEach((e, i) => {
-        if (hit[i]) return; const s = facts[i] && !facts[i].used ? facts[i] : proof(e), sure = s && s.sure; if (!waiting.has(names[i])) waiting.set(names[i], now()); const ms = now() - waiting.get(names[i]), along = (t) => firsts.get(key(said(e))).some((x) => x > (t.from === undefined ? t.came : t.from) - 60 && x < t.came + 400), same = (t) => like(said(e), t.text) || part(e, t.text);
+        if (hit[i]) return; const q = facts[i] && !facts[i].used ? facts[i] : proof(e), copy = !!q && whose.has(q) && whose.get(q) !== i, s = copy ? null : q, sure = s && s.sure; if (!waiting.has(names[i])) waiting.set(names[i], now()); const ms = now() - waiting.get(names[i]), along = (t) => firsts.get(key(said(e))).some((x) => x > (t.from === undefined ? t.came : t.from) - 60 && x < t.came + 400), same = (t) => like(said(e), t.text) || part(e, t.text);
         if (!s && files.has(key(said(e)))) { extra.add(e); return; }
         /* Files of a message can have bubbles of their own, one for all of them or one for each. They came in together with the words: between the moment
            these were sent and the one they stood there. */
@@ -225,7 +227,7 @@
         if (!sure && dropped.has(key(said(e)))) { other.add(e); return; } /* taken out by hand, and drawn anew by the page */
         if (i < end) { /* above a known one: it was there before, or it just loaded */ if (ms > 2500) { other.add(e); tell('older', clean(said(e)).trim().slice(0, 140)); } return; }
         /* Pages show a message twice for a moment, while it's on its way. Unless it was really sent again, that one waits until the first is gone. */
-        const twin = turns[turns.length - 1], doubled = !sure && twin && same(twin) && (!twin.el || !twin.el.isConnected || next(e, twin.el)); if (stop && !doubled) return; const later = !doubled && facts.some((x, k) => k > i && x && x.sure && !x.used && x !== s);
+        const twin = turns[turns.length - 1], doubled = !sure && (copy || twin && same(twin) && (!twin.el || !twin.el.isConnected || next(e, twin.el))); if (stop && !doubled) return; const later = !doubled && facts.some((x, k) => k > i && x && x.sure && !x.used && x !== s);
         if (ms >= (sure || later ? 250 : doubled ? 6000 : s ? 700 : 1300)) { const w = said(e); hit[i] = add({ text: key(w) ? w : '', proof: s, el: e, how: 'seen' }); } else { soon(sure || later ? 130 : 420); if (!doubled) stop = true; }
       });
       list.forEach((e, i) => { if (hit[i]) waiting.delete(names[i]); }); for (const n of [...waiting.keys()]) if (!names.includes(n)) waiting.delete(n);
