@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Pace for a 10 km run</title>
+<!-- A made-up chat, built like a real share page of Gemini: the same marks, other content. -->
+<style>
+  * { box-sizing: border-box; } html, body { height: 100%; } body { margin: 0; overflow: hidden; background: #faf9f9; color: #1f1f1f; font: 16px/24px "Google Sans Text", system-ui, -apple-system, "Segoe UI", Inter, Roboto, Arial, sans-serif; } button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; } h1, h2, h3, p { font-weight: inherit; }
+  header.bar { position: fixed; top: 0; left: 0; right: 0; z-index: 3; display: flex; justify-content: space-between; align-items: center; height: 54px; padding: 0 16px; background: #faf9f9; } header.bar b { font-size: 17px; font-weight: 560; } .in { padding: 7px 16px; border-radius: 99px; background: #a8c7fa; font-size: 14px; }
+  .port { position: absolute; inset: 54px 0 76px; overflow-y: scroll; } article { max-width: 640px; margin: 0 auto; padding: 16px 22px 40px; } .head h1 { margin: 0; font-size: 24px; line-height: 30px; } .head a { color: #0b57d0; font-size: 14px; } .row { display: flex; align-items: center; gap: 8px; margin: 8px 0; } .row button { width: 32px; height: 32px; border-radius: 99px; color: #666; } .meta { color: #747775; font-size: 13px; line-height: 18px; }
+  .turn { display: flex; flex-direction: column; margin-top: 26px; } .q { align-self: flex-end; max-width: 82%; } .bub { position: relative; padding: 16px 24px; border-radius: 28px; background: #f0eeee; } .txt { overflow: hidden; } .txt.shut { max-height: 96px; -webkit-mask-image: linear-gradient(#000 60%, #0000); mask-image: linear-gradient(#000 60%, #0000); } .txt p { margin: 0; } .more { position: absolute; right: 18px; bottom: 10px; width: 32px; height: 24px; border-radius: 99px; background: #fff; line-height: 20px; } .qa { height: 32px; opacity: 0; }
+  .a { margin-top: 18px; } .a p { margin: 0 0 16px; } .a h2 { margin: 26px 0 10px; font-size: 21px; line-height: 27px; } .a ul { margin: 0 0 16px; padding-left: 26px; } math { font-size: 21px; } .m { margin: 6px 0 22px; text-align: center; }
+  .code { position: relative; margin: 8px -14px 24px; border-radius: 26px; background: #131314; color: #e8e8e8; overflow: clip; } .code .h { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; padding: 14px 24px 0; font-size: 14px; font-weight: 560; } .code .h button { width: 32px; height: 32px; } .code .x { overflow-x: auto; } pre { margin: 0; padding: 12px 24px 24px; font: 14px/21px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; } .k { color: #8ab4f8; } .s { color: #81c995; } .f { color: #fdd663; } .c { color: #9aa0a6; }
+  .t { margin-bottom: 20px; overflow-x: auto; -webkit-mask-image: linear-gradient(90deg, #000 88%, #0000); mask-image: linear-gradient(90deg, #000 88%, #0000); } table { border-collapse: collapse; white-space: nowrap; font-size: 14.5px; } th { text-align: left; font-weight: 600; } th, td { padding: 10px 22px 10px 0; border-bottom: 1px solid #dedcdc; } .chip { display: inline-block; padding: 1px 10px; border-radius: 99px; background: #ecebeb; color: #5f6368; font-size: 12.5px; line-height: 19px; }
+  .acts { display: flex; gap: 4px; } .acts button { width: 32px; height: 32px; color: #747775; } footer { position: fixed; left: 0; right: 0; bottom: 0; height: 76px; padding: 14px 16px; background: #faf9f9; text-align: center; color: #747775; font-size: 12.5px; line-height: 20px; } footer a { margin: 0 8px; }
+</style>
+</head>
+<body>
+<header class="bar"><b>Assistant</b><button type="button" class="in">Sign in</button></header>
+<div class="port" data-chat-scrollport="">
+  <article aria-label="Conversation">
+    <header class="head"><h1>Pace for a 10 km run</h1><div class="row"><a href="https://share.example/6f1c2d9ab304">https://share.example/6f1c2d9ab304</a><button type="button" aria-label="Copy public link">@i_copy@</button><button type="button" aria-label="Report legal issue">@i_flag@</button></div><div class="meta">Created with <strong>Fast</strong> December 30, 2026 at 09:12 AM • Published December 30, 2026 at 09:20 AM</div></header>
+    <div class="turn" id="t1">
+      <section class="q" data-test-id="user-query" aria-label="You"><div class="bub" data-testid="user-prompt-bubble"><div class="txt shut" data-testid="user-prompt-content"><p>I have been running three times a week since September, always the same round through the park. In spring I want to run my first 10 km race and finish in under 55 minutes. My watch only shows the total time and the distance, not the pace. Please explain how I work out the pace, give me a small program that does it for me, and show me what the clock has to say after every kilometre so that I arrive in time.</p></div><button type="button" class="more" aria-expanded="false" aria-label="Expand">@i_down@</button></div><div class="qa" data-testid="user-turn-actions"><button type="button" aria-label="Copy prompt">@i_copy@</button></div></section>
+      <section class="a" data-test-id="model-response" aria-label="Answer"><div>
+        <p>You need an average of <strong>5:30 minutes per kilometre</strong> to finish in 55 minutes.</p>
+        <h2>How to work it out</h2>
+        <p>Divide the time by the distance:</p>
+        <div class="m"><math display="block"><mrow><mtext>pace</mtext><mo>=</mo><mfrac><mtext>time</mtext><mtext>distance</mtext></mfrac><mo>=</mo><mfrac><mrow><mn>55</mn><mspace width=".2em"/><mtext>min</mtext></mrow><mrow><mn>10</mn><mspace width=".2em"/><mtext>km</mtext></mrow></mfrac><mo>=</mo><mn>5.5</mn><mspace width=".2em"/><mtext>min/km</mtext></mrow></math></div>
+        <p>Half a minute is 30 seconds, so 5.5 minutes are 5:30. <button type="button" class="chip" aria-haspopup="dialog">running-basics.example +2</button></p>
+        <h2>A small program</h2>
+        <div class="code" data-testid="code-block"><div class="h"><span>Python</span><div><button type="button" aria-label="Copy code">@i_copy@</button></div></div><div class="x"><pre><code><span class="k">def</span> <span class="f">pace</span>(minutes, km):
+    <span class="s">"""Average pace in minutes and seconds per kilometre."""</span>
+    seconds = round(minutes * <span class="k">60</span> / km)
+    <span class="k">return</span> <span class="s">f"{seconds // 60}:{seconds % 60:02d} min/km"</span>
+
+print(pace(<span class="k">55</span>, <span class="k">10</span>))   <span class="c"># 5:30 min/km</span></code></pre></div></div>
+        <h2>What the clock has to say</h2>
+        <div class="t"><table><thead><tr><th>Kilometre</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th></tr></thead><tbody><tr><td>Clock</td><td>5:30</td><td>11:00</td><td>16:30</td><td>22:00</td><td>27:30</td><td>33:00</td><td>38:30</td><td>44:00</td><td>49:30</td><td><strong>55:00</strong></td></tr></tbody></table></div>
+        <ul><li>Start slower than you feel like. The first two kilometres always feel too easy.</li><li>If you are a little behind at kilometre 7, that is fine. Most people speed up at the end.</li></ul>
+      </div><div class="acts" data-testid="chat-response-action-bar" role="toolbar" aria-label="Response actions"><button type="button" aria-label="Copy response">@i_copy@</button><button type="button" aria-label="More">@i_more@</button></div></section>
+    </div>
+    <div class="turn" id="t2">
+      <section class="q" data-test-id="user-query" aria-label="You"><div class="bub" data-testid="user-prompt-bubble"><div class="txt" data-testid="user-prompt-content"><p>And for 50 minutes?</p></div></div><div class="qa" data-testid="user-turn-actions"><button type="button" aria-label="Copy prompt">@i_copy@</button></div></section>
+      <section class="a" data-test-id="model-response" aria-label="Answer"><div><p>Then every kilometre takes <strong>5:00 minutes</strong>. That is 30 seconds faster per kilometre than for 55 minutes.</p></div><div class="acts" data-testid="chat-response-action-bar" role="toolbar" aria-label="Response actions"><button type="button" aria-label="Copy response">@i_copy@</button></div></section>
+    </div>
+  </article>
+</div>
+<footer>The assistant may display inaccurate info, so double-check its responses.<br><a>Privacy</a><a>Terms</a></footer>
+<script>document.querySelectorAll('.more').forEach((b) => b.addEventListener('click', () => { const t = b.previousElementSibling, shut = t.classList.toggle('shut'); b.setAttribute('aria-expanded', String(!shut)); b.style.transform = shut ? '' : 'rotate(180deg)'; }));</script>
+</body>
+</html>

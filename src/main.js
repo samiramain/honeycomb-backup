@@ -22,6 +22,7 @@
         <button type="button" class="btn pri top-help" data-spot title="${HC.te('selfHelpTip')}">${I('sparkle', 18)} ${HC.te('selfHelp')}</button>
         ${HC.toWarRoom('top-wr')}
         ${HC.toSplitter('top-vs')}
+        ${HC.toPdf('top-pdf')}
         <div class="seg" role="group" aria-label="${HC.te('language')}">${HC.LANGS.map(([l, b, n]) => `<button type="button" data-lang="${l}" lang="${l}" title="${n}" aria-label="${n}" aria-pressed="${l === HC.lang}">${b}</button>`).join('')}</div>
         <div class="lang-m"><select aria-label="${HC.te('language')}">${HC.LANGS.map(([l, b]) => `<option value="${l}"${l === HC.lang ? ' selected' : ''}>${b}</option>`).join('')}</select>${I('chev', 14)}</div>
         <button type="button" class="ib" id="theme">${cls(I('moon', 20), 'i-moon')}${cls(I('sun', 20), 'i-sun')}</button>
@@ -54,7 +55,7 @@
       if (e.target === sheet || e.target.closest('[data-x], [data-tour], a[href^="#"]')) sheet.close();
     }); }
     sheet.setAttribute('aria-label', HC.t('menu'));
-    sheet.innerHTML = `<header role="presentation"><b>${HC.te('menu')}</b><button type="button" class="ib" data-x aria-label="${HC.te('close')}">${I('x', 20)}</button></header><nav aria-label="${HC.te('hubSections')}">${HC.toWarRoom('nav-v', true)}${HC.toSplitter('nav-v', true)}${tree(true)}</nav>`;
+    sheet.innerHTML = `<header role="presentation"><b>${HC.te('menu')}</b><button type="button" class="ib" data-x aria-label="${HC.te('close')}">${I('x', 20)}</button></header><nav aria-label="${HC.te('hubSections')}">${HC.toWarRoom('nav-v', true)}${HC.toSplitter('nav-v', true)}${HC.toPdf('nav-v', true)}${tree(true)}</nav>`;
     mark(sheet, at.id); sheet.showModal();
     const c = HC.$('[aria-current="page"]', sheet); if (c) c.scrollIntoView({ block: 'nearest' });
   };
@@ -100,7 +101,7 @@
     Object.assign(at, r, { hash: (root.location.hash || '').replace(/^#\/?/, '') });
     const rail = $('.rail'); mark(rail, r.id);
     if (sec.id === 'onboarding') { if (!HC.isNew()) { HC.$$('.nav-s.new, .tabs .new', app).forEach((x) => x.classList.remove('new')); const em = HC.$('.nav-h em', rail); if (em) em.remove(); } const n = HC.$(`[data-page="${r.id}"]`, rail); if (n && S.pos['read:' + r.id]) n.classList.add('seen'); }
-    const v = $('.top-vs'), inIt = r.id === 'splitter'; v.classList.toggle('glow', !inIt); if (inIt) v.setAttribute('aria-current', 'page'); else v.removeAttribute('aria-current'); /* there, it rests */
+    for (const [s, id] of [['.top-vs', 'splitter'], ['.top-pdf', 'chat-pdf']]) { const v = $(s), inIt = r.id === id; v.classList.toggle('glow', !inIt); if (inIt) v.setAttribute('aria-current', 'page'); else v.removeAttribute('aria-current'); } /* there, it rests */
     HC.$$('.tabs [data-tab]').forEach((t) => t.setAttribute('aria-current', String(t.getAttribute('data-tab') === (/^(home|onboarding|troubleshooting)$/.test(sec.id) ? sec.id : 'menu'))));
     const chips = $('.chips'); chips.hidden = sec.pages.length < 2;
     chips.innerHTML = sec.pages.length < 2 ? '' : sec.pages.map((id) => `<a href="#${id}"${id === r.id ? ' aria-current="page"' : ''}>${esc(HC.navName(id))}</a>`).join('');

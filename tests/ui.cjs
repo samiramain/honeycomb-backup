@@ -457,7 +457,7 @@ check('no feedback option left: no button, no form and no question on any page, 
   for (const l of LANGS) {
     const p = await visit('feedback', { lang: l, still: true }); await on(p, 'help'); assert.equal(await hash(p), 'help');
     await p.evaluate(() => { window.tried = []; const f = window.fetch; window.fetch = (...a) => { window.tried.push(String(a[0])); return f(...a); }; navigator.sendBeacon = (u) => { window.tried.push(String(u)); return true; }; const o = XMLHttpRequest.prototype.open; XMLHttpRequest.prototype.open = function (...a) { window.tried.push(String(a[1])); return o.apply(this, a); }; });
-    for (const r of [...PAGES, ...STEPS]) { await go(p, r); assert.equal(await p.locator('form:not(.rc-f), [data-fb], [data-hf], [data-rate], .hf, .fb, .fbw, a[href="#feedback"]').count(), 0, `${l} ${r}`); }
+    for (const r of [...PAGES, ...STEPS]) { await go(p, r); assert.equal(await p.locator('form:not(.rc-f, .pdf-f), [data-fb], [data-hf], [data-rate], .hf, .fb, .fbw, a[href="#feedback"]').count(), 0, `${l} ${r}`); }
     assert.deepEqual(await p.$$eval('.tabs > *', (x) => x.map((e) => e.dataset.tab)), ['home', 'onboarding', 'troubleshooting', 'task', 'menu']); if (p.phone) { await p.click('.tabs [data-tab="task"]'); await on(p, 'task'); }
     await go(p, 'proof'); await p.evaluate(() => document.querySelector('.foot a[href="#help"]').click()); await on(p, 'help'); assert.deepEqual(await p.evaluate(() => window.tried), []); assert.deepEqual(p.out, []); await p.done();
   }
@@ -469,14 +469,17 @@ check('glow: "I’m stuck" and Onboarding catch the eye, and stand still for peo
   const p = await visit('home'); assert.equal(await p.locator('.stuck.glow .sheen').count(), 1); assert.equal(await p.locator('.starry .sparks i').count(), 6); assert.deepEqual(await run(p), p.phone ? ['glow', 'ping-h', 'sheen', 'twinkle'] : ['glow', 'sheen', 'twinkle']); await p.click('.stuck'); await p.waitForSelector('.spot[open]'); await p.keyboard.press('Escape'); await p.evaluate(() => HC.go2('onboarding')); await on(p, 'onboarding'); assert.ok((await run(p)).includes('pulse')); await p.done();
   const q = await visit('home', { still: true }); assert.deepEqual(await run(q), []); assert.ok(await q.isVisible('.starry .sparks i')); await q.done();
 });
-check('glow: the Video splitter is one click away on every page, says what it is for, and rests once you are there', async () => {
-  const W = { en: ['Video splitter', /too big\?.*10\sMB/], de: ['Video-Teiler', /zu groß\?.*10\sMB/], ko: ['영상 나누기', /너무 큰가요\?.*10\sMB/] };
+for (const [what, id, bar, W, where] of [
+  ['the Video splitter', 'splitter', '.top-vs', { en: ['Video splitter', /too big\?.*10\sMB/], de: ['Video-Teiler', /zu groß\?.*10\sMB/], ko: ['영상 나누기', /너무 큰가요\?.*10\sMB/] }, ['task/evidence', 'record']],
+  ['Chat to PDF', 'chat-pdf', '.top-pdf', { en: ['Chat to PDF', /exact copy.*Share link/], de: ['Chat als PDF', /genaue Kopie.*Freigabelink/], ko: ['대화를 PDF로', /공유 링크.*정확한 복사본/] }, ['proof']]
+]) check(`glow: ${what} is one click away on every page, says what it is for, and rests once you are there`, async () => {
+  const at = `[href="#${id}"]`, inBar = `.top .vs-go${at}`;
   for (const l of LANGS) {
-    const p = await visit('home', { lang: l }), [name, why] = W[l]; assert.equal(await p.textContent('.hero .vs-go.glow b'), name); assert.match(await p.textContent('.hero .vs-go small'), why);
-    if (p.phone) { await p.click('.tabs [data-tab="menu"]'); const b = p.locator('.sheet nav > .vs-go'); assert.match(await b.getAttribute('class'), /vs-go glow/); assert.match(await b.textContent(), why); await b.click(); await p.waitForFunction(() => !document.querySelector('.sheet').open); }
-    else { for (const id of ['proof', 'help', 'questions']) { await p.evaluate((x) => HC.go2(x), id); await on(p, id); assert.ok(await p.isVisible('.top .vs-go.glow'), id); assert.match(await p.getAttribute('.top .vs-go', 'title'), why); } await p.click('.top .vs-go'); }
-    await on(p, 'splitter'); assert.equal(await p.textContent('#view h1'), name); assert.deepEqual(await p.$eval('.top-vs', (x) => [x.classList.contains('glow'), x.getAttribute('aria-current')]), [false, 'page']); await p.evaluate(() => HC.go2('home')); await on(p, 'home'); assert.deepEqual(await p.$eval('.top-vs', (x) => [x.classList.contains('glow'), x.getAttribute('aria-current')]), [true, null]); if (!p.phone) assert.ok(await p.evaluate(() => { const a = document.getAnimations().filter((x) => x.effect.target.closest('.top-vs')); return a.length > 1 && a.every((x) => x.effect.getTiming().iterations < 5); }), 'in the top bar it comes to rest'); await p.click('.hero .vs-go'); await on(p, 'splitter');
-    for (const r of ['task/evidence', 'record']) { await p.evaluate((x) => HC.go2(x), r); await on(p, r.split('/')[0]); assert.equal(await p.locator('#view .vs-go.glow[href="#splitter"]').count(), 1, r); } await p.done();
+    const p = await visit('home', { lang: l }), [name, why] = W[l]; assert.equal(await p.textContent(`.hero .vs-go.glow${at} b`), name); assert.match(await p.textContent(`.hero .vs-go${at} small`), why);
+    if (p.phone) { await p.click('.tabs [data-tab="menu"]'); const b = p.locator(`.sheet nav > .vs-go${at}`); assert.match(await b.getAttribute('class'), /vs-go glow/); assert.match(await b.textContent(), why); await b.click(); await p.waitForFunction(() => !document.querySelector('.sheet').open); }
+    else { for (const r of ['proof', 'help', 'questions']) { await p.evaluate((x) => HC.go2(x), r); await on(p, r); assert.ok(await p.isVisible(`${inBar}.glow`), r); assert.match(await p.getAttribute(inBar, 'title'), why); } await p.click(inBar); }
+    await on(p, id); assert.equal(await p.textContent('#view h1'), name); assert.deepEqual(await p.$eval(bar, (x) => [x.classList.contains('glow'), x.getAttribute('aria-current')]), [false, 'page']); await p.evaluate(() => HC.go2('home')); await on(p, 'home'); assert.deepEqual(await p.$eval(bar, (x) => [x.classList.contains('glow'), x.getAttribute('aria-current')]), [true, null]); if (!p.phone) assert.ok(await p.evaluate((s) => { const a = document.getAnimations().filter((x) => x.effect.target.closest(s)); return a.length > 1 && a.every((x) => x.effect.getTiming().iterations < 5); }, bar), 'in the top bar it comes to rest'); await p.click(`.hero .vs-go${at}`); await on(p, id);
+    for (const r of where) { await p.evaluate((x) => HC.go2(x), r); await on(p, r.split('/')[0]); assert.equal(await p.locator(`#view .vs-go.glow${at}`).count(), 1, r); } await p.done();
   }
 });
 check('War Room: its button stands between self-help and the Video splitter on every page, and opens the call in a new tab', async () => {
@@ -494,8 +497,37 @@ check('War Room: its button stands between self-help and the Video splitter on e
   }
 });
 check('top bar: everything fits at every width, and a button without words still has its name', async () => {
-  for (const l of LANGS) { const p = await visit('home', { lang: l, still: true, phone: false }); for (const width of [921, 1080, 1081, 1180, 1181, 1240, 1241, 1366, 1920]) { await p.setViewportSize({ width, height: 800 }); const r = await p.evaluate(() => { const t = document.querySelector('.top-in'), k = [...t.children].filter((x) => x.getClientRects().length).map((x) => x.getBoundingClientRect()); return { over: t.scrollWidth - t.clientWidth, overlap: k.some((b, i) => i && b.left < k[i - 1].right - 1), search: document.querySelector('.find').offsetWidth, name: document.querySelector('.top-vs').textContent.trim(), room: document.querySelector('.top-wr').textContent.trim() }; }); assert.ok(r.over <= 0 && !r.overlap && r.search >= 200 && r.name.length > 4 && /^War Room/.test(r.room), `${l} ${width}: ${JSON.stringify(r)}`); } await p.done(); }
+  for (const l of LANGS) { const p = await visit('home', { lang: l, still: true, phone: false }); for (const width of [921, 980, 981, 1080, 1081, 1130, 1131, 1239, 1240, 1320, 1321, 1366, 1920]) { await p.setViewportSize({ width, height: 800 }); const r = await p.evaluate(() => { const t = document.querySelector('.top-in'), k = [...t.children].filter((x) => x.getClientRects().length).map((x) => x.getBoundingClientRect()); return { over: t.scrollWidth - t.clientWidth, overlap: k.some((b, i) => i && b.left < k[i - 1].right - 1), search: document.querySelector('.find').offsetWidth, name: document.querySelector('.top-vs').textContent.trim(), room: document.querySelector('.top-wr').textContent.trim(), pdf: document.querySelector('.top-pdf').getAttribute('aria-label') }; }); assert.ok(r.over <= 0 && !r.overlap && r.search >= 200 && r.name.length > 4 && /^War Room/.test(r.room) && /PDF/.test(r.pdf), `${l} ${width}: ${JSON.stringify(r)}`); } await p.done(); }
 }, 'computer');
+
+/* ---------- Chat to PDF ---------- */
+const PDF = (p) => p.frameLocator('.pdf-view').locator('[data-cp-panel]');
+check('Chat to PDF: the button carries the whole program, says what to do with it, and its code can be copied', async () => {
+  const { MARK } = await import('../chat-to-pdf/kit.mjs'); for (const [l, name, dont] of [['en', 'Chat to PDF', /Drag it into the bookmarks bar/], ['de', 'Chat als PDF', /Zieh ihn in die Lesezeichenleiste/], ['ko', '대화를 PDF로', /북마크바로 끌어다 놓으세요/]]) {
+    const p = await visit('chat-pdf', { lang: l }); await p.evaluate(() => { window.said = []; navigator.clipboard.writeText = (t) => { window.said.push(t); return Promise.resolve(); }; }); const g = await p.$eval('.pdf-grab', (a) => [a.getAttribute('href'), a.textContent, a.draggable, a.localName]); assert.equal(g[0], MARK); assert.deepEqual(g.slice(1), [name, true, 'a']);
+    if (p.phone) { assert.equal(await p.isVisible('.pdf-grab'), false, 'a phone has no bookmarks bar'); assert.ok(await p.isVisible('.pdf-phone')); assert.match(await text(p, '.pdf-phone'), /Chrome/); }
+    else { assert.equal(await p.isVisible('.pdf-phone'), false); await p.click('.pdf-grab'); assert.match(await text(p, '.pdf-get .pdf-tip'), dont); assert.equal(await hash(p), 'chat-pdf'); await p.click('.pdf-alt summary'); assert.ok((await text(p, '.pdf-alt')).includes(name)); await p.click('[data-pdf-code]'); await p.waitForFunction(() => window.said.length === 1); assert.equal(await p.evaluate(() => window.said[0]), MARK); }
+    await p.done();
+  }
+});
+check('Chat to PDF: the example works in every language, and a mistake is noticed and named', async () => {
+  const W = { en: ['Same as the chat', 'Attempt 1 was not the same', 'Save as PDF'], de: ['Genau wie der Chat', 'Versuch 1 war nicht gleich', 'Als PDF speichern'], ko: ['대화와 똑같습니다', '1번째 시도가 달라서', 'PDF로 저장'] };
+  await Promise.all(LANGS.map(async (l) => {
+    const p = await visit('chat-pdf', { lang: l }), b = PDF(p); await p.click('.pdf-sw'); await p.click('.pdf-run'); await b.getByText(W[l][0]).waitFor({ timeout: 20000 }); const t = await b.locator('.s').innerText(); assert.ok(t.includes(W[l][1]) && t.includes('€89.90') && t.includes('€99.90'), t);
+    await b.locator('input').fill('6771f0c2a94be1d35580ac17'); await b.getByRole('button', { name: W[l][2] }).click(); await p.waitForSelector('.pdf-msg:not([hidden])'); assert.match(await text(p, '.pdf-msg'), /6771f0c2a94be1d35580ac17_GPT\.pdf$/);
+    if (l === 'en') { await p.click('.pdf-sw'); await p.click('[data-chat="gemini"]'); assert.deepEqual(await p.$$eval('[data-chat]', (x) => x.map((y) => y.getAttribute('aria-selected'))), ['false', 'true']); assert.equal(await p.isVisible('.pdf-msg'), false); await p.click('.pdf-run'); await b.getByText(W.en[0]).waitFor({ timeout: 20000 }); assert.ok(!(await b.locator('.s').innerText()).includes('Attempt')); assert.match(await b.locator('.n').innerText(), /_GEMINI\.pdf/); await b.getByRole('button', { name: 'Close' }).dispatchEvent('click'); await p.waitForSelector('.pdf-run.go'); await p.click('.pdf-run'); await b.getByText(W.en[0]).waitFor({ timeout: 20000 }); await p.click('[data-pdf-again]'); await p.waitForFunction(() => document.querySelector('.pdf-run.go')); await b.waitFor({ state: 'detached' }); }
+    assert.deepEqual(p.out, []); await p.done();
+  }));
+});
+check('Chat to PDF: the form takes the task ID along to the share link, and only to one', async () => {
+  const p = await visit('chat-pdf'), at = () => p.$eval('[data-pdf-open]', (a) => [a.getAttribute('href'), a.getAttribute('aria-disabled')]), name = () => text(p, '.pdf-name'); assert.deepEqual([await name(), await at()], ['TASK_ID_GPT.pdf', [null, 'true']]);
+  await p.fill('.pdf-f [name=id]', ' 6771f0c2a94be1d35580ac17 '); assert.deepEqual(await at(), [null, 'true'], 'not without a link'); await p.fill('.pdf-f [name=link]', 'https://gemini.google.com/share/0123abc?x=1#old'); assert.deepEqual([await name(), await at()], ['6771f0c2a94be1d35580ac17_GEMINI.pdf', ['https://gemini.google.com/share/0123abc?x=1#:~:task=6771f0c2a94be1d35580ac17', 'false']]);
+  await p.fill('.pdf-f [name=link]', 'https://chatgpt.com/share/0123abc'); assert.deepEqual([await name(), (await at())[0]], ['6771f0c2a94be1d35580ac17_GPT.pdf', 'https://chatgpt.com/share/0123abc#:~:task=6771f0c2a94be1d35580ac17']);
+  for (const bad of ['https://example.com/share/1', 'chatgpt', 'javascript:alert(1)', 'https://chatgpt.com.evil.example/share/1']) { await p.fill('.pdf-f [name=link]', bad); assert.deepEqual(await at(), [null, 'true'], bad); assert.match(await text(p, '.pdf-f .pdf-tip'), /isn’t a Share link/); } await p.fill('.pdf-f [name=link]', ''); assert.equal(await text(p, '.pdf-f .pdf-tip'), ''); await p.done();
+});
+check('Chat to PDF: found by the search and the self-help', async () => {
+  const p = await visit('home'); await p.fill('#q', 'pdf'); await p.waitForSelector('#find-r:not([hidden]) a'); const l = await p.$$eval('#find-r a', (x) => x.map((a) => a.getAttribute('href'))); assert.ok(l.includes('#troubleshooting/chat-pdf') && l.includes('#chat-pdf'), l.join()); await p.click('#find-r a[href="#troubleshooting/chat-pdf"]'); await on(p, 'troubleshooting'); await p.click('#view a[href="#chat-pdf"]'); await on(p, 'chat-pdf'); await p.done();
+});
 
 /* ---------- the tour ---------- */
 const lit = (p) => p.evaluate(() => { /* where the light and the card end up, once they have stopped moving */

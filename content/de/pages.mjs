@@ -3,7 +3,7 @@
 export default {
   home: {
     title: 'Start',
-    hero: { h: 'Deine Honeycomb-Aufgabe, Schritt für Schritt.', p: 'Du schickst zwei oder drei KI-Modellen denselben Prompt, sicherst Nachweise für jede Unterhaltung und sagst, welches Modell am meisten geholfen hat.', go: 'Loslegen', help: 'Ich komme nicht weiter', video: 'Aufnahme zu groß? Teile von {a} bis {b}' },
+    hero: { h: 'Deine Honeycomb-Aufgabe, Schritt für Schritt.', p: 'Du schickst zwei oder drei KI-Modellen denselben Prompt, sicherst Nachweise für jede Unterhaltung und sagst, welches Modell am meisten geholfen hat.', go: 'Loslegen', help: 'Ich komme nicht weiter', video: 'Aufnahme zu groß? Teile von {a} bis {b}', pdf: 'Eine genaue Kopie, direkt vom Freigabelink' },
     pick: { h: 'Was vergleicht deine Aufgabe?', two: { t: 'Zwei Modelle', d: '`Task` und `GPT_ShoppingResearch`. Unentschieden ist erlaubt.' }, three: { t: 'Drei Modelle', d: '`Gemini Agent`, `Dots` und `Muse`. Rangfolge, kein Unentschieden.' } },
     ob: { t: 'Neu hier? Beginn mit dem Onboarding', d: 'Acht kurze Schritte: die Plattform, wo du Hilfe bekommst, deine Konten und deine erste Aufgabe.', cont: 'Onboarding fortsetzen', go: 'Onboarding starten' },
     back: { t: 'Warum Aufgaben zurückkommen', d: 'Drei strenge Regeln und acht Fehler, die sich leicht vermeiden lassen.', go: 'Ansehen, was zählt' },
@@ -144,6 +144,7 @@ export default {
   updates: {
     title: 'Was ist neu', summary: 'Änderungen am Projekt und an diesem Hub, das Neueste zuerst.',
     items: [
+      { t: 'Neu: einen Chat als PDF speichern', d: 'Ein Klick auf einem Freigabelink von ChatGPT oder Gemini, und du bekommst eine genaue Kopie des Chats. [Chat als PDF](chat-pdf) findest du auf jeder Seite neben dem Video-Teiler.' },
       { t: 'Sehr wichtig: in GPT immer Astra 6.3', d: 'GPT kann mit GPT-6.2 starten und von selbst auf Instant wechseln, wenn du `/shoppingresearch` schickst. Dann kann die Aufgabe zurückkommen, auch wenn Shopping Research aktiv ist. Wähl darum **Astra 6.3** vor dem Befehl und prüf es danach noch einmal. [So geht es](gpt/astra)' },
       { t: 'Sehr wichtig: Zeig nie deinen Stundensatz', d: 'Nicht in einem Screenshot, einer Aufnahme, einem Freigabelink, einem Beitrag oder einem Call. [Was du prüfst](proof/pay)' },
       { t: 'Neuer Rundgang: eine ganze Aufgabe, Seite für Seite', d: 'Fünfzehn kurze Clips durch eine Aufgabe mit zwei Modellen, von der ersten Seite bis zur letzten. Jeder führt dich zu den Seiten dieses Hubs, die dir mehr dazu sagen. [Ansehen](videos)' },
@@ -290,11 +291,35 @@ export default {
       { title: 'Wo der Freigabelink ist', alt: 'GPT: der Share-Button oben rechts und die Meldung Public link copied', marks: ['**GPT**: Klick oben rechts auf den **Share**-Button.', 'Der Link ist kopiert. Füg ihn in deiner Aufgabe ein.'] },
       { alt: 'Gemini: die drei Punkte oben rechts, dann Share conversation, dann Copy', marks: ['**Gemini**: Klick oben rechts auf die **drei Punkte**.', 'Wähl `Share conversation`.', 'Klick auf `Copy` und füg den Link in deiner Aufgabe ein.'] },
       { title: 'Prüf ihn, bevor du ihn einfügst', text: 'Öffne den Link in einem privaten Fenster (in Chrome: Inkognitofenster), in dem du nicht angemeldet bist. Öffnet sich die richtige Unterhaltung, und zwar ganz? Wenn nicht, beurteilt das Team deine Aufnahme. Keine vollständige Aufnahme? Dann kommt die Aufgabe zurück.' },
+      { title: 'Du brauchst den Chat als PDF?', text: 'Chat als PDF macht aus dem Freigabelink eine genaue Kopie. Sie ist ein Extra: Deine Aufnahme und beide Screenshots brauchst du trotzdem.', links: [{ label: 'Chat als PDF öffnen' }] },
       { title: 'Das zählt nicht als Nachweis', items: ['Die Adresse oben aus deinem Browser', 'Ein Freigabelink, der eine Anmeldung verlangt', 'Eine Datei in Drive oder Docs, oder eine Webseite, die das Modell gebaut hat', 'Ein Clip, der nur das Ende des Chats zeigt', 'Ein Logo, ein Stern oder „Working on it“', 'Ein Modellname, der in eine Nachricht getippt ist', 'Eine Option, die in der Liste steht, aber nicht ausgewählt ist', 'Ein exportiertes Dokument statt eines Screenshots', 'Ein Foto von deinem Bildschirm'] },
       { title: 'Privates verdecken, Beweise zeigen', do: ['Schließ vor der Aufnahme die Seiten von Outlier ([dein Stundensatz](proof/pay)) und Tabs, Postfächer und Chats, die nichts mit der Aufgabe zu tun haben.', 'Schalte KI-Tools aus, die deinen Browser steuern. Sie sind [streng verboten](run/agents).', 'Verdecke deinen Stundensatz, Passwörter, E-Mails, Zahlungs- und Steuerdaten und andere persönliche Angaben. Verdecke auch deinen Kontonamen, wo es geht.', 'Lass Modell, Modus und Unterhaltung lesbar.', 'Nimm pro Feld ein Bild: PNG, JPEG oder WebP.'], dont: ['Den oberen Teil der Seite oder die Modellauswahl abschneiden.', 'Ein Bild oder eine Aufnahme von einem Modell in das Feld eines anderen setzen.'] }
     ]
   },
   splitter: { title: 'Video-Teiler', summary: 'Ist deine Bildschirmaufnahme zu groß zum Hochladen? Hier bekommst du sie in Teilen mit klaren Namen, in gleicher Qualität. Sie verlässt nie dein Gerät.' },
+  'chat-pdf': {
+    title: 'Chat als PDF', summary: 'Speichere einen Chat von ChatGPT oder Gemini als sauberes PDF, direkt vom Freigabelink. Es ist eine genaue Kopie, Wort für Wort geprüft und nach deiner Aufgabe benannt.',
+    blocks: [
+      {},
+      { title: 'Einmal einrichten, danach sind es drei Klicks', items: [{ t: 'Leg den Knopf in deine Lesezeichenleiste', d: 'Zieh ihn oben von dieser Seite dorthin. Das machst du nur einmal, in Chrome oder Edge am Computer.' }, { t: 'Öffne den Freigabelink und klick auf den Knopf', d: 'Mach das **nach** deinem Durchlauf, nie während der Aufnahme. Bleib im Tab, bis das Fenster grün wird: Dann ist die Kopie genau wie der Chat.' }, { t: 'Füge deine Aufgaben-ID ein und speichere', d: 'Wähle im nächsten Fenster „Als PDF speichern“. Der Name steht schon da: `TASK_ID_GPT.pdf` oder `TASK_ID_GEMINI.pdf`.' }] },
+      { title: 'Das PDF ist ein Extra, kein Nachweis', text: 'Du brauchst weiterhin die vollständige Aufnahme und beide Screenshots. Ein exportiertes Dokument ersetzt sie nicht.', links: [{ label: 'Was als Nachweis zählt' }] },
+      { title: 'Nimm die Aufgaben-ID gleich mit', lead: 'Füge hier die ID und den Freigabelink ein und öffne den Chat von dieser Seite aus. Die ID steht dann schon im Fenster, wenn du auf den Knopf klickst.' },
+      { title: 'Alles aus dem Chat, nichts von drum herum', heads: ['Kommt ins PDF', 'Bleibt draußen'], do: ['Jede Frage und jede Antwort, Wort für Wort, mit fettem Text, Listen, Zitaten und Emojis', 'Fotos, Dateien und erzeugte Bilder', 'Tabellen, Code mit seinen Farben, Formeln und Diagramme', 'Karten, kleine Apps und die Quellenangaben im Text', 'Lange Fragen, die die Seite einklappt, ganz aufgeklappt', 'Das Datum bei ChatGPT, Titel und Link bei Gemini und Zeilen wie „Worked for 26s“'], dont: ['Das Seitenmenü mit deinen anderen Chats, deinem Namen und deinem Bild', '„Log in“, „Sign up“ und das Eingabefeld', 'Knöpfe zum Kopieren, Teilen, Bewerten und für Quellen', 'Hinweise wie „ChatGPT can make mistakes“ und „Report conversation“', 'Gedanken, die die Seite eingeklappt lässt'] },
+      { title: 'Es prüft seine eigene Arbeit', items: [{ t: 'Es wartet', d: 'Bis jede Antwort, jedes Foto und jede Karte da ist, auch in langen Chats.' }, { t: 'Es kopiert', d: 'Jede Nachricht. Danach schaut es sich jede ein zweites Mal an.' }, { t: 'Es vergleicht', d: 'Die Kopie mit dem Chat: jedes Wort und wo es steht, Bilder, Tabellen, Links, Formeln und Code. Bei Links von ChatGPT auch mit den Daten von ChatGPT, damit keine Nachricht fehlen kann.' }, { t: 'Es macht es noch einmal', d: 'Wenn etwas anders ist, bis zu dreimal. Und es sagt genau, was anders war. Du kannst auch selbst auf **Noch einmal** klicken.' }] },
+      { title: 'Gut zu wissen', items: [
+        { q: 'Ist das ein KI-Tool?', a: 'Nein. Darin steckt keine KI. Es kopiert, was auf der Seite steht, und schreibt kein einziges eigenes Wort. Benutze es nach deinem Durchlauf, auf dem Freigabelink, und nicht während der Aufnahme.' },
+        { q: 'Etwas sieht falsch aus. Was jetzt?', a: 'Klick im Fenster auf **Noch einmal**. Die Kopie wird dann ganz von vorn gemacht und geprüft. Immer noch falsch? Sag einem QM Bescheid, am besten im [War Room](war-room).' },
+        { q: 'Muss ich angemeldet sein?', a: 'Nein. Es klappt mit und ohne Anmeldung, im hellen und im dunklen Design. Das PDF hat immer weißes Papier.' },
+        { q: 'Kann ich währenddessen etwas anderes machen?', a: 'Bleib lieber im Tab, meistens dauert es nur ein paar Sekunden. Wenn du in einen anderen Tab wechselst, zum Beispiel um deine Aufgaben-ID zu kopieren, wartet die Kopie und macht weiter, sobald du zurück bist.' },
+        { q: 'In der Antwort ist ein Formular oder eine Karte. Kommt das mit?', a: 'Ja, so wie es ist, mit seinen Farben. Falls eine Farbe verloren ginge, sagt dir das Fenster, wo du vor dem Speichern einen Haken setzen musst.' },
+        { q: 'Warum fehlt ein Foto oder eine Datei?', a: 'Das PDF zeigt, was die Seite zeigt. Kann die Seite ein Foto nicht laden, sagt dir das Fenster Bescheid. Bei Gemini kann statt einer hochgeladenen Datei auch „This file has been removed“ stehen.' },
+        { q: 'Warum steht da „Yesterday“?', a: 'So schreibt ChatGPT das Datum. Das PDF übernimmt die Zeile, wie sie auf der Seite steht.' },
+        { q: 'Geht es auch ohne Seitenumbrüche?', a: 'Ja. Wähle im Fenster **Eine lange Seite**.' },
+        { q: 'Wie bekomme ich eine neue Version des Knopfs?', a: 'Der Knopf aktualisiert sich nicht von selbst. Lösche den alten aus deiner Lesezeichenleiste und zieh den neuen von dieser Seite hinein.' },
+        { q: 'Wohin geht mein Chat?', a: 'Nirgendwohin. Alles passiert in deinem eigenen Browser. Aber im Dateinamen steht deine Aufgaben-ID. Poste das PDF deshalb nie in einem öffentlichen Thread.' }
+      ] }
+    ]
+  },
 
   compare: {
     title: 'Welches Modell war besser?', nav: 'Besser oder gleich', summary: 'Vergleich, was die Modelle dir wirklich geliefert haben, nicht, wen du vorn erwartet hast.',
