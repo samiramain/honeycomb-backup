@@ -37,7 +37,26 @@ node export.mjs --list links.csv --out pdfs
 
 `same` in front of a file name means: the finished PDF was read back, it has every word of the page, and every word stands where it belongs. `CHECK` means that something differs, and the lines below say what.
 
-The command opens the link like a visitor without an account, so no name, no side menu and no other chat can get in. Unlike the button, it keeps the background colours of the small apps inside ChatGPT’s answers, and it compares their words, too.
+The command opens the link like a visitor without an account, so no name, no side menu and no other chat can get in. Unlike the button, it also compares the words inside the small apps of ChatGPT’s answers.
+
+## How it checks
+
+1. Every message is compared with the page: words, pictures, drawings, tables, links, formulas, code, input fields, small apps.
+2. Every piece of text is compared by its place: it stands on the paper where it stands in the chat. Only what had to be made smaller or opened is left out.
+3. A ChatGPT share link is compared with the chat’s own data (`/backend-api/share/…`, the same data the page itself uses): every message, in the right order, with all its words.
+4. No line, no row and no picture may be cut by the end of a page, and nothing may stand in the margins.
+5. The command reads the finished PDF back and compares it once more, word by word and place by place.
+
+If anything differs, the copy is made again, up to three times, and the window says what was different.
+
+## Good to know
+
+- ChatGPT has two pages: a light one for visitors, and the full app for people who are signed in. The app only keeps the messages near the window, its newest answers are small programs that are blank until they have run, and older messages of a long chat come bit by bit. The program waits for all of that. `tests/signed.cjs` is a made-up page that behaves the same way.
+- A page that nobody sees isn’t drawn. As long as another tab is in front, the copy waits.
+- Small apps go in with their colours. The page hands every app its content in a message; the program adds one print rule to it, and a line that tells which words the app shows.
+- The PDF is always white, also if the page is dark. For the time of the copy, ChatGPT is told that its light theme is chosen. Nothing is written down, and afterwards it is as dark as before.
+- If Chrome is translating the page, it isn’t the original any more. The window says so.
+- Everything happens in the browser of the person who uses it. The only request the program makes itself is the one for the chat’s own data, to ChatGPT.
 
 ## Files
 
@@ -50,6 +69,6 @@ The command opens the link like a visitor without an account, so no name, no sid
 | `export.mjs` | the command |
 | `kit.mjs` | what the hub’s page needs: the program of the button and the two example chats |
 | `examples/` | the two example chats, both made up |
-| `tests/` | `npm test`; `npm run test:breaks` puts deliberate mistakes in to see whether the tests notice them; `npm run test:wild` makes random chats with wild layouts for 40 seconds |
+| `tests/` | `npm test` (`node tests/run.cjs "part of a name"` runs only some); `npm run test:breaks` puts deliberate mistakes in to see whether the tests notice them; `npm run test:wild` makes random chats with wild layouts for 40 seconds |
 
 If ChatGPT or Gemini changes its pages, the place to look is `SITES` at the top of `src/engine.js`.

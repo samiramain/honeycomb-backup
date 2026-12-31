@@ -4,16 +4,19 @@
    styles, so the copy looks the same down to the line breaks. It writes no word of its own and asks no AI. What is not the chat
    stays out (side menu, header, input box, copy buttons). What is folded or can be scrolled is opened, so nothing is cut.
 
-   1. It goes to every message and waits until it is complete: pictures there, small apps loaded, nothing turning any more.
-   2. It copies the message. When all are copied it looks at every message a second time; what has changed since is copied again.
-   3. It puts the copies on paper and sets the page breaks between lines, rows and pictures, never through them.
-   4. It compares the copy with the page, message by message: words, pictures, tables, links, formulas, input fields. If anything is
-      missing, different or added, it starts again from the beginning, more slowly, and in the end says exactly what differs.
+   1. It makes the page show the whole chat: ChatGPT keeps only the messages around the screen, so its window becomes as tall as the chat.
+   2. It goes to every message and waits until it is complete: pictures there, small apps loaded, nothing turning any more.
+   3. It copies the message. When all are copied it looks at every message a second time; what has changed since is copied again.
+   4. It puts the copies on paper and sets the page breaks between lines, rows and pictures, never through them.
+   5. It compares the copy with the page, message by message: words, pictures, tables, links, formulas, input fields. A share link from
+      ChatGPT is also compared with the chat's own data, so that no message can be missing. If anything is missing, different or added,
+      it starts again from the beginning, more slowly, and in the end says exactly what differs.
 
    ChatPDF.build({ pages: 'a4' | 'long', tell }) → report     ChatPDF.restore()     ChatPDF.name(taskId, site)     ChatPDF.findId()
    It only uses DOM calls that also work on pages with a strict content security policy and Trusted Types (no innerHTML). */
 (function (root) {
   'use strict';
+  if (root.ChatPDFPanel) return; /* the button was clicked twice */
   const doc = root.document;
 
   /* ---------- What the two sites are made of ----------
@@ -22,18 +25,22 @@
      out:   what the site puts around a message that is not part of it.
      maybe: what the site itself doesn't count as content. It only stays out if there is nothing but buttons in it: the line with the
             language above a piece of code and the small sign in front of a link are marked like that, too, but everybody sees them.
-     room:  a row of buttons for which the site keeps space free above a table; the space goes with the buttons.
      open:  buttons that only unfold a long question.     busy: signs that something is still being loaded.
-     again: the button under a photo that the site could not load.     card: small apps inside an answer; their buttons belong to them. */
+     again: the button under a photo that the site could not load.     card: small apps inside an answer; their buttons belong to them.
+     tall:  the page forgets the messages that are far from the screen, unless its window is as tall as the chat.
+     blank: where an answer stands. ChatGPT's newest answers are small programs that run first; until then there is nothing in here.
+     bar:   the bar above a piece of code. Its title comes, like the colours of the code, when it is in sight for the first time.
+     more:  what stands above the first message as long as there are older ones: a circle that turns, or a button to try again.
+     theme: where the page looks up if it should be light or dark. */
   const SITES = {
     GPT: {
-      host: /(^|\.)(chatgpt\.com|chat\.openai\.com)$/,
+      host: /(^|\.)(chatgpt\.com|chat\.openai\.com)$/, tall: true,
       turns: ['[data-turn-key]', '[data-conversation-transcript] > [data-message-role]', '[data-testid^="conversation-turn"]', '.messaging-root .message-list article.message-row', '[data-message-author-role]'],
       ask: '[data-message-role="user"], [data-message-author-role="user"], [data-turn-key] [data-user-message-bubble]', answer: '[data-message-role="assistant"], [data-message-author-role="assistant"], [data-markdown-text-style="assistant-message"]',
       head: ['[data-shared-content-original-timestamp]'],
       maybe: '[data-markdown-copy="exclude"]:not([role="separator"])', out: ['.turn-action-controls ~ [data-markdown-copy="exclude"]', '[data-message-actions]', '[data-assistant-message-actions]', '[data-user-message-actions]', '[data-message-content-controls]', '[data-block-actions]', '.turn-action-controls',
         '[data-testid$="turn-action-button"]', '[data-assistant-placeholder-slot]', '[data-message-attribution]', '[data-conversation-inline-beacon-slot]', '[data-conversation-ads-supplement]', '[data-code-copy-state]', '[data-testid="thread-disclaimer"]'],
-      room: '[data-message-content-controls]', open: '[data-user-message-bubble] button[aria-expanded="false"]', busy: ['[data-octane-hydrate-when="visible"]'], again: '[data-user-file-attachments] [role="group"] button',
+      open: '[data-user-message-bubble] button[aria-expanded="false"]', busy: ['[data-octane-hydrate-when="visible"]'], again: '[data-user-file-attachments] [role="group"] button', blank: '[data-response-body], [data-dil-source-message-id]', bar: '[data-code-block="true"] > [data-markdown-copy="exclude"]', more: '[data-loading-indicator], [role="status"] + button', theme: 'codex_appearance_theme',
       card: '[data-d-component="box"], [data-d-component="grid"], [data-w-component="card"], [data-testid*="widget"]'
     },
     GEMINI: {
@@ -43,14 +50,24 @@
       head: ['.share-title-section', '[data-chat-scrollport] article header'],
       maybe: '', out: ['.hide-on-print', 'message-actions', 'response-actions', '.response-container-footer', '.message-actions', 'copy-button', 'tts-control', 'tts-control-v2', '.tts', 'thumb-up-button', 'thumb-down-button', '.table-footer', '.luminous-toggle-container', '.luminous-actions-container',
         '[data-test-id="prompt-copy-button"]', '[data-test-id="copy-button"]', '[data-testid="user-turn-actions"]', '[data-testid="chat-response-action-bar"]', '[role="toolbar"]', 'user-profile-picture', '.user-icon', '.link-action-buttons', 'hallucination-disclaimer', '.edit-button-area', 'fact-check-button', '.menu-button-wrapper', 'gem-popover', '[data-orientation][data-id$="-scrollbar"]'],
-      room: '', open: 'button[data-test-id="luminous-expand-button"][aria-expanded="false"], [data-testid="user-prompt-bubble"] button[aria-expanded="false"]', busy: [], again: '',
+      open: 'button[data-test-id="luminous-expand-button"][aria-expanded="false"], [data-testid="user-prompt-bubble"] button[aria-expanded="false"]', busy: [], again: '', blank: '', bar: '', more: 'mat-progress-spinner, mat-spinner, [role="progressbar"]',
       card: 'response-element, .attachment-container, immersive-entry-chip, [data-testid*="entity"], [data-testid*="card"]'
     }
   };
   const ASKED = '[data-user-message-bubble], user-query, [data-message-author-role="user"], [data-user-message-copy], [data-test-id="user-query"]';
   const NEVER = 'script, noscript, template, style, link, meta, dialog:not([open])', KEY = ['data-turn-key', 'data-testid', 'id', 'data-turn-id', 'data-message-id'];
-  const SVG = 'http://www.w3.org/2000/svg', wait = (ms) => new Promise((ok) => root.setTimeout(ok, ms)), css = (e, p) => root.getComputedStyle(e, p), px = (v) => parseFloat(v) || 0;
+  const SVG = 'http://www.w3.org/2000/svg', css = (e, p) => root.getComputedStyle(e, p), px = (v) => parseFloat(v) || 0;
   const shown = (e) => e.getClientRects().length > 0 && css(e).visibility !== 'hidden', $$ = (s, e) => (s ? [...(e || doc).querySelectorAll(s)] : []);
+
+  /* ---------- Time ----------
+     There is only one copy at a time, and it can be stopped at any moment. While it works, people look up the task ID in another tab. A page
+     that nobody sees isn't drawn: answers stay blank, small apps don't grow. So the program stands still as long, and its clock with it. */
+  let busy = null, halt = false, round = 0, gone = doc.hidden ? Date.now() : 0, away = 0, rested = 0; const quit = new Set(), stopped = () => new Error('stopped'), clock = () => (gone || Date.now()) - away;
+  doc.addEventListener('visibilitychange', () => { if (doc.hidden) gone = gone || Date.now(); else if (gone) { away += Date.now() - gone; gone = 0; } }, true);
+  const nap = async (ms) => { await new Promise((ok) => root.setTimeout(ok, ms)); while (doc.hidden) { await new Promise((ok) => doc.addEventListener('visibilitychange', ok, { once: true })); await new Promise((ok) => root.setTimeout(ok, 250)); } };
+  const wait = async (ms) => { if (halt) throw stopped(); await new Promise((ok, no) => { const out = () => no(stopped()); quit.add(out); nap(ms).then(() => { quit.delete(out); ok(); }); }); };
+  /* In long chats, now and then: the browser gets a moment for itself, so that it doesn't think the page has crashed. */
+  const breath = async () => { if (Date.now() - rested < 400) return; await new Promise((ok) => { const c = new root.MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(); }; c.port2.postMessage(0); }); if (doc.hidden || halt) await wait(0); rested = Date.now(); };
 
   /* Puts a style attribute back as it was. Chrome leaves an empty one behind if it is removed without having been read first. */
   const styled = (e, was) => { if (was === null) { e.getAttribute('style'); e.removeAttribute('style'); } else e.setAttribute('style', was); };
@@ -76,53 +93,181 @@
   const TICK = '[role="checkbox"], [role="radio"], [role="switch"]', signOnly = (e, site) => !e.matches(TICK) && !e.querySelector(`img, video, canvas, ${TICK}`) && !e.closest(site.card) && !word(visible(e));
   function outOf(turn, site) {
     const out = new Set([...$$(site.out.join(', '), turn), ...$$(site.maybe, turn).filter((e) => !word(visible(e)) && !$$('img, svg, canvas, video', e).some((x) => x.closest(TICK) || !x.closest('button, [role="button"]')))]);
-    $$('button, [role="button"], a[aria-label]', turn).forEach((b) => { if (signOnly(b, site) || (b.localName !== 'a' && ((b.closest('pre, code-block, .code-block, [data-testid="code-block"]') && !b.closest('[contenteditable]')) || (b.hasAttribute('aria-expanded') && b.closest(ASKED) && !b.querySelector('img'))))) out.add(b); });
+    $$('button, [role="button"], a[aria-label]', turn).forEach((b) => { if (signOnly(b, site) || (b.localName !== 'a' && ((b.closest('pre, code-block, .code-block, [data-testid="code-block"], [data-code-block="true"]') && !b.closest('[contenteditable]:not([contenteditable="false"])')) || (b.hasAttribute('aria-expanded') && b.closest(ASKED) && !b.querySelector('img'))))) out.add(b); });
     turn.querySelectorAll('*').forEach((e) => { if (e.namespaceURI === SVG) return; const s = css(e); if (e.matches(NEVER) || unseen(e, s) || (s.opacity === '0' && !e.querySelector('input'))) out.add(e); }); /* what only shows up under the mouse is out, too */
     return out;
   }
 
   /* ---------- Everything loaded ---------- */
-  const scroller = (e) => { for (let x = e.parentElement; x && x !== doc.body; x = x.parentElement) if (x.scrollHeight > x.clientHeight + 40 && /auto|scroll/.test(css(x).overflowY)) return x; return doc.scrollingElement || doc.documentElement; };
+  const scroller = (e) => { const own = e.closest('[data-app-action-timeline-scroll]'); if (own) return own; /* ChatGPT's own, also if the chat is still shorter than the window */ for (let x = e.parentElement; x && x !== doc.body; x = x.parentElement) if (x.scrollHeight > x.clientHeight + 40 && /auto|scroll/.test(css(x).overflowY)) return x; return doc.scrollingElement || doc.documentElement; };
   const failed = (turn, site) => $$(site.again, turn).filter((b) => shown(b) && !b.querySelector('img'));
   /* The first thing in a message that is still on its way: a picture, a part the site says is busy, a word like "Loading …", a circle
      that turns. Signs like these inside a finished card (a dot that blinks) don't count. */
-  function pending(turn, site, given) {
+  const veiled = (e) => { if (!e.offsetHeight) return true; for (let x = e; x && x !== doc.body; x = x.parentElement) if (css(x).opacity === '0') return true; return false; }; /* left over from loading: no height, or see-through */
+  const FILLED = 'img, svg, canvas, video, iframe, input, hr', empty = (e) => !/\S/.test(e.textContent) && !e.querySelector(FILLED);
+  /* The first answer that has nothing in it yet. If ChatGPT's own data says that it is empty, there is nothing to wait for. */
+  const hollowed = (turn, site, given, ctx) => $$(site.blank, turn).find((e) => !given.has(e) && e.isConnected && empty(e) && shown(e.parentElement) && !(ctx && ctx.none && idsOf(e.closest(NUMBERED) || e).some((i) => ctx.none.has(i))));
+  function pending(turn, site, given, ctx) {
+    const b = hollowed(turn, site, given, ctx); if (b) return b;
     for (const i of $$('img', turn)) { if (i.loading === 'lazy') i.loading = 'eager'; if (!i.complete && !given.has(i) && i.getClientRects().length) return i; }
-    for (const e of $$(['[aria-busy="true"]', '[role="status"]', '[role="progressbar"]', ...site.busy].join(', '), turn)) { if (given.has(e) || !e.getClientRects().length) continue; if (e.getAttribute('role') && (unseen(e, css(e)) || e.closest(site.card) || (e.parentElement && e.parentElement.querySelector('button')))) continue; return e; }
+    for (const e of $$(['[aria-busy="true"]', '[role="status"]', '[role="progressbar"]', ...site.busy].join(', '), turn)) { if (given.has(e) || !e.getClientRects().length) continue; if (e.getAttribute('role') && (unseen(e, css(e)) || veiled(e) || e.closest(site.card) || (e.parentElement && e.parentElement.querySelector('button')))) continue; return e; }
+    for (const f of $$('iframe', turn)) if (!given.has(f) && f.offsetWidth > 20 && f.offsetHeight > 20 && (css(f).visibility === 'hidden' || f.getAttribute('aria-hidden') === 'true' || (!voices.has(f) && post.sent > post.heard && clock() - post.last < 6000))) return f;
     if (turn.getAnimations) for (const a of turn.getAnimations({ subtree: true })) { const e = a.effect && a.effect.target; if (e && !given.has(e) && a.playState === 'running' && a.effect.getTiming().iterations === Infinity && e.getClientRects().length && css(e).opacity !== '0' && !e.closest(site.card)) return e; }
     return null;
   }
+  /* Something that is on its way from one state to another, not something that goes on for ever. */
+  const moving = (turn) => !!turn.getAnimations && turn.getAnimations({ subtree: true }).some((a) => { const t = a.playState === 'running' && a.effect && a.effect.getComputedTiming(); return t && Number.isFinite(t.endTime) && t.endTime - (a.currentTime || 0) < 4000 && a.effect.target && a.effect.target.getClientRects().length; });
   async function settled(turn, site, pace, ctx) {
-    let last = '', same = 0, what = null, since = 0, tries = 0;
-    for (const end = Date.now() + 90000; same < 2 && Date.now() < end;) {
-      const p = pending(turn, site, ctx.given);
+    let last = '', same = 0, what = null, since = 0, tries = 0, moved = 0, restless = 0; const eye = new root.MutationObserver(() => { moved = clock(); }); eye.observe(turn, { subtree: true, childList: true, characterData: true, attributes: true });
+    try { for (const end = clock() + 90000; same < 2 && clock() < end;) {
+      const p = pending(turn, site, ctx.given, ctx);
       if (p) {
-        if (p !== what) { what = p; since = Date.now(); } same = 0; const r = p.getBoundingClientRect(); if (r.bottom < 0 || r.top > root.innerHeight) p.scrollIntoView({ block: 'center', behavior: 'instant' });
-        if (Date.now() - since > ctx.patience) { ctx.given.add(p); if (p.localName === 'img' || p.getAttribute('aria-busy') === 'true' || p.getAttribute('role') === 'status') ctx.late.push(p); ctx.patience = 2500; } await wait(Math.max(50, pace)); continue;
+        if (p !== what) { what = p; since = clock(); } same = 0; const r = p.getBoundingClientRect(); if (r.bottom < 0 || r.top > root.innerHeight) p.scrollIntoView({ block: 'center', behavior: 'instant' });
+        if (clock() - since > ctx.patience) { ctx.given.add(p); if (p.localName === 'img' || p.getAttribute('aria-busy') === 'true' || p.getAttribute('role') === 'status' || (site.blank && p.matches(site.blank))) ctx.late.push(p); ctx.patience = 2500; } await wait(Math.max(50, pace)); continue;
       }
       const f = failed(turn, site); if (f.length && tries < 3) { tries++; f.forEach((b) => b.click()); same = 0; await wait(700 * tries); continue; }
+      if (clock() - moved < 130 || moving(turn)) { restless = restless || clock(); if (clock() - restless < 3500) { same = 0; await wait(40); continue; } } /* cards that fade in, charts that grow */
       const now = `${turn.isConnected} ${Math.round(turn.getBoundingClientRect().height)} ${turn.textContent.length} ${$$('img, iframe', turn).length}`; same = now === last ? same + 1 : 0; last = now; await wait(pace);
-    }
+    } } finally { eye.disconnect(); }
     await Promise.all($$('img', turn).filter((i) => i.complete && i.naturalWidth).map((i) => Promise.race([i.decode().catch(() => {}), wait(1500)])));
   }
 
+  /* ---------- Small apps ----------
+     A small app runs in a frame of another address. Nobody can look into it from here, and Chrome prints it without its colours. But the
+     page hands every app its content in a message. One rule and one line are added to that message: the app prints its colours, and it
+     tells which words it shows. Nothing else changes in it. */
+  let voices = new WeakMap(); const post = { sent: 0, heard: 0, last: 0 };
+  function ear(drawn) { /* this runs inside the app */
+    let last = '', timer = 0; const plain = (e) => { const c = getComputedStyle(e).backgroundColor, n = (c.match(/[\d.]+/g) || []).map(Number); if (n.length === 3 && n.every((v) => v * (/^color/.test(c) ? 255 : 1) > 246)) e.style.setProperty('background-color', 'transparent', 'important'); }; /* nearly white, like the page: on white paper that would leave a faint box */
+    const say = () => { if (!document.body) { soon(); return; } plain(document.documentElement); plain(document.body); const r = drawn(document.body), t = JSON.stringify(r); if (t !== last) { last = t; r.cp = 'app'; top.postMessage(r, '*'); } }, soon = () => { clearTimeout(timer); timer = setTimeout(say, 120); };
+    new MutationObserver(soon).observe(document, { subtree: true, childList: true, characterData: true, attributes: true }); addEventListener('load', soon); soon();
+  }
+  function listen() {
+    const add = `<style>*,*::before,*::after{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}</style><script>(${ear})(${drawn});</` + 'script>', done = new Set(), put = (t) => (/<\/head>/i.test(t) ? t.replace(/<\/head>/i, (x) => add + x) : add + t);
+    const tap = (w) => {
+      let M = null; try { M = w.MessagePort.prototype; } catch (e) { return; /* a frame of another address */ } if (done.has(M)) return; done.add(M); const was = M.postMessage;
+      M.postMessage = function (m, ...more) { const x = Array.isArray(m) && m[2], k = x && typeof x === 'object' && ['html', 'code'].find((y) => typeof x[y] === 'string'); if (k) { post.sent++; post.last = clock(); m = [m[0], m[1], { ...x, [k]: put(x[k]) }, ...m.slice(3)]; } return was.call(this, m, ...more); };
+      undo.push(() => { M.postMessage = was; });
+    };
+    const frames = (n) => { if (n.nodeType === 1) for (const f of n.localName === 'iframe' ? [n] : n.querySelectorAll('iframe')) { tap(f.contentWindow); f.addEventListener('load', () => { if (doc.contains(f)) tap(f.contentWindow); }); } };
+    const hear = (e) => { const d = e.data; if (!d || d.cp !== 'app' || typeof d.words !== 'string') return; let w = e.source; for (let i = 0; w && w.parent !== root && w.parent !== w && i < 9; i++) w = w.parent; const f = $$('iframe').find((x) => x.contentWindow === w); if (!f) return; if (!voices.has(f)) post.heard++; voices.set(f, { words: d.words, extra: String(d.extra || '') }); };
+    post.sent = post.heard = 0; tap(root); frames(doc.documentElement); const eye = new root.MutationObserver((l) => l.forEach((x) => x.addedNodes.forEach(frames))); eye.observe(doc, { childList: true, subtree: true }); root.addEventListener('message', hear); undo.push(() => { eye.disconnect(); root.removeEventListener('message', hear); });
+  }
+  const until = async (f, ms, sleep = wait) => { for (const end = clock() + ms; clock() < end; await sleep(40)) if (f()) return true; return !!f(); };
+  const deaf = (site) => turnsOf(site).flatMap((t) => $$('iframe', t)).filter((f) => f.offsetWidth > 20 && f.offsetHeight > 20 && !voices.has(f));
+  /* Apps that were open before the button was clicked got their content without the rule, so the page has to build them once more. For
+     visitors ChatGPT does that when the colour scheme changes; for people who are signed in, when they leave the chat and come back. Only a
+     chat with an address of its own can be opened again; and nothing interrupts it on the way, so that nobody ends up on another page. */
+  async function reopen(site) {
+    if (!/\/(share|s|c)\/(e\/)?[\w-]{8,}/.test(root.location.pathname)) return; const at = root.location.href; root.history.pushState({}, '', '/'); root.dispatchEvent(new root.PopStateEvent('popstate', { state: {} })); await until(() => !turnsOf(site).length, 2500, nap); root.history.back(); await until(() => root.location.href === at && turnsOf(site).length, 15000, nap); await nap(150);
+  }
+  async function renew(site) {
+    if (!doc.querySelector('[data-conversation-transcript]')) { if (doc.querySelector('[data-turn-key]')) await reopen(site); return; }
+    const store = root.localStorage, was = store.getItem('theme'), set = (v) => { if (v === null) store.removeItem('theme'); else store.setItem('theme', v); root.dispatchEvent(new root.StorageEvent('storage', { key: null })); };
+    set('dark'); undo.push(() => set(was)); await until(() => post.sent, 700); set('light'); await until(() => !deaf(site).length, 6000);
+  }
+  /* White paper for a dark page: whoever is signed in chose light or dark, or leaves it to the computer. ChatGPT looks that up again each time its
+     window gets the focus. As long as the copy is being made, it finds "light", and draws everything in its own light colours, charts and small
+     apps included. Nothing is written down, so afterwards it is as dark as before. */
+  const gloomy = () => [doc.documentElement, doc.body].some((e) => [...e.classList].some((c) => DARK.test(c)) || [...e.attributes].some((a) => THEMED.test(a.name) && /dark/i.test(a.value)));
+  async function sunrise(site) {
+    const real = Object.getOwnPropertyDescriptor(root.Document.prototype, 'cookie'), look = () => root.dispatchEvent(new root.Event('focus')); if (!site.theme || !real || !doc.querySelector('[data-turn-key]')) return;
+    Object.defineProperty(doc, 'cookie', { configurable: true, get: () => [`${site.theme}=light`, ...real.get.call(doc).split('; ').filter((c) => c && !c.startsWith(`${site.theme}=`))].join('; '), set: (v) => real.set.call(doc, v) }); undo.push(() => { delete doc.cookie; look(); });
+    look(); if (await until(() => !gloomy(), 1200)) await wait(150);
+  }
+
+  /* ---------- The whole chat ----------
+     ChatGPT keeps only the messages around the screen. In a window that is taller than the chat it draws all of them at once, and goes on
+     fetching older ones as long as there is room. */
+  const older = (site, box = scroller(turnsOf(site)[0] || doc.body)) => { const l = box === doc.scrollingElement || box === doc.documentElement ? [] : turnsOf(site); return (l.length && $$(site.more, box).find((e) => e.getClientRects().length && l[0].compareDocumentPosition(e) & 2 && !e.contains(l[0]) && !e.closest(site.turns.join(', ')))) || null; };
+  async function unroll(site, want, ctx) {
+    await null; const box = ctx.box || scroller(turnsOf(site)[0]); if (box === doc.body || box === doc.documentElement || box === doc.scrollingElement) return false; ctx.box = box;
+    const was = box.getAttribute('style'), top = box.scrollTop; undo.push(() => { styled(box, was); box.scrollTop = top; }); let h = box.clientHeight, last = '', since = clock(), what = null, held = 0, clicks = 0, paged = 0, pressed = 0, head = ''; const start = since, given = new WeakSet();
+    while (clock() - start < (paged ? 1200000 : 90000)) {
+      const l = turnsOf(site), all = [...l, ...$$('[data-virtualized-turns-below]', box)].map((e) => e.getBoundingClientRect()), need = Math.max(box.scrollHeight > box.clientHeight + 2 ? box.scrollHeight : 0, all.length ? Math.max(...all.map((b) => b.bottom)) - Math.min(...all.map((b) => b.top)) : 0);
+      const open = hollowed(box, site, given, want), want1 = Math.ceil(need * 1.25 + 4000); if (open) { if (open !== what) { what = open; held = clock(); } else if (clock() - held > 15000) given.add(open); }
+      if (h < need + 1500 && !open) { h = ctx.whole ? want1 : Math.min(want1, Math.max(h * 1.6, h + 7000)); for (const [k, v] of [['height', `${h}px`], ['max-height', 'none'], ['min-height', '0px'], ['flex', 'none']]) box.style.setProperty(k, v, 'important'); }
+      /* The older messages of a long chat come bit by bit, each time the first one is in sight. */
+      const more = older(site, box), key = l[0] ? keyOf(l[0]) : ''; if (key !== head) { head = key; clicks = 0; }
+      if (more) { paged = clock(); ctx.tell({ step: 'load', done: l.length }); if (more.localName === 'button' && clicks < 4 && paged - pressed > 700 * (clicks + 1)) { pressed = paged; clicks++; more.click(); } }
+      const have = new Set(l.flatMap(idsOf)), gone = !!want && have.size > 0 && want.some((x) => !have.has(x.id)), now = `${l.length} ${Math.round(need)} ${key} ${gone} ${h} ${!!open} ${!!more} ${clicks}`; if (now !== last) { last = now; since = clock(); }
+      const calm = clock() - since; if (l.length && !open && calm > (more ? (clicks > 3 ? 4000 : 45000) : want ? (gone ? 6000 : 300) : paged || ctx.whole ? 900 : 2500)) break; await wait(50);
+    }
+    ctx.short = !!older(site, box);
+    ctx.whole = true;
+    return true;
+  }
+  /* Past every part of the chat once, like someone who reads it: code gets its title and its colours, charts are drawn and cards fade in only
+     when they come into sight. The window of the chat is as tall as the chat now, so what moves is the part of the page around it. */
+  const frame = () => Promise.race([new Promise((k) => root.requestAnimationFrame(() => root.requestAnimationFrame(k))), wait(80)]);
+  async function pass(site, box, units, tell) {
+    let by = null; for (let e = box.parentElement; e && !by; e = e.parentElement) if (e.scrollHeight > e.clientHeight + 40 && !/visible|clip/.test(css(e).overflowY)) by = e;
+    const at = () => box.getBoundingClientRect().top, end = () => Math.max(...units.map((u) => u.getBoundingClientRect().bottom)), top0 = by ? by.scrollTop : 0, was = box.getAttribute('style'); let y = Math.min(...units.map((u) => u.getBoundingClientRect().top)) - at(), k = 0;
+    for (const step = Math.max(300, root.innerHeight * 0.9); y < end() - at(); y += step) { if (by) by.scrollTop += at() + y; else box.style.setProperty('transform', `translateY(${-y}px)`, 'important'); await frame(); while (k < units.length - 1 && units[k].getBoundingClientRect().bottom < 0) k++; tell(k + 1); }
+    if (by) by.scrollTop = top0; else styled(box, was); await until(() => !$$(site.bar, box).some((e) => !/\S/.test(e.textContent)), 1500);
+  }
+  /* The numbers of the messages in a part of the page, as ChatGPT's own data calls them. */
+  const NUMBERED = '[data-chatgpt-search-message-ids], [data-message-id], li[data-message-role][id]';
+  /* What ChatGPT said in between, while it was working, can be folded away in the line "Worked for 25m". It has a number, but nobody sees it. */
+  const folded = (e) => { if (!e.getClientRects().length && !$$('*', e).some((x) => x.getClientRects().length)) return true; for (let x = e.parentElement; x && x !== doc.body; x = x.parentElement) if (x.getAttribute('aria-hidden') === 'true' && x.offsetHeight < 2) return true; return false; };
+  const numbers = (x) => (x.getAttribute('data-chatgpt-search-message-ids') || x.getAttribute('data-message-id') || x.id).split(/\s+/).filter(Boolean);
+  const awayOf = (e) => { const all = $$(NUMBERED, e), seen = new Set(all.filter((x) => !folded(x)).flatMap(numbers)); return all.filter(folded).flatMap(numbers).filter((i) => !seen.has(i)); };
+  const idsOf = (e) => [...(e.matches(NUMBERED) ? [e] : []), ...$$(NUMBERED, e)].flatMap(numbers);
+
+  /* ---------- The chat as data ----------
+     ChatGPT also delivers a shared chat as plain data; everyone who has the link may read it. That is a second source, and it has nothing
+     to do with how the page looks. It lists every question and every answer. What the page folds away (its thoughts, its searches) and
+     what it hides on purpose is left out here, too. */
+  const replies = (t) => t.replace(/<(send_user_message_question_reply)>\s*(\[[\s\S]*?\])\s*<\/\1>/g, (all, tag, list) => { try { return JSON.parse(list).map((q) => [q.question, ...[].concat(q.answer === undefined ? q.answers || [] : q.answer)].filter((v) => typeof v === 'string').join('\n')).join('\n'); } catch (e) { return all; } }); /* ChatGPT asked something in between, and the person chose an answer */
+  const worded = (x) => { /* an answer that is a program comes with its plain words; a letter or a post that somebody changed afterwards is shown with the new wording */
+    const more = x.metadata || {}, own = more.writing_blocks || {}; if (more.model_dil_v2 && typeof more.model_dil_v2.fallbackMarkdown === 'string') return more.model_dil_v2.fallbackMarkdown; return replies((x.content.parts || []).filter((p) => typeof p === 'string').join('\n')).replace(/^:::[\w-]+\{[^\n]*?\bid="([^"\n]+)"[^\n]*\n([\s\S]*?)\n:::[ \t]*$/gm, (all, k) => (own[k] && typeof own[k].content === 'string' ? own[k].content : all)).replace(/^# [^\n]+:\n[\s\S]*?\n## My request[^\n]*:\n/, ''); /* and a quote in front of a question only as a small label */
+  };
+  async function source(id) {
+    const m = id === 'GPT' && /^\/share\/(?:e\/)?([\w-]{20,60})\/?$/.exec(root.location.pathname); if (!m) return null;
+    try {
+      const a = await Promise.race([root.fetch(`/backend-api/share/${m[1]}`, { headers: { accept: 'application/json' } }), wait(15000)]); if (!a || !a.ok) return null; const l = (await a.json()).linear_conversation; if (!Array.isArray(l)) return null;
+      const all = l.map((n) => n && n.message).filter((x) => x && x.author && /^(user|assistant)$/.test(x.author.role) && x.content && /^(text|multimodal_text)$/.test(x.content.content_type) && x.recipient === 'all' && (!x.channel || x.channel === 'final') && !(x.metadata || {}).is_visually_hidden_from_conversation)
+        .map((x) => ({ id: x.id, role: x.author.role, text: worded(x), code: (x.metadata || {}).model_dil_v2 || null, any: (x.content.parts || []).some((p) => p && (typeof p !== 'string' || /\S/.test(p))), apps: ((x.metadata || {}).content_references || []).filter((c) => c && c.category === 'app_block').length })), want = all.filter((x) => x.any); want.none = new Set(all.filter((x) => !x.any).map((x) => x.id)); return want;
+    } catch (e) { return null; }
+  }
+
   /* ---------- The copy of one message ---------- */
-  let serial = 0;
-  function read(unit, site) {
-    const out = outOf(unit, site), twin = unit.cloneNode(true), drop = [], todo = [], frames = [], n = ++serial;
+  let serial = 0, surface = '', night = false;
+  /* Many at once. The browser works out the layout anew after every change, so first comes everything that only looks, then the marks. */
+  function readAll(units, site) { const outs = units.map((u) => outOf(u, site)), l = units.map((u, i) => read(u, site, outs[i])), was = look(units, outs); l.forEach((x, i) => { x.was = was[i]; x.parts = units[i].getElementsByTagName('*').length; }); return l; }
+  function look(units, outs) { outs.forEach((o) => o.forEach((x) => x.setAttribute('data-cp-out', ''))); const l = units.map(seen); outs.forEach((o) => o.forEach((x) => x.removeAttribute('data-cp-out'))); return l; }
+  function read(unit, site, out) {
+    const twin = unit.cloneNode(true), drop = [], air = [], todo = [], frames = [], n = ++serial;
+    /* What stays out leaves its space behind, so that everything else stands where it stands on the page: a row of its own becomes an empty block;
+       something in a line or beside other things stays as it is, only that nobody sees it. Bigger things (an advertisement) and the button that
+       folds a question go completely; what comes after them moves up. */
+    const hole = (o, c, s) => {
+      if (s.display === 'none' || /absolute|fixed/.test(s.position)) { drop.push(c); return; }
+      if (s.display === 'contents') { const k = [...c.children]; [...c.childNodes].forEach((x) => { if (x.nodeType === 3) drop.push(x); }); [...o.children].forEach((x, i) => { if (x.namespaceURI === SVG) drop.push(k[i]); else hole(x, k[i], css(x)); }); return; }
+      const h = o.offsetHeight, p = css(o.parentElement), alone = !/^(inline|table)/.test(s.display) && s.float === 'none' && (/^(block|flow-root|list-item|contents)$/.test(p.display) || /flex.*column/.test(p.display + p.flexDirection)); if (!h && !o.offsetWidth) { drop.push(c); return; }
+      if (h > 90 || (o.closest(ASKED) && (o.hasAttribute('aria-expanded') || o.querySelector('[aria-expanded]')))) air.push([c, -1]); else if (alone) air.push([c, h + px(s.marginTop) + px(s.marginBottom)]); else veil(o, c);
+    };
     const pair = (o, c, inSvg) => {
       if (o.nodeType !== 1) return;
       const svg = o.namespaceURI === SVG;
       if (!svg) {
-        const s = css(o); if (out.has(o) || s.display === 'none') { drop.push(c); if (site.room && o.matches(site.room) && c.parentElement) c.parentElement.style.setProperty('padding-top', '0px', 'important'); return; }
+        const s = css(o); if (out.has(o) || s.display === 'none') { hole(o, c, s); return; }
         settle(o, c, s, todo, frames);
       }
       if (o.shadowRoot && c.attachShadow && !c.shadowRoot) { const sh = c.attachShadow({ mode: 'open' }); o.shadowRoot.childNodes.forEach((x) => sh.appendChild(x.cloneNode(true))); try { sh.adoptedStyleSheets = [...o.shadowRoot.adoptedStyleSheets]; } catch (e) { /* made in another document */ } }
       const a = o.childNodes, b = [...c.childNodes]; for (let i = 0; i < a.length; i++) pair(a[i], b[i], svg || inSvg);
     };
-    pair(unit, twin, false); drop.forEach((x) => x.remove()); twin.classList.add('cp-turn'); rename(twin, n);
+    pair(unit, twin, false); air.forEach(([c, h]) => { const g = doc.createElement('div'); g.className = h < 0 ? 'cp-gap cp-cut' : 'cp-gap cp-air'; g.setAttribute('aria-hidden', 'true'); if (h < 0) g.hidden = true; else g.style.height = `${h}px`; c.replaceWith(g); }); drop.forEach((x) => x.remove()); twin.classList.add('cp-turn'); rename(twin, n);
     const left = []; out.forEach((e) => { for (let x = e.parentElement; x && x !== unit.parentElement; x = x.parentElement) if (out.has(x)) return; const s = css(e); if (!shown(e) || unseen(e, s) || s.opacity === '0') return; const t = visible(e); if (word(t)) left.push(short(t)); }); /* the words that stay out, so that nothing disappears in silence */
-    return { unit, twin, todo, frames, left, was: seen(unit, out), drawn: drawn(unit, out, ASKED), said: said(unit, site), failed: failed(unit, site).length };
+    return { unit, twin, todo, frames, left, spots: spots(unit, out), drawn: drawn(unit, out, ASKED), said: said(unit, site), failed: failed(unit, site).length };
+  }
+  /* It keeps its place, but nobody sees it, and there is no picture and no address left in it. */
+  const DOT = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAAAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';
+  function veil(o, c) {
+    c.setAttribute('data-cp-off', ''); const a = [o, ...o.querySelectorAll('*')]; [c, ...c.querySelectorAll('*')].forEach((x, i) => {
+      for (const k of ['href', 'srcset', 'title', 'id', 'poster', 'action']) if (x.namespaceURI !== SVG && x.hasAttribute(k)) x.removeAttribute(k); if (/^(source|track)$/.test(x.localName)) x.remove();
+      if (/^(img|iframe|video|object|embed)$/.test(x.localName)) { const w = a[i].offsetWidth, h = a[i].offsetHeight, t = x.localName === 'img' ? x : doc.createElement('span'); if (t !== x) { t.style.display = 'inline-block'; x.replaceWith(t); } else { t.src = DOT; t.alt = ''; } t.style.setProperty('width', `${w}px`, 'important'); t.style.setProperty('height', `${h}px`, 'important'); }
+    });
   }
   const said = (e, site) => { const c = (s) => $$(s, e).length + (e.matches(s) ? 1 : 0); return (site.ask ? c(site.ask) : 0) + (c(site.answer) ? 1 : 0) || 1; };
   /* The page offers some pictures in several sizes and shows a small one on a small screen. Paper is finer: the first one with twice the width, or the largest. */
@@ -132,7 +277,8 @@
   }
   /* What a plain copy of the HTML would lose: what was typed or chosen, what was drawn, what is folded or scrolled away. */
   function settle(o, c, s, todo, frames) {
-    const t = o.localName, set = (k, v) => c.style.setProperty(k, v, 'important');
+    const t = o.localName, set = (k, v) => c.style.setProperty(k, v, 'important'); if (s.backgroundColor === surface && s.backgroundImage === 'none') c.dataset.cpFlat = ''; /* the page's own ground, nearly white: the paper is white */
+    if (night) { [...c.attributes].forEach((a) => { if (THEMED.test(a.name) && /dark/i.test(a.value)) a.value = a.value.replace(/dark/i, 'light'); }); [...c.classList].forEach((x) => { if (DARK.test(x)) c.classList.replace(x, x.replace(/dark/i, 'light')); }); } /* parts that carry the dark colours themselves */
     const still = (url) => { const i = doc.createElement('img'); i.src = url; i.alt = o.getAttribute('aria-label') || ''; i.setAttribute('data-cp-drawn', ''); i.className = o.className; i.style.cssText = `${o.style.cssText};width:${o.offsetWidth}px;height:${o.offsetHeight}px;object-fit:${s.objectFit}`; c.replaceWith(i); };
     if (t === 'img') { const src = o.currentSrc || o.src, best = sharpest(o); if (best && best !== src) c.dataset.cpBest = best; c.removeAttribute('srcset'); c.removeAttribute('sizes'); c.loading = 'eager'; c.decoding = 'sync'; if (src) c.src = src; if (o.parentElement && o.parentElement.localName === 'picture') todo.push(() => c.parentElement && c.parentElement.querySelectorAll('source').forEach((x) => x.remove())); }
     else if (t === 'input') { if (/checkbox|radio/.test(o.type)) c.toggleAttribute('checked', o.checked); else if (o.type !== 'password' && o.type !== 'file') c.setAttribute('value', o.value); }
@@ -147,7 +293,8 @@
     if (s.animationName !== 'none' && (/infinite/.test(s.animationIterationCount) || (s.animationTimeline && s.animationTimeline !== 'auto'))) set('animation', 'none'); /* what moves without end or with the scroll bar stands still */
     if (s.contentVisibility !== 'visible' || s.containIntrinsicSize !== 'none') { set('content-visibility', 'visible'); set('contain-intrinsic-size', 'none'); }
     const scrolls = (v) => /auto|scroll/.test(v), taller = o.scrollHeight - o.clientHeight > 3, wider = o.scrollWidth - o.clientWidth > 3, clamp = s.webkitLineClamp && s.webkitLineClamp !== 'none', plain = () => { set('mask-image', 'none'); set('-webkit-mask-image', 'none'); };
-    if (o.clientHeight && taller && (scrolls(s.overflowY) || (o.closest(ASKED) && (clamp || /hidden|clip/.test(s.overflowY))))) { set('max-height', 'none'); set('height', 'auto'); set('overflow-y', 'visible'); plain(); if (clamp) { set('-webkit-line-clamp', 'none'); set('display', 'block'); } }
+    if (o.clientHeight && taller && (scrolls(s.overflowY) || (o.closest(ASKED) && (clamp || /hidden|clip/.test(s.overflowY))))) { c.dataset.cpOpen = ''; set('max-height', 'none'); set('height', 'auto'); set('overflow-y', 'visible'); plain(); if (clamp) { set('-webkit-line-clamp', 'none'); set('display', 'block'); } }
+    if (/^inline-(block|flex|grid)$/.test(s.display) && o.offsetHeight > 60 && o.querySelector('table, pre, [data-horizontal-scroll]')) { const was = around(o); todo.push(() => surround(c, was)); }
     if (o.clientWidth && wider && scrolls(s.overflowX)) { c.dataset.cpWide = ''; set('overflow-x', 'visible'); }
     if (scrolls(s.overflowX) || scrolls(s.overflowY)) { plain(); if (!wider && !taller) set('overflow', 'visible'); }
   }
@@ -156,7 +303,7 @@
   function borrow(o, c) {
     const place = doc.createElement('span'); place.hidden = true; const w = o.offsetWidth, h = o.offsetHeight, before = o.getAttribute('style');
     const put = (parent, node, ref) => (parent.moveBefore && parent.isConnected && node.isConnected ? parent.moveBefore(node, ref) : parent.insertBefore(node, ref));
-    return { go: () => { if (!o.isConnected || !c.isConnected) return; o.parentNode.insertBefore(place, o); put(c.parentNode, o, c); c.remove(); for (const [k, v] of [['box-sizing', 'border-box'], ['width', `${w}px`], ['height', `${h}px`]]) o.style.setProperty(k, v, 'important'); }, back: () => { if (!place.isConnected) return; put(place.parentNode, o, place); place.remove(); styled(o, before); } };
+    return { go: () => { if (!o.isConnected || !c.isConnected) return; o.parentNode.insertBefore(place, o); put(c.parentNode, o, c); c.remove(); for (const [k, v] of [['box-sizing', 'border-box'], ['width', `${w}px`], ['height', `${h}px`], ...(css(o).backgroundColor === surface ? [['background', 'none']] : [])]) o.style.setProperty(k, v, 'important'); }, back: () => { if (!place.isConnected) return; put(place.parentNode, o, place); place.remove(); styled(o, before); } };
   }
   /* Names inside a drawing (colour runs, cut-outs) have to be unique, or the copy would borrow them from the hidden original. */
   function rename(twin, n) {
@@ -166,12 +313,11 @@
 
   /* ---------- What someone sees ---------- */
   /* Read by the browser itself, not by the code that made the copy: on the page (without what stays out), and later on the paper. */
-  function seen(e, out) {
-    if (out) out.forEach((x) => x.setAttribute('data-cp-out', '')); const vis = (s) => $$(s, e).filter((x) => shown(x) && !x.closest('.cp-gap')); /* my own empty blocks don't count */
+  function seen(e) {
+    const vis = (s) => $$(s, e).filter((x) => shown(x) && !x.closest('.cp-gap')); /* my own empty blocks don't count */
     const pics = vis('img:not([data-cp-drawn])').filter((i) => i.offsetWidth > 5), big = (x) => x.offsetWidth > 20, apps = vis('iframe, object, embed').filter(big);
-    const r = { text: e.innerText, pics: pics.map((i) => i.dataset.cpSrc || i.currentSrc || i.src), broken: pics.filter((i) => !(i.complete && i.naturalWidth)).length, drawn: vis('canvas, video, img[data-cp-drawn]').filter(big).length, tables: vis('table').length, rows: vis('tr').length, cells: vis('td, th').length, links: vis('a[href]').map((a) => a.getAttribute('href')),
-      maths: vis('.katex, math:not(.katex math), mjx-container').length, frames: apps.length, sizes: apps.map((x) => `${x.offsetWidth}×${x.offsetHeight}`), code: vis('pre, code-block:not(:has(pre)), [data-testid="code-block"]:not(:has(pre))').length, fields: vis('input, select, textarea').map((x) => `${x.localName} ${x.type === 'checkbox' || x.type === 'radio' ? x.checked : x.value} ${x.placeholder || ''}`) };
-    if (out) out.forEach((x) => x.removeAttribute('data-cp-out')); return r;
+    return { text: e.innerText, pics: pics.map((i) => i.dataset.cpSrc || i.currentSrc || i.src), broken: pics.filter((i) => !(i.complete && i.naturalWidth)).length, drawn: vis('canvas, video, img[data-cp-drawn]').filter(big).length, tables: vis('table').length, rows: vis('tr').length, cells: vis('td, th').length, links: vis('a[href]').map((a) => a.getAttribute('href')),
+      maths: vis('.katex, math:not(.katex math), mjx-container').length, frames: apps.length, sizes: apps.map((x) => `${x.offsetWidth}×${x.offsetHeight}`), code: vis('pre, code-block:not(:has(pre)), [data-testid="code-block"]:not(:has(pre)), [data-code-block="true"]:not(:has(pre))').length, fields: vis('input, select, textarea').map((x) => `${x.localName} ${x.type === 'checkbox' || x.type === 'radio' ? x.checked : x.value} ${x.placeholder || ''}`) };
   }
   /* The words as they are drawn, for the comparison with the finished PDF: chosen options and typed text count. Numbers of lists and
      words that a style sheet adds are kept apart, and so is what the page itself cuts off with "…"; those may be there or not. This one stands
@@ -188,6 +334,30 @@
       const less = off || (((/hidden|clip/.test(s.overflowX) && n.scrollWidth - n.clientWidth > 1) || (/hidden|clip/.test(s.overflowY) && n.scrollHeight - n.clientHeight > 3)) && n.clientWidth > 0 && !(open && n.closest(open))); n.childNodes.forEach((c) => visit(c, less));
     };
     visit(top, false); return { words: words.join('\n'), extra: extra.join('\n') };
+  }
+
+  /* Every piece of text with its place in the message: how far from the left, how far down, where it ends. On the paper also: does it stand in
+     something that was opened (a window with a scroll bar), that was made smaller to fit or moved up in its row? There the places differ on purpose.
+     And a page that ends in a row of things side by side ends in each of them at another line: then every column counts for itself. */
+  function spots(top, out) {
+    const all = [], range = doc.createRange(), z = top.getBoundingClientRect(), known = new Map(), NONE = {}, torn = new Set(), about = (e) => {
+      let v = known.get(e); if (v) return v; const up = e === top || !e.parentElement ? NONE : about(e.parentElement);
+      if (up.away || (out && out.has(e)) || e.namespaceURI === SVG) v = { away: true }; else { const s = css(e); v = s.visibility === 'hidden' || s.opacity === '0' || unseen(e, s) || e.classList.contains('katex') ? { away: true } : out ? up : { open: e.hasAttribute('data-cp-open') || e.hasAttribute('data-cp-moved') ? e : up.open, col: torn.has(e.parentElement) ? e : up.col, free: up.free || e.hasAttribute('data-cp-wide') || (px(s.zoom) || 1) !== 1, cage: e !== top && /hidden|clip/.test(s.overflowX + s.overflowY) ? [...(up.cage || []), e.getBoundingClientRect()] : up.cage }; } known.set(e, v); return v;
+    };
+    if (!out) $$('.cp-gap:not(.cp-air, .cp-cut)', top).forEach((g) => { for (let a = g.parentElement; a && a !== top; a = a.parentElement) { const s = css(a.parentElement); if (/^t[dh]$/.test(a.localName) || /grid/.test(s.display) || (/flex/.test(s.display) && !/column/.test(s.flexDirection))) torn.add(a.parentElement); } });
+    const cuts = out ? [] : $$('.cp-cut, [data-cp-wide]', top).filter((e) => e.classList.contains('cp-cut') || (px(css(e).zoom) || 1) !== 1) /* after these, everything stands a little higher */, w = doc.createTreeWalker(top, 4); let part = 0; for (let n = w.nextNode(); n; n = w.nextNode()) { const t = n.data.replace(/\s+/g, ''); if (!t) continue; const k = about(n.parentElement); if (k.away) continue; while (cuts[part] && cuts[part].compareDocumentPosition(n) & 4) part++; const from = n.data.search(/\S/); range.setStart(n, from); range.setEnd(n, n.data.trimEnd().length); const l = [...range.getClientRects()].filter((c) => c.width > 0.5 && c.height > 0.5); if (l.length) all.push([t, l[0].left - z.left, l[0].top - z.top, l[l.length - 1].bottom - z.top, k, part, !!k.cage && k.cage.some((c) => l[0].top > c.bottom - 1 || l[0].bottom < c.top + 1 || l[0].left > c.right - 1 || l[0].right < c.left + 1)]); }
+    return all;
+  }
+  /* The same pieces on the paper: the first one that stands somewhere else. Where a page ends in between, the distance is longer, of course. */
+  function shifted(was, now, y0, h, z) {
+    let j = 0, before = null; const page = (y) => Math.floor((y0 + y) / h), far = (a, b) => Math.abs(a - b) > 2.5;
+    for (const [t, ...p] of was) {
+      const [x, y, b] = p.map((v) => v * z), a = now[j]; if (!a) return 0; let len = a[0].length, end = a[3], k = j; while (len < t.length && now[k + 1]) { k++; len += now[k][0].length; end = now[k][3]; } if (len !== t.length) return 0; j = k + 1; /* other words: that is what the first check is for */
+      const near = before && before.open === a[4].open, same = near && before.col === a[4].col && before.part === a[5], on = page(a[2] + 2); if (a[4].free || a[6]) { before = null; continue; } /* made smaller, or cut off by a box: nobody sees it */
+      if ((!before || near) && far(a[1], x)) return t; if (on === page(end - 2) && far(end - a[2], b - y)) return t; if (same && before.on === on && before.off === on && far(a[2] - before.top, y - before.y)) return t;
+      before = { top: a[2], y, open: a[4].open, col: a[4].col, part: a[5], on, off: page(end - 2) };
+    }
+    return null;
   }
 
   /* ---------- The page around the copy ---------- */
@@ -207,9 +377,10 @@
     for (const s of [...doc.styleSheets, ...doc.adoptedStyleSheets]) { try { if (s.media && s.media.mediaText && s.media.mediaText !== 'all') set(s.media); walk(s.cssRules); } catch (e) { /* can't be read */ } }
   }
   /* Paper is white, whatever the reader's own theme is. */
+  const THEMED = /^data-.*(theme|mode|scheme|style)$/, DARK = /^(dark|dark-theme|theme-dark)$/i;
   function daylight(boxes) {
     for (const e of new Set([doc.documentElement, doc.body, ...boxes])) {
-      const cls = e.getAttribute('class'), st = e.getAttribute('style'), themed = [...e.attributes].filter((a) => /^data-.*(theme|mode|scheme|style)$/.test(a.name) && /dark/i.test(a.value)).map((a) => [a.name, a.value]), dark = [...e.classList].filter((c) => /^(dark|dark-theme|theme-dark)$/i.test(c));
+      const cls = e.getAttribute('class'), st = e.getAttribute('style'), themed = [...e.attributes].filter((a) => THEMED.test(a.name) && /dark/i.test(a.value)).map((a) => [a.name, a.value]), dark = [...e.classList].filter((c) => DARK.test(c));
       if (e !== doc.documentElement && !dark.length && !themed.length) continue;
       dark.forEach((c) => e.classList.replace(c, c.replace(/dark/i, 'light'))); themed.forEach(([a, v]) => e.setAttribute(a, v.replace(/dark/i, 'light'))); e.style.setProperty('color-scheme', 'only light', 'important');
       undo.push(() => { if (cls === null) e.removeAttribute('class'); else e.setAttribute('class', cls); themed.forEach(([a, v]) => e.setAttribute(a, v)); styled(e, st); });
@@ -236,8 +407,11 @@
     [data-cp-root] .cp-turn { position: relative !important; inset: auto !important; transform: none !important; height: auto !important; min-height: 0 !important; max-height: none !important; contain: none !important; }
     [data-cp-flat], [data-cp-flat]::before, [data-cp-flat]::after { background: none !important; }
     [data-cp-wrap] { white-space: pre-wrap !important; overflow-wrap: anywhere !important; } [data-cp-thin] { width: auto !important; min-width: 0 !important; max-width: 100% !important; flex: 1 1 0 !important; }
+    [data-cp-off], [data-cp-off] * { visibility: hidden !important; }
     .cp-gap { display: block !important; float: none !important; clear: both; min-width: 0; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; grid-column: 1 / -1; flex: none !important; } tr.cp-gap { display: table-row !important; } tr.cp-gap[hidden] { visibility: collapse; } .cp-gap[hidden]:not(tr) { display: none !important; } .cp-gap > td { padding: 0 !important; border: 0 !important; background: none !important; }
     .cp-edge { position: absolute !important; left: 0; width: ${w}px; background: ${colour}; z-index: 2147483000; } /* the lower margin of one page and the upper margin of the next */
+    html[data-cp][data-cp][data-cp], html[data-cp][data-cp][data-cp] body, html[data-cp] [data-cp-root] { page: auto !important; }
+    @media print { html[data-cp][data-cp][data-cp] body > [data-cp-root][data-cp-root] { display: block !important; } html[data-cp][data-cp][data-cp] body > :not([data-cp-root]) { display: none !important; } } /* ChatGPT makes a print version of its own as soon as the print window opens */
     @media screen { html[data-cp], html[data-cp] body { background: #e4e3df !important; } [data-cp-root] { margin: 28px auto 60px !important; box-shadow: 0 1px 3px rgba(0,0,0,.14), 0 14px 44px rgba(0,0,0,.16); } [data-cp-root] { margin-left: var(--cp-left, auto) !important; zoom: var(--cp-zoom, 1); } .cp-edge::after { content: ''; position: absolute; left: -40px; right: -40px; top: calc(var(--at) - 5px); height: 10px; background: #e4e3df; } }`;
 
   /* The boxes the messages stood in come along, without anything else in them: colours, fonts and rules depend on them. */
@@ -260,11 +434,18 @@
       const before = img.src; if (!img.dataset.cpSrc) img.dataset.cpSrc = before; img.src = url; try { await img.decode(); } catch (e) { img.src = before; }
     } catch (e) { /* the photo stays as it is */ }
   }
-  /* From where to where the chat really goes: the outer edges of its words and pictures. */
+  /* From where to where the chat really goes: the outer edges of its words and pictures. What a box cuts off isn't seen, so it doesn't count. */
   function span(bed) {
-    let l = Infinity, r = -Infinity; const see = (b) => { if (b.width > 0 && b.height > 0) { l = Math.min(l, b.left); r = Math.max(r, b.right); } }, range = doc.createRange(), walk = doc.createTreeWalker(bed, 4);
-    for (let n = walk.nextNode(); n; n = walk.nextNode()) if (/\S/.test(n.data) && !n.parentElement.closest('[data-cp-wide]')) { range.selectNodeContents(n); for (const b of range.getClientRects()) see(b); }
-    $$('*', bed).forEach((e) => { const wide = e.closest('[data-cp-wide]'); if (wide && wide !== e) return; const s = css(e); if (wide || /^(img|canvas|video|iframe|table|input|select|textarea)$/.test(e.localName) || px(s.borderTopWidth) || (s.backgroundColor !== 'rgba(0, 0, 0, 0)' && s.backgroundColor !== 'transparent')) see(e.getBoundingClientRect()); }); return [l, r];
+    const cages = new Map(), within = (e) => { if (!e || e === bed) return [-Infinity, Infinity]; let v = cages.get(e); if (!v) { v = within(e.parentElement); if (css(e).overflowX !== 'visible') { const b = e.getBoundingClientRect(); v = [Math.max(v[0], b.left), Math.min(v[1], b.right)]; } cages.set(e, v); } return v; };
+    let l = Infinity, r = -Infinity; const see = (b, e) => { const [p, q] = within(e), x = Math.max(b.left, p), y = Math.min(b.right, q); if (y > x && b.height > 0) { l = Math.min(l, x); r = Math.max(r, y); } }, range = doc.createRange(), walk = doc.createTreeWalker(bed, 4);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) if (/\S/.test(n.data) && !n.parentElement.closest('[data-cp-wide]')) { range.selectNodeContents(n); for (const b of range.getClientRects()) see(b, n.parentElement); }
+    $$('*', bed).forEach((e) => { const wide = e.closest('[data-cp-wide]'); if (wide && wide !== e) return; const s = css(e); if (wide) { const q = e.getBoundingClientRect(), f = e.dataset.cpRoom && filling(e); see(f ? { left: f[0], right: Math.min(f[1], f[0] + +e.dataset.cpRoom), height: q.height } : q, e.parentElement); } else if (/^(img|canvas|video|iframe|table|input|select|textarea)$/.test(e.localName) || px(s.borderTopWidth) || (s.backgroundColor !== 'rgba(0, 0, 0, 0)' && s.backgroundColor !== 'transparent')) see(e.getBoundingClientRect(), e.parentElement); }); return [l, r];
+  }
+  /* A window with a scroll bar may stand out of the text. What is in it gets all the room that the paper has, from where it starts. */
+  const filling = (e) => { const l = [...e.children].map((c) => c.getBoundingClientRect()).filter((c) => c.width > 0 && c.height > 0); return l.length ? [Math.min(...l.map((c) => c.left)), Math.max(...l.map((c) => c.right))] : null; };
+  function tuck(bed, room) {
+    const z = bed.getBoundingClientRect(), out = $$('[data-cp-wide]', bed).filter((e) => { const q = e.getBoundingClientRect(); return q.left < z.left - 1 || q.right > z.right + 1; }).map((e) => [e, filling(e)]).filter(([, f]) => f), left = Math.min(z.left, ...out.map(([, f]) => f[0]));
+    out.forEach(([e, f]) => { e.dataset.cpRoom = String(Math.max(200, Math.floor(left + room - f[0]))); });
   }
   /* A table that is wider than the page gets smaller as a whole; so does code with long lines. Only if it became too small to read, its
      lines wrap instead. */
@@ -275,6 +456,7 @@
       while (b !== bed && !boxed(css(b))) b = b.parentElement; const o = b.getBoundingClientRect(), z = e.getBoundingClientRect().left; return b === bed || r <= z ? 1 : (o.right - Math.min(Math.max(l - o.left, 0), 28) - z) / (r - z);
     };
     $$('[data-cp-wide]', bed).forEach((e) => {
+      if (e.dataset.cpRoom) { const f = filling(e), k = f ? +e.dataset.cpRoom / (f[1] - f[0]) : 1; if (k < 1) [...e.children].forEach((c) => c.style.setProperty('zoom', String(Math.max(0.5, k)), 'important')); return; }
       const inner = $$('table, pre, code, .katex-display, math', e)[0] || e, have = Math.min(e.clientWidth || room, room), need = Math.max(e.scrollWidth, inner.getBoundingClientRect().width); if (need <= have + 2) return; const k = have / need;
       if (e.querySelector('table')) { e.style.setProperty('zoom', String(Math.max(0.5, k)), 'important'); return; }
       if (e.matches('pre, code') || e.querySelector('pre, code') || e.closest('pre')) {
@@ -285,6 +467,9 @@
     });
   }
 
+  /* A box that stands in a line of text gets some space from that line, above and below: how far it is to its neighbours. */
+  const around = (e) => { const a = e.parentElement.getBoundingClientRect(), b = e.getBoundingClientRect(), near = (x) => (x && x.getClientRects().length ? x.getBoundingClientRect() : null), u = near(e.previousElementSibling), d = near(e.nextElementSibling); return [b.top - (u ? u.bottom : a.top), (d ? d.top : a.bottom) - b.bottom]; };
+  const surround = (e, was) => ['margin-top', 'margin-bottom'].forEach((k, i) => { const set = (v) => e.style.setProperty(k, `${v}px`, 'important'), off = () => was[i] - around(e)[i]; let by = off(); if (Math.abs(by) < 0.3) return; const m = px(css(e).getPropertyValue(k)); set(m + by); by = off(); if (Math.abs(by) > 0.3) set(was[i]); /* margins of neighbours merge: the larger one counts */ if (Math.abs(off()) > Math.abs(by)) set(m + by); });
   /* A box that cuts off its own content on the page, like a title that is shortened after two lines. */
   const shut = (e) => e.clientHeight && e.scrollHeight - e.clientHeight > 3 && css(e).overflowY !== 'visible';
   /* What the printer would lay out in another way than the screen. A box that cuts off its content keeps its height: the printer reckons with
@@ -293,7 +478,9 @@
   function level(bed) {
     const closed = $$('*', bed).filter((e) => e.namespaceURI !== SVG && shut(e)), high = closed.map((e) => css(e).height); closed.forEach((e, i) => { if (!/px$/.test(high[i])) return; e.style.setProperty('height', high[i], 'important'); if (/flex/.test(css(e.parentElement).display) && /column/.test(css(e.parentElement).flexDirection)) e.style.setProperty('flex', '0 0 auto', 'important'); });
     const range = doc.createRange(), cells = $$('td, th', bed).filter((c) => css(c).verticalAlign !== 'top' && c.childNodes.length), tops = () => cells.map((c) => { range.selectNodeContents(c); return range.getBoundingClientRect().top - c.getBoundingClientRect().top; });
+    const lines = new Set(); cells.forEach((c) => { for (let x = c.closest('table'); x && x !== bed && !lines.has(x); x = x.parentElement) if (/^inline-/.test(css(x).display)) lines.add(x); }); const held = [...lines].reverse().map((x) => [x, around(x)]);
     const was = tops(), pads = cells.map((c) => px(css(c).paddingTop)); cells.forEach((c) => c.style.setProperty('vertical-align', 'top', 'important')); const now = tops(); cells.forEach((c, i) => { if (Math.abs(was[i] - now[i]) > 0.1) c.style.setProperty('padding-top', `${pads[i] + was[i] - now[i]}px`, 'important'); });
+    held.forEach(([x, w]) => surround(x, w));
   }
 
   /* ---------- Pages ----------
@@ -304,8 +491,8 @@
   const ATOM = /^(img|svg|canvas|video|iframe|object|embed|input|select|textarea|button|hr|math|progress|meter|caption)$/, INLINE = /^inline/;
   const boxed = (s) => !!(px(s.borderTopWidth) || px(s.borderLeftWidth) || s.boxShadow !== 'none' || (s.backgroundColor !== 'rgba(0, 0, 0, 0)' && s.backgroundColor !== 'rgb(255, 255, 255)'));
   const blocky = (e) => [...e.children].some((c) => { const d = css(c).display; return d !== 'none' && (!INLINE.test(d) || blocky(c)); });
-  function paginate(base, H, pad) {
-    const zero = () => base.getBoundingClientRect().top, area = H - 2 * pad, ends = () => Math.max(0, ...$$('[data-cp-bed]', base).map((b) => box(b).bottom)); let limit = 0, next = 0, start = 0, over = 0, force = false, moves = 0, pages = 1, sent = {}; const held = new WeakSet(), pinned = new WeakSet(), loose = new WeakMap(), made = [];
+  async function paginate(base, H, pad, turnPage) {
+    const zero = () => base.getBoundingClientRect().top, area = H - 2 * pad, ends = () => Math.max(0, ...$$('[data-cp-bed]', base).map((b) => box(b).bottom)); let limit = 0, next = 0, start = 0, over = 0, force = false, moves = 0, pages = 1, early = 0, sent = {}; const held = new WeakSet(), pinned = new WeakSet(), loose = new WeakMap(), made = [];
     const box = (e) => { const b = e.getBoundingClientRect(), z = zero(); return { top: b.top - z, bottom: b.bottom - z, left: b.left, right: b.right }; };
     /* What stands in an element, from top to bottom: other elements, and runs of text with everything in their lines. */
     const items = (el) => {
@@ -330,18 +517,21 @@
       const visit = (n) => { if (n.nodeType === 3) { if (/\S/.test(n.data)) text(n); return; } if (n.nodeType !== 1) return; const s = css(n); if (s.display === 'none' || s.position === 'absolute') return; if (s.display !== 'inline' || ATOM.test(n.localName) || n.classList.contains('katex')) { const b = n.getBoundingClientRect(); if (b.height) piece(b.top - z, b.bottom - z, b.left, n, -1); return; } n.childNodes.forEach(visit); };
       run.nodes.forEach(visit); return out;
     };
-    /* Mostly one picture or one small app, with a label or a sign next to it. */
-    const picture = (e, h) => $$('img, canvas, video, iframe, object, embed', e).some((m) => m.getBoundingClientRect().height > h * 0.6);
+    /* Mostly one picture, chart or small app, with a label or a sign next to it. Things that are laid one over the other are a drawing, too. */
+    const picture = (e, h) => $$('img, canvas, video, iframe, object, embed, svg', e).some((m) => m.getBoundingClientRect().height > h * 0.6) || [...e.children].some((c) => css(c).position === 'absolute' && c.getBoundingClientRect().height > h * 0.6 && c.getBoundingClientRect().width > 40 && !c.classList.contains('cp-edge') && (/\S/.test(c.textContent) || boxed(css(c)) || c.querySelector('img, svg')));
     /* May this be cut in two? Short things and cards stay whole, unless that would leave a big hole on the page. */
     const whole = (x) => {
       const h = x.bottom - x.top, room = limit - x.top; if (!x.node) return !force && lines(x).length < 4; const e = x.node, n = e.localName; if (ATOM.test(n) || e.classList.contains('katex-display') || e.namespaceURI === SVG) return true; if (force || $$('.cp-gap', e).some((g) => { const b = box(g); return b.top < limit + 1 && b.bottom > limit + pad; })) return false; /* or cut already */
       if (h < area && shut(e)) return true; if (n === 'tr') return h < area * 0.5 && room < area * 0.25; if (/^(h[1-6]|figure|summary)$/.test(n) || h < 96 || (h < area && picture(e, h))) return true; const s = css(e);
-      if (n === 'table' || e.querySelector(':scope > table')) return h < area * 0.6 && room < area * 0.3; if (n === 'pre' || n === 'code-block' || e.dataset.testid === 'code-block') return h < area * 0.45 && room < area * 0.25; return boxed(s) && h < area * 0.75 && room < area * 0.3;
+      if (n === 'table' || e.querySelector(':scope > table')) return h < area * 0.6 && room < area * 0.3; if (n === 'pre' || n === 'code-block' || e.dataset.testid === 'code-block' || e.dataset.codeBlock === 'true') return h < area * 0.45 && room < area * 0.25; return boxed(s) && h < area * 0.75 && room < area * 0.3;
     };
     /* A heading or a short label doesn't stay behind alone at the end of a page. */
-    const core = (e) => { while (e.children.length === 1 && !ATOM.test(e.localName) && ![...e.childNodes].some((n) => n.nodeType === 3 && /\S/.test(n.data))) e = e.children[0]; return e; };
-    const lead = (x) => { if (!x) return false; const e = x.node && core(x.node), t = (x.node ? x.node.innerText || x.node.textContent || '' : x.nodes.map((n) => n.textContent).join('')).trim(), h = x.bottom - x.top; if (e && (/^h[1-6]$/.test(e.localName) || (x.node.localName === 'tr' && (x.node.parentElement.localName === 'thead' || (x.node.cells.length && [...x.node.cells].every((c) => c.localName === 'th')))))) return true; if (h > 64 || !t || (x.node && x.node.querySelector('img, canvas, table'))) return false; return /[:：]$/.test(t) || (t.length < 48 && !/[.!?…。]$/.test(t) && h < 40); };
-    const isGap = (x) => !!x.node && x.node.classList.contains('cp-gap'), blank = (tag) => { const g = doc.createElement(tag); g.className = 'cp-gap'; g.setAttribute('aria-hidden', 'true'); return g; };
+    const core = (e) => { while (!/^h[1-6]$/.test(e.localName) && e.children.length === 1 && !ATOM.test(e.localName) && ![...e.childNodes].some((n) => n.nodeType === 3 && /\S/.test(n.data))) e = e.children[0]; return e; };
+    const inked = (e) => { const q = doc.createRange(), w = doc.createTreeWalker(e, 4); let a = Infinity, b = -Infinity; for (let n = w.nextNode(); n; n = w.nextNode()) if (/\S/.test(n.data)) { q.selectNodeContents(n); for (const c of q.getClientRects()) if (c.height) { a = Math.min(a, c.top); b = Math.max(b, c.bottom); } } return Math.max(0, b - a); };
+    const lead = (x) => { if (!x) return false; const e = x.node && core(x.node), t = (x.node ? x.node.innerText || x.node.textContent || '' : x.nodes.map((n) => n.textContent).join('')).trim(), h = x.node && t.length < 60 ? inked(x.node) : x.bottom - x.top; if (e && (/^h[1-6]$/.test(e.localName) || (x.node.localName === 'tr' && (x.node.parentElement.localName === 'thead' || (x.node.cells.length && [...x.node.cells].every((c) => c.localName === 'th')))))) return true; if (h > 64 || !t || (x.node && x.node.querySelector('img, canvas, table'))) return false; return /[:：]$/.test(t) || (t.length < 48 && !/[.!?…。]$/.test(t) && h < 40); };
+    /* An empty box that only keeps things apart. A page may end behind it, but it is no reason to part a label from what it belongs to. */
+    const hollow = (x) => !!x.node && !ATOM.test(x.node.localName) && x.node.namespaceURI !== SVG && !/\S/.test(x.node.textContent) && !boxed(css(x.node)) && !$$('*', x.node).some((e) => ATOM.test(e.localName) || e.namespaceURI === SVG || boxed(css(e)));
+    const isAir = (x) => !!x.node && x.node.classList.contains('cp-air'), isGap = (x) => !!x.node && x.node.classList.contains('cp-gap'), blank = (tag) => { const g = doc.createElement(tag); g.className = 'cp-gap'; g.setAttribute('aria-hidden', 'true'); return g; };
     /* The empty block that fills up the page: from the end of what stands above (from) to the start of what comes next (probe). The free space
        on both sides goes into it. Its height comes from measuring, so everything is right by itself. Between cards that doesn't work, the PDF
        would differ from the screen; there the space belongs to the card below (loosen), or the next card starts a little lower. */
@@ -357,13 +547,21 @@
       if (g > 0 && (always || g > pad - 10 || (from < next - pad && from + g > next - pad - 1))) { const kids = [...el.children].filter((c) => css(c).display !== 'none' && !/absolute|fixed/.test(css(c).position)), was = kids.map((c) => box(c).top); el.style.setProperty('row-gap', '0px', 'important'); const now = kids.map((c) => box(c).top); kids.forEach((c, i) => { if (was[i] - now[i] > g / 2) { add(c, g); loose.set(c, g); } }); }
       row.forEach((c) => { if (loose.has(c)) { add(c, -loose.get(c)); loose.delete(c); } });
     };
+    /* Rules like "a paragraph after a paragraph" look at the neighbours, and the empty block is one now. So the margins around it are held. */
+    const steady = (e) => { const l = [e.previousElementSibling, e, e.nextElementSibling].filter((x) => x && x.namespaceURI !== SVG && !x.classList.contains('cp-gap')), see = (x) => { const s = css(x); return ['margin-top', 'margin-bottom'].map((k) => s.getPropertyValue(k)); }, was = l.map(see); return () => l.forEach((x, i) => see(x).forEach((v, j) => { if (v !== was[i][j] && /px$/.test(was[i][j])) x.style.setProperty(j ? 'margin-bottom' : 'margin-top', was[i][j], 'important'); })); };
     const gapBefore = (x, soft, prev, row) => {
       if (!x.node) { cutLine(lines(x)[0], soft, prev && prev.bottom); return; } if (isGap(x)) return; /* there is a break here already */ const e = x.node, tag = e.localName === 'tr' ? 'tr' : 'div', gap = blank(tag); if (tag === 'tr') { const td = doc.createElement('td'); td.colSpan = 100; gap.appendChild(td); }
-      const nodes = row ? row.map((m) => m.node).filter(Boolean) : [e], top = () => Math.min(...nodes.map((m) => box(m).top)); if (prev && prev.bottom >= next - pad && top() > next + soft - 0.5) return; /* it is far enough down already */ if (prev && prev.node && /flex.*column/.test(css(e.parentElement).display + css(e.parentElement).flexDirection)) { e.style.setProperty('margin-top', '0px', 'important'); if (prev.bottom < next - pad) prev.node.style.setProperty('margin-bottom', '0px', 'important'); } loosen(e.parentElement, nodes, prev ? prev.bottom : -1); if (!fill(gap, (g) => e.parentNode.insertBefore(g, e), top, soft, prev && prev.bottom)) { push(e, soft); return; }
+      const nodes = row ? row.map((m) => m.node).filter(Boolean) : [e], top = () => Math.min(...nodes.map((m) => box(m).top)); if (prev && prev.bottom >= next - pad && top() > next + soft - 0.5) return; /* it is far enough down already */ if (prev && prev.node && /flex.*column/.test(css(e.parentElement).display + css(e.parentElement).flexDirection)) { e.style.setProperty('margin-top', '0px', 'important'); if (prev.bottom < next - pad) prev.node.style.setProperty('margin-bottom', '0px', 'important'); } loosen(e.parentElement, nodes, prev ? prev.bottom : -1); const keep = steady(e); if (!fill(gap, (g) => { e.parentNode.insertBefore(g, e); keep(); }, top, soft, prev && prev.bottom)) { push(e, soft); return; }
+      made.slice(early).forEach((g) => { if (g === gap) return; let a = g; while (a && a.parentElement !== e.parentElement) a = a.parentElement; if (a && (nodes.includes(a) || nodes[0].compareDocumentPosition(a) & 4)) g.remove(); }); /* breaks in or after it, from an earlier attempt at this page */
       sent = { node: e, page: pages }; if (gap.isConnected) { const even = blank(tag); even.hidden = true; gap.after(even); made.push(even); } /* two of them, so that striped lists and tables keep their stripes */
     };
+    /* Where a line of code begins: right after the end of the line before it. The spaces in between belong to it and often stand in a piece of their own. */
+    const indent = (l) => {
+      if (l.node.nodeType !== 3 || !/pre|break-spaces/.test(css(l.node.parentElement).whiteSpace)) return [l.node, l.at]; let home = l.node.parentElement; while (/^(inline|contents)$/.test(css(home).display)) home = home.parentElement; const w = doc.createTreeWalker(home, 4); w.currentNode = l.node; let best = [l.node, l.at];
+      for (let n = l.node, i = l.at; n; n = w.previousNode(), i = n ? n.length : 0) { const t = n.data.slice(0, i), k = t.lastIndexOf('\n'); if (/\S/.test(t.slice(k + 1))) return [l.node, l.at]; /* a long line that goes on */ if (k >= 0) return k + 1 < n.length ? [n, k + 1] : best; if (i) best = [n, 0]; } return best;
+    };
     const cutLine = (l, soft, from) => {
-      const node = l.node; let ref; if (node.nodeType === 3 && l.at > 0) { ref = node.splitText(l.at); } else { ref = node; while (ref.parentElement && ref.previousSibling === null && css(ref.parentElement).display === 'inline' && !ref.parentElement.hasAttribute('data-cp-bed')) ref = ref.parentElement; }
+      const [node, at] = indent(l); let ref; if (node.nodeType === 3 && at > 0) { ref = node.splitText(at); } else { ref = node; while (ref.parentElement && ref.previousSibling === null && css(ref.parentElement).display === 'inline' && !ref.parentElement.hasAttribute('data-cp-bed')) ref = ref.parentElement; }
       const probe = doc.createRange(), rise = l.first - l.top; /* a raised sign in the line is higher than its first word */ fill(blank('span'), (g) => ref.parentNode.insertBefore(g, ref), () => { probe.selectNode(ref); const q = [...probe.getClientRects()].find((c) => c.height); return q ? q.top - zero() - rise : next + soft; }, soft, from);
     };
     /* If the page ends in the padding of a box, above or below what stands in it, that padding becomes an empty block of the same size. */
@@ -380,7 +578,9 @@
       if (held.has(e)) return; held.add(e); const s = css(e), set = (x, k, v) => x.style.setProperty(k, v, 'important'), w = s.width;
       if (s.display === 'table') {
         const cells = [...e.rows].flatMap((x) => [...x.cells]), wide = () => cells.map((c) => c.getBoundingClientRect().width), was = wide(), one = cells.filter((c) => c.colSpan === 1), px1 = one.map((c) => css(c).width), old = [e, ...one].map((x) => x.getAttribute('style'));
-        set(e, 'width', w); one.forEach((c, i) => set(c, 'width', px1[i])); if (wide().some((v, i) => Math.abs(v - was[i]) > 0.6)) [e, ...one].forEach((x, i) => styled(x, old[i])); return;
+        set(e, 'width', w); one.forEach((c, i) => set(c, 'width', px1[i]));
+        for (let k = 0; k < 2; k++) { const now = wide(), off = one.map((c) => { const i = cells.indexOf(c); return now[i] - was[i]; }); if (!off.some((d) => Math.abs(d) > 0.004)) break; one.forEach((c, i) => { if (off[i]) set(c, 'width', `${px(c.style.width) - off[i]}px`); }); } /* a word can fit into a line or not because of a hundredth */
+        if (wide().some((v, i) => Math.abs(v - was[i]) > 0.6)) [e, ...one].forEach((x, i) => styled(x, old[i])); return;
       }
       if (/grid/.test(s.display)) { const t = s.gridTemplateColumns; if (/^[\d.]+px/.test(t)) set(e, 'grid-template-columns', t); }
       else if (/flex/.test(s.display) && !/column/.test(s.flexDirection)) { const kids = [...e.children].filter((c) => !/absolute|fixed/.test(css(c).position) && css(c).display !== 'none'), l = kids.map((c) => css(c).width); kids.forEach((c, i) => { if (!/px$/.test(l[i])) return; set(c, 'flex', '0 0 auto'); set(c, 'width', l[i]); set(c, 'min-width', '0'); set(c, 'max-width', 'none'); }); }
@@ -388,25 +588,31 @@
     };
     /* A box that goes on over the edge must be one the printer can cut. */
     const unlock = (e) => {
-      const s = css(e), set = (k, v) => e.style.setProperty(k, v, 'important'), closed = /hidden|auto|scroll/.test(s.overflowY) || s.contain !== 'none'; if (/^inline-(block|flex|grid|table)$/.test(s.display)) { const w = s.width; set('display', { 'inline-block': 'flow-root', 'inline-flex': 'flex', 'inline-grid': 'grid', 'inline-table': 'table' }[s.display]); set('width', w); } else if (closed && s.display === 'block') set('display', 'flow-root');
+      const s = css(e), set = (k, v) => e.style.setProperty(k, v, 'important'), closed = /hidden|auto|scroll/.test(s.overflowY) || s.contain !== 'none'; if (/^inline-(block|flex|grid|table)$/.test(s.display)) {
+        const w = s.width, was = around(e); set('display', { 'inline-block': 'flow-root', 'inline-flex': 'flex', 'inline-grid': 'grid', 'inline-table': 'table' }[s.display]); set('width', w);
+        surround(e, was);
+      } else if (closed && s.display === 'block') set('display', 'flow-root');
       if (s.contain !== 'none') set('contain', 'none'); if (/hidden|auto|scroll/.test(s.overflowY)) set('overflow', s.overflowX === 'hidden' && s.overflowY === 'hidden' ? 'clip' : 'visible'); /* clip keeps round corners round */
-      if (!/^(td|th|tr)$/.test(e.localName)) { const h = e.getBoundingClientRect().height; set('height', 'auto'); set('max-height', 'none'); const now = e.getBoundingClientRect().height; if (h - now > 1) set('min-height', `${h}px`); }
+      if (!/^(td|th|tr)$/.test(e.localName)) {
+        const tall = (x) => x.getBoundingClientRect().height, h = tall(e), kids = [...e.children].filter((c) => c.namespaceURI !== SVG && !c.classList.contains('cp-gap') && !c.classList.contains('cp-edge')), was = kids.map(tall); set('height', 'auto'); set('max-height', 'none'); if (h - tall(e) > 1) set('min-height', `${h}px`);
+        kids.forEach((c, i) => { if (was[i] - tall(c) > 0.7) { c.style.setProperty('box-sizing', 'border-box', 'important'); c.style.setProperty('height', `${was[i]}px`, 'important'); c.style.setProperty('flex', '0 0 auto', 'important'); } });
+      }
     };
     const shrink = (e) => { moves++; const b = box(e), under = limit - Math.max(b.top, start) - 2, k = Math.max(0.2, (under > area * 0.5 ? under : area - 2) / (b.bottom - b.top)); e.style.setProperty('zoom', String(k), 'important'); };
     /* Moves one of several things that stand side by side to the next page. The printer would move all of them if the page ended in a margin, so the empty block goes inside. Only a picture has no inside. */
     const push = (e, soft) => {
-      if (!ATOM.test(e.localName) && (/^t[dh]$/.test(e.localName) || /flex|grid/.test(css(e.parentElement).display))) { const l = items(e); if (l.length && !isGap(l[0]) && l[0].top < next + soft - 0.5) { unlock(e); hold(e); gapBefore(l[0], soft); } return; }
+      if (!ATOM.test(e.localName) && (/^t[dh]$/.test(e.localName) || /flex|grid/.test(css(e.parentElement).display))) { const f = items(e).find((x) => !isAir(x)); if (f && !isGap(f) && f.top < next + soft - 0.5) { unlock(e); hold(e); gapBefore(f, soft); } return; }
       const by = next + soft - box(e).top; if (by > 0.3) { moves++; e.style.setProperty('margin-top', `${px(css(e).marginTop) + by}px`, 'important'); }
     };
     /* Cards that are cut keep their height in the row, whatever their neighbours do. A card with a colour of its own that would only begin on the next page goes to the start of the row. */
     const pin = (row) => row.forEach((x) => {
       const e = x.node, o = e && css(e.parentElement); if (!e || pinned.has(e) || !/flex|grid/.test(o.display)) return; pinned.add(e); const s = css(e); if (!/center|end|baseline/.test(s.alignSelf === 'auto' ? o.alignItems : s.alignSelf)) return;
-      const was = box(e).top, own = boxed(s); e.style.setProperty('align-self', 'flex-start', 'important'); const by = was - box(e).top; if (by > 0.3 && (!own || was < limit - 24)) { const k = own ? 'margin-top' : 'padding-top'; e.style.setProperty(k, `${px(s.getPropertyValue(k)) + by}px`, 'important'); }
+      const was = box(e).top, own = boxed(s); e.style.setProperty('align-self', 'flex-start', 'important'); const by = was - box(e).top; if (by > 0.3 && (!own || was < limit - 24)) { const k = own ? 'margin-top' : 'padding-top'; e.style.setProperty(k, `${px(s.getPropertyValue(k)) + by}px`, 'important'); } else if (Math.abs(by) > 0.3) e.dataset.cpMoved = '';
     });
     /* Three outcomes. 'cut': there is a break now. 'before': nothing in here can be cut, all of it belongs on the next page.
        'tail': everything in here fits, only its empty end hangs over; the break belongs before whatever comes next.
        soft: in a box with a colour, a little room stays between the words and the edge at which the box is cut. */
-    const cutRun = (x, soft) => { const l = lines(x), tall = force && l.find((q) => q.node.nodeType === 1 && q.bottom - q.top > area - 2); if (tall) { shrink(tall.node); return 'tail'; } let k = l.findIndex((q) => q.bottom > limit - soft + 0.5); if (k < 0) return 'tail'; if (!force) { if (l.length - k < 2 && k > 2) k--; if (k < 2) return 'before'; } else if (k < 1) k = 1; if (!l[k]) return 'tail'; cutLine(l[k], soft); return 'cut'; };
+    const cutRun = (x, soft) => { const l = lines(x), tall = force && l.find((q) => q.node.nodeType === 1 && q.bottom - q.top > area - 2); if (tall) { shrink(tall.node); return 'tail'; } let k = l.findIndex((q) => q.bottom > limit - soft + 0.5); if (k < 0) return 'tail'; if (l[k].node.nodeType === 1 && l[k].node.classList.contains('cp-gap')) return l[k].bottom > limit + pad ? 'cut' : 'tail'; /* a break already */ if (!force) { if (l.length - k < 2 && k > 2) k--; if (k < 2) return 'before'; } else if (k < 1) k = 1; if (!l[k]) return 'tail'; cutLine(l[k], soft); return 'cut'; };
     const split = (el, soft) => {
       const own = el !== base && boxed(css(el)); if (el !== base) { unlock(el); hold(el); } if (own) soft = 12; const l = items(el), end = limit - soft, inside = (x) => (x.node ? split(x.node, soft) : cutRun(x, soft)), tail = () => { if (own) over = Math.max(over, box(el).bottom); return 'tail'; };
       if (!l.length) return own && !force ? 'before' : tail();
@@ -425,14 +631,14 @@
         }
         return done || tail();
       }
-      let k = l.findIndex((x) => x.bottom > end + 0.5); if (k < 0) return tail(); const x = l[k]; let how = 'before'; if (isGap(x)) { if (x.bottom > limit + pad) return 'cut'; how = 'tail'; } /* a break, or what was once the padding of a box */
-      else if (x.top < end - 24 && !whole(x)) how = inside(x); if (how === 'cut') return 'cut'; if (how === 'tail' && ++k >= l.length) return tail();
-      const was = k; while (k > 0 && lead(l[k - 1])) k--; if (k === 0 && was > 0 && l[0].top <= start + 40) k = was;
+      let k = l.findIndex((x) => x.bottom > end + 0.5); if (k < 0) return tail(); const x = l[k]; let how = 'before'; if (isAir(x)) { x.node.style.height = `${Math.max(0, limit - x.top)}px`; x.bottom = Math.max(x.top, limit); moves++; how = 'tail'; } else if (isGap(x)) { if (x.bottom > limit + pad) return 'cut'; how = 'tail'; } /* a break, or what was once the padding of a box */
+      else if (x.top < end - 24 && !whole(x)) how = inside(x); if (how === 'cut') return 'cut'; if (how === 'tail') { do k++; while (l[k] && isAir(l[k])); if (k >= l.length) return tail(); }
+      const was = k; while (k > 0 && (lead(l[k - 1]) || hollow(l[k - 1]))) k--; if (k < was && l[k].top <= start + 40) k = was; if (k > 0) while (k < was && hollow(l[k])) k++;
       if (k === 0 || l[k].top <= start + soft + 4 || (l[k].node && l[k].node === sent.node && sent.page === pages - 1)) { /* it stands at the top of the page already, or was moved here from the last one: moving it on would never end */ if (!force) return 'before'; if (x.node && ATOM.test(x.node.localName)) { shrink(x.node); if (!l[k + 1]) return tail(); gapBefore(l[k + 1], soft, x); return 'cut'; } return x.node && !whole(x) ? split(x.node, soft) : 'cut'; }
       gapBefore(l[k], soft, l[k - 1]); return 'cut';
     };
-    for (; pages < 1500; pages++) {
-      limit = pages * H - pad; next = pages * H + pad; start = (pages - 1) * H + pad; over = 0; if (ends() <= limit + 0.5) break; force = false;
+    for (; pages < 1500; pages++) { await turnPage(pages);
+      limit = pages * H - pad; next = pages * H + pad; start = (pages - 1) * H + pad; early = made.length; over = 0; if (ends() <= limit + 0.5) break; force = false;
       let how = 'tail'; for (let i = 0, was = -1; i < 24 && was !== moves; i++) { /* a card that moves takes others along, so once more until nothing hangs over */
         was = moves; force = false; let h1 = split(base, 0); if (h1 === 'before') { force = true; h1 = split(base, 0); } /* something bigger than a page stands right at its beginning */ if (h1 !== 'tail') how = h1;
       }
@@ -444,8 +650,10 @@
 
   /* ---------- Is the copy the same? ----------
      what: words, pics, drawn, tables, rows, cells, maths, frames, sizes, code, links, fields = different from the page
+           missing, source = a message, or words in one, that ChatGPT's own data has and the copy doesn't     order = a message stands in another place
+           older = the beginning of a long chat didn't load     translated = Chrome shows the page in another language, so it isn't the original
            broken, photo, busy = the page itself could not show it     side, edge = it is there, but could not be seen on paper
-           moved = the printer would put it in a different place
+           place = it stands somewhere else than in the chat     moved = the printer would put it in a different place
            browser = small apps can only be moved in Chrome and Edge */
   const GONE = /[\s\u200b-\u200d\u2060\ufeff\u00ad]/, squash = (s) => s.normalize('NFC').replace(/[\s\u200b-\u200d\u2060\ufeff\u00ad]+/g, ''), short = (s) => (s.length > 90 ? s.slice(0, 88) + '…' : s), COUNTS = ['drawn', 'tables', 'rows', 'cells', 'maths', 'frames', 'code'], LISTS = ['pics', 'links', 'fields', 'sizes'];
   /* The place where two texts differ, as it is written there, with a few words around it. */
@@ -457,22 +665,50 @@
     const bad = [], add = (what, page, copy) => bad.push({ turn: n, what, page, copy }); if (squash(a.text) !== squash(b.text)) add('words', ...spot(a.text, b.text));
     for (const k of COUNTS) if (a[k] !== b[k]) add(k, a[k], b[k]); for (const k of LISTS) if (a[k].join('\n') !== b[k].join('\n')) add(k, a[k].length, b[k].length); if (b.broken) add('broken', a.broken, b.broken); return bad;
   }
+  /* The words of a message as its author wrote them, without the signs for bold, links, tables and so on, in pieces that must stand on the
+     page letter for letter. Where the page shows something else on purpose (a formula, a source, an address), a piece ends. */
+  const letters = (t) => t.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ''), CUT = '\u0000';
+  function pieces(text) {
+    const out = []; let code = '', math = false, drawing = false;
+    for (const raw of text.replace(/\ue200(\w+)(?:\ue202([^\ue201\ue202]*))?[^\ue201]*\ue201/g, (m, kind, t) => (kind === 'url' ? `${CUT}${t || ''}${CUT}` : CUT)).split('\n')) {
+      const fence = /^\s*(?:>\s*)*(?:[-*+]\s+|\d+[.)]\s+)?(`{3,}|~{3,})/.exec(raw); if (fence && (!code || (fence[1][0] === code[0] && fence[1].length >= code.length && !/[^`~\s>]/.test(raw)))) { code = code ? '' : fence[1]; drawing = /^\s*(?:>\s*)*(?:[-*+]\s+|\d+[.)]\s+)?[`~]+\s*(mermaid|svg|dot|plantuml|latex-?math)\b/i.test(raw); continue; } if (code) { if (!drawing) out.push(raw); continue; } if (/^\s*:{2,}/.test(raw)) continue; /* a command for the layout */
+      if (/^\s*(\\\[|\$\$)\s*$/.test(raw)) { math = !math; continue; } if (/^\s*\\\]\s*[.,;]?\s*$/.test(raw)) { math = false; continue; } if (math) continue;
+      out.push(...raw.replace(/&#(x[\da-f]{1,6}|\d{1,7});/gi, (m, v) => { try { return String.fromCodePoint(/^x/i.test(v) ? parseInt(v.slice(1), 16) : +v); } catch (e) { return CUT; } }).replace(/:{1,3}[a-z][\w-]*\{[^{}]*\}|\S {2,}(?=\S)/gi, (m) => (m[0] === ':' ? CUT : m[0] + CUT)).replace(/\\\[.*?\\\]|\\\(.*?\\\)|\$\$.*?\$\$/g, CUT).replace(/(^|[^\\\w])\$(?=\S)[^$\n]*?\S\$(?!\w)/g, `$1${CUT}`).replace(/!\[[^\]]*\]\([^)]*\)|\[[^\]]*\]\((?:sandbox|attachment|file):[^)]*\)/g, CUT).replace(/\[([^\]]*)\]\((?:[^()\s]|\([^()]*\))*(?:\s+"[^"]*")?\)/g, `${CUT}$1${CUT}`).replace(/<[^<>\s][^<>]*>|https?:\/\/\S+|\bwww\.\S+|&[a-z]+;|:contentReference\S*|【[^】]*】/gi, CUT).replace(/^(\s*(?:>\s*)*)(?:[-*+]\s+(?:\[[ xX]\]\s+)?|\d+[.)]\s+)/, '$1').split(CUT));
+    }
+    return out.map((t) => [t.trim(), letters(t)]).filter(([, l]) => l.length > 7);
+  }
+  /* An answer that is a program: its own strings, as far as its plain version has them. The rest are names of colours and the like. */
+  function strings(x) { const all = pieces(x.text).map(([, l]) => l).join('\n'), out = new Map(), go = (v) => { if (typeof v === 'string') { const l = letters(v); if (l.length > 7 && all.includes(l)) out.set(l, v.trim()); } else if (v && typeof v === 'object') Object.values(v).forEach(go); }; go(x.code.constants); return [...out].map(([l, v]) => [v, l]); }
+  /* What stands in the chat's own data but not in the copy: whole messages, or words in them. In the same order, too. */
+  const holders = (all) => { const at = new Map(); all.forEach((x) => (x.ids || []).forEach((i) => at.set(i, [...new Set([...(at.get(i) || []), x])]))); return at; };
+  const gaps = (x, at, side) => { const there = letters(at.map((q) => `${q[side].text}\n${q.drawn.words}\n${q.drawn.extra}`).join('\n')); x.l = x.l || (x.code ? strings(x) : pieces(x.text)); return x.l.filter(([, l]) => !there.includes(l)); };
+  function lost(want, all) {
+    const bad = [], have = holders(all); if (!have.size) return null; /* the page has no numbers to compare by */ let last = -1; const away = new Set(all.flatMap((x) => x.away || []));
+    want.forEach((x, i) => {
+      if (away.has(x.id)) return;
+      const at = have.get(x.id); if (!at) { bad.push({ turn: i + 1, what: 'missing', page: short(x.text.replace(/\s+/g, ' ').trim() || x.role), copy: '' }); return; }
+      const gone = gaps(x, at, 'now'); if (gone.length) bad.push({ turn: i + 1, what: 'source', page: short(gone[0][0]), copy: '', more: gone.length - 1 });
+      const apps = at.reduce((n, q) => n + q.now.frames, 0); if (apps < x.apps) bad.push({ turn: i + 1, what: 'frames', page: x.apps, copy: apps });
+      const k = all.indexOf(at[0]); if (k < last) bad.push({ turn: i + 1, what: 'order', page: '', copy: '' }); last = Math.max(last, k);
+    });
+    return bad;
+  }
   /* Every word and every picture on the paper, and where it stands. What a box cuts off on the page itself can't be seen there either. */
   function ruler(base) {
     const range = doc.createRange(), walk = doc.createTreeWalker(base, 4), all = [], cages = new Map();
     const cage = (e) => { let l = cages.get(e); if (!l) { l = []; for (let x = e; x && x !== base; x = x.parentElement) { const s = css(x); if (s.overflowX !== 'visible' || s.overflowY !== 'visible') l.push(x.getBoundingClientRect()); } cages.set(e, l); } return l; };
     for (let n = walk.nextNode(); n; n = walk.nextNode()) { const e = n.parentElement; if (!/\S/.test(n.data) || !shown(e)) continue; const sign = signFont(css(e)), maths = !!e.closest('.katex, math'); for (const m of n.data.matchAll(/\S+/g)) all.push({ n, a: m.index, b: m.index + m[0].length, t: m[0], sign, maths }); }
     $$('img, svg, iframe, object, embed, canvas, video, hr, input, select, textarea', base).forEach((e) => { if (shown(e) && !e.parentElement.closest('svg')) all.push({ e, t: e.getAttribute('alt') || e.getAttribute('aria-label') || e.localName }); });
-    const gone = (e, b) => cage(e).some((r) => b.top > r.bottom - 1 || b.bottom < r.top + 1 || b.left > r.right - 1 || b.right < r.left + 1);
+    const inside = (e, b) => { let l = b.left, r = b.right; cage(e).forEach((c) => { l = Math.max(l, c.left); r = Math.min(r, c.right); }); return [l, r]; }, gone = (e, b) => cage(e).some((r) => b.top > r.bottom - 1 || b.bottom < r.top + 1 || b.left > r.right - 1 || b.right < r.left + 1);
     const see = (x) => { if (x.e) return [x.e.getBoundingClientRect()]; range.setStart(x.n, x.a); range.setEnd(x.n, x.b); return [...range.getClientRects()].filter((q) => q.width > 1 && q.height > 3); };
-    const at = [], list = all.filter((x) => { const l = see(x), e = x.e ? x.e.parentElement : x.n.parentElement; if (!l.length || l.every((b) => gone(e, b))) return false; at.push(l); return true; }); return { list, at, gone, now: () => list.map(see) };
+    const at = [], list = all.filter((x) => { const l = see(x), e = x.e ? x.e.parentElement : x.n.parentElement; if (!l.length || l.every((b) => gone(e, b))) return false; at.push(l); return true; }); return { list, at, gone, inside, now: () => list.map(see) };
   }
   /* What is there but couldn't be seen on paper: beside it, or under the white margin between two pages. And what the printer would put in
      a different place: columns are cut by the same rules as pages, so the paper is laid out in columns of one page each, for a moment. */
   function cut(base, w, h, pages) {
-    const bad = [], add = (what, t) => { if (bad.length < 5) bad.push({ turn: 0, what, page: short(String(t).trim()), copy: '' }); }, { list, at, gone, now } = ruler(base), z = base.getBoundingClientRect(), page = (b) => Math.floor(((b.top + b.bottom) / 2 - z.top) / h);
-    const edges = $$('.cp-edge', base).map((e) => { const b = e.getBoundingClientRect(); return [b.top, b.bottom]; }), covers = (b, f) => { const k = page(b); return [edges[k - 1], edges[k]].some((q) => q && f(q)); };
-    list.forEach((x, i) => { for (const b of at[i]) { const y = (b.top + b.bottom) / 2; if (x.n && (b.left < z.left - 1 || b.right > z.left + w + 1)) add('side', x.t); else if (covers(b, ([p, q]) => (x.maths ? y > p && y < q : Math.min(b.bottom, q) - Math.max(b.top, p) > 0.5))) add('edge', x.t); else continue; break; } });
+    const bad = [], add = (what, t) => { if (bad.length < 5) bad.push({ turn: 0, what, page: short(String(t).trim()), copy: '' }); }, { list, at, gone, inside, now } = ruler(base), z = base.getBoundingClientRect(), page = (b) => Math.floor(((b.top + b.bottom) / 2 - z.top) / h);
+    const edges = $$('.cp-edge', base).map((e) => { const b = e.getBoundingClientRect(); return [b.top, b.bottom]; }), spare = (e) => { for (let x = e.parentElement, i = 0; x && i < 5; x = x.parentElement, i++) { const m = px(css(x).marginTop); if (m < 0) return Math.min(12, -m); } return 0; }, covers = (b, f) => { const k = page(b); return [edges[k - 1], edges[k]].some((q) => q && f(q)); };
+    list.forEach((x, i) => { for (const b of at[i]) { const y = (b.top + b.bottom) / 2; const [p1, p2] = x.n ? inside(x.n.parentElement, b) : [0, 0]; if (x.n && p2 > p1 && (p1 < z.left - 1 || p2 > z.left + w + 1)) add('side', x.t); else if (covers(b, ([p, q]) => (x.maths ? y > p && y < q : Math.min(b.bottom, q) - Math.max(b.top, p) > 0.5 + (x.e && x.e.localName === 'iframe' ? spare(x.e) : 0)))) add('edge', x.t); else continue; break; } });
     for (const e of $$('*', base)) { if (e.classList.contains('cp-edge') || e.closest('.cp-gap, svg') || !boxed(css(e))) continue; for (const b of e.getClientRects()) if (b.width > 1 && b.height > 1 && edges.some(([p, q]) => b.top > p + 0.5 && b.top < q - 0.5) && !gone(e.parentElement, b)) { add('edge', e.innerText || e.localName); break; } }
     if (pages < 2 || bad.length) return bad;
     const try1 = sheet(`html[data-cp] body { width: ${w}px !important; height: ${h}px !important; column-width: ${w}px !important; column-count: auto !important; column-gap: 0 !important; column-fill: auto !important; } html[data-cp] [data-cp-root] { margin: 0 !important; zoom: 1 !important; box-shadow: none !important; }`);
@@ -487,62 +723,91 @@
   }
 
   /* ---------- All together ---------- */
-  const PACE = [30, 180, 600];
+  const PACE = [30, 120, 300];
   async function once(opts, time) {
-    const id = opts.site || here(), site = SITES[id], pace = PACE[Math.min(time, 2)], tell = opts.tell || (() => {}), ctx = { given: new WeakSet(), late: [], patience: 15000 + time * 10000 }; if (!site) throw new Error('no-chat');
-    for (const end = Date.now() + (opts.wait || 3000); !turnsOf(site).length;) { if (Date.now() > end) throw new Error('no-chat'); await wait(100); }
-    sheet(READ); let turns = turnsOf(site); const box = scroller(turns[0]), was = box.scrollTop; undo.push(() => { box.scrollTop = was; });
-    const list = turns.length > 1 ? listOf(turns) : turns[0].parentElement; list.setAttribute('data-cp-see', ''); undo.push(() => list.removeAttribute('data-cp-see'));
-    /* Some pages hold on to the end of the chat until the mouse wheel turns over a message. Older messages may only load when the first one is reached. */
-    turns[0].dispatchEvent(new root.WheelEvent('wheel', { deltaY: -300, bubbles: true, cancelable: true, composed: true })); await wait(80);
-    for (let still = 0, last = '', n = 0; still < 2 && n < 200; n++) { turns = turnsOf(site); if (!turns.length) break; turns[0].scrollIntoView({ block: 'start', behavior: 'instant' }); await wait(Math.max(60, pace)); const t = turnsOf(site), now = `${t.length} ${t[0] ? keyOf(t[0]) : ''}`; still = now === last ? still + 1 : 0; last = now; }
-    /* From the first to the last. Each one is copied as soon as it is complete, because long chats forget what is far away. */
-    const reads = [], done = new Set(), units = new Set();
-    for (let guard = 0, idle = 0; guard < 5000; guard++) {
-      const now = turnsOf(site), k = now.findIndex((t, i) => !done.has(keyOf(t) || `#${i}`)); if (k < 0) { if (idle++ > 4) break; if (now.length) now[now.length - 1].scrollIntoView({ block: 'start', behavior: 'instant' }); await wait(Math.max(80, pace)); continue; } idle = 0; const next = now[k]; done.add(keyOf(next) || `#${k}`);
-      const unit = list.contains(next) ? unitOf(next, list) : next; if (units.has(unit)) continue; units.add(unit); unit.scrollIntoView({ block: 'nearest', behavior: 'instant' }); $$(site.open, unit).filter(shown).forEach((b) => b.click()); await settled(unit, site, pace, ctx); if (!unit.isConnected || !shown(next)) continue;
-      reads.push({ ...read(unit, site), turn: next, key: keyOf(next) }); tell({ step: 'read', done: reads.length, all: Math.max(reads.length, new Set(now.map((t) => (list.contains(t) ? unitOf(t, list) : t))).size) });
+    const id = opts.site || here(), site = SITES[id], pace = PACE[Math.min(time, 2)], tell = opts.tell || (() => {}), ctx = { given: new WeakSet(), late: [], tell, patience: 15000 + time * 10000 }; if (!site) throw new Error('no-chat');
+    const slow = /\/(share|c|s|app|gemini)\/[\w/-]{6,}/.test(root.location.pathname) ? 15000 : 0; /* the address of a chat: on a slow connection it may still be on its way */
+    for (const end = clock() + Math.max(opts.wait || 3000, slow); !turnsOf(site).length;) { if (clock() > end) throw new Error('no-chat'); await wait(100); }
+    const start = scroller(turnsOf(site)[0]), home = start === doc.scrollingElement ? -1 : start.scrollTop; undo.push(() => { if (home >= 0) for (const ms of [30, 150, 500]) root.setTimeout(() => { const t = !doc.querySelector('[data-cp-root]') && turnsOf(site)[0], b = t && scroller(t); if (b && b !== doc.scrollingElement && Math.abs(b.scrollTop - home) > 2) b.scrollTop = home; }, ms); });
+    sheet(READ); listen(); const asked = source(id); if (gloomy()) await sunrise(site); const dark = !!site.tall && gloomy(), keep = dark && turnsOf(site).some((t) => t.querySelector('iframe')); /* small apps that stay dark can't be read on white paper: then all of it stays as it is */ if (site.tall && deaf(site).length) await renew(site); const want = await asked; if (!turnsOf(site).length) throw new Error('no-chat');
+    ctx.none = want && want.none; const rolled = []; for (let x = turnsOf(site)[0]; x; x = x.parentElement) rolled.push([x, x.scrollTop, x.scrollLeft]); undo.push(() => rolled.forEach(([x, t, l]) => { if (x.scrollTop !== t) x.scrollTop = t; if (x.scrollLeft !== l) x.scrollLeft = l; }));
+    const stretched = !!site.tall && await unroll(site, want, ctx); let turns = turnsOf(site); const box = scroller(turns[0]), was = box.scrollTop; undo.push(() => { box.scrollTop = was; });
+    const list = turns.length > 1 ? listOf(turns) : turns[0].parentElement; list.setAttribute('data-cp-see', ''); undo.push(() => list.removeAttribute('data-cp-see')); surface = ground(list); night = !keep && (dark || bright(surface) < 0.4); if (surface === 'rgb(255, 255, 255)') surface = '';
+    if (!stretched) { /* Some pages hold on to the end of the chat until the mouse wheel turns over a message. Older messages may only load when the first one is reached. */
+      turns[0].dispatchEvent(new root.WheelEvent('wheel', { deltaY: -300, bubbles: true, cancelable: true, composed: true })); await wait(80);
+      for (let last = '', since = clock(), n = 0; n < 600; n++) { turns = turnsOf(site); if (!turns.length) break; turns[0].scrollIntoView({ block: 'start', behavior: 'instant' }); await wait(Math.max(60, pace)); const t = turnsOf(site), now = `${t.length} ${t[0] ? keyOf(t[0]) : ''}`; if (now !== last) { last = now; since = clock(); } else if (clock() - since > (older(site) ? 45000 : 600 + pace)) break; }
+      ctx.short = !!older(site);
+    }
+    const reads = [], done = new Set(), units = new Set(), unitFor = (t) => (list.contains(t) ? unitOf(t, list) : t), unfold = (u) => $$(site.open, u).filter(shown).forEach((b) => b.click());
+    const take = (l) => { const c = readAll(l.map(([u]) => u), site); l.forEach(([u, t], i) => reads.push({ ...c[i], turn: t, key: keyOf(t), ids: idsOf(u), away: awayOf(u) })); };
+    /* The whole chat is there at once: as soon as everything stands still, it is read in one go. A message can leave the page for a moment and come
+       back as a new one, folded again; so only what was read counts, and what is left gets another round. */
+    const rest = () => { const m = new Map(); turnsOf(site).forEach((t) => { const u = unitFor(t); if (!units.has(u) && !m.has(u)) m.set(u, t); }); return m; };
+    for (let i = 0; stretched && i < 8; i++) {
+      const l = rest(); if (!l.size) break; const say = (k) => tell({ step: 'read', done: reads.length + k, all: reads.length + l.size }); say(1); [...l.keys()].forEach(unfold);
+      await unroll(site, want, ctx); /* a long question that was folded makes the chat longer */ const there = [...rest().keys()]; if (there.length) await pass(site, ctx.box, there, say); await settled(list, site, pace, ctx);
+      const ready = [...rest()].filter(([u]) => i > 1 || !$$(site.open, u).some(shown)); ready.forEach(([u]) => units.add(u)); take(ready);
+    }
+    if (stretched) reads.sort((a, b) => (a.unit.compareDocumentPosition(b.unit) & 4 ? -1 : 1));
+    /* Otherwise from the first to the last. Each one is copied as soon as it is complete, because long chats forget what is far away. */
+    for (let guard = 0, idle = 0; !stretched && guard < 5000; guard++) {
+      const now = turnsOf(site), k = now.findIndex((t, i) => !done.has(keyOf(t) || `#${i}`));
+      if (k < 0) { /* none left in sight: on by most of a screen, to the end of the chat */ if (idle > 2) break; const at = box.scrollTop; box.scrollTop += Math.max(200, root.innerHeight * 0.7); const end = Math.abs(box.scrollTop - at) < 2; await until(() => turnsOf(site).some((t) => !done.has(keyOf(t)) && keyOf(t)), (end ? 120 : 400) + pace); idle = end ? idle + 1 : 0; continue; } idle = 0; const next = now[k]; done.add(keyOf(next) || `#${k}`);
+      const unit = unitFor(next); if (units.has(unit)) continue; units.add(unit); unit.scrollIntoView({ block: 'nearest', behavior: 'instant' }); unfold(unit); await settled(unit, site, pace, ctx); if (!unit.isConnected || !shown(next)) continue;
+      take([[unit, next]]); tell({ step: 'read', done: reads.length, all: Math.max(reads.length, new Set(now.map(unitFor)).size) });
     }
     if (!reads.length) throw new Error('no-chat');
     /* The second look: whatever has changed since it was copied is copied again. Small apps keep growing for a moment after they are there. */
     tell({ step: 'check' }); const apps = () => reads.map((r) => (r.unit.isConnected ? $$('iframe', r.unit).map((f) => f.offsetHeight).join() : '')).join('|');
     for (let round = 0; round < 6; round++) {
-      let n = 0; if (/\d/.test(apps())) for (let last = '', since = 0, end = Date.now() + 9000; Date.now() < end;) { const now = apps(); if (now !== last) { last = now; since = Date.now(); } else if (Date.now() - since > 700 + pace) break; await wait(80); }
-       for (const r of reads) {
-        if (!r.turn.isConnected) { /* the page has thrown it away because it is far off: go there again, once */
-          if (round || !r.key) continue; (r.unit.isConnected ? r.unit : list).scrollIntoView({ block: 'center', behavior: 'instant' }); let t = null; for (let i = 0; i < 12 && !t; i++) { await wait(Math.max(30, pace / 2)); t = turnsOf(site).find((x) => keyOf(x) === r.key); } if (!t) continue;
-          r.turn = t; r.unit = list.contains(t) ? unitOf(t, list) : t; await settled(r.unit, site, pace, ctx); if (!r.turn.isConnected) continue;
-        }
-        if (!pending(r.unit, site, ctx.given) && !compare(seen(r.unit, outOf(r.unit, site)), r.was, 0).some((p) => p.what !== 'broken')) continue; n++; await settled(r.unit, site, Math.max(120, pace), ctx); if (r.turn.isConnected) Object.assign(r, read(r.unit, site));
+      if (/\d/.test(apps())) for (let last = '', since = 0, end = clock() + 9000; clock() < end;) { const now = apps(); if (now !== last) { last = now; since = clock(); } else if (clock() - since > 700 + pace) break; await wait(80); }
+      const again = [], fresh = (r, x) => compare(x, r.was, 0).some((p) => p.what !== 'broken');
+      if (!round) for (const r of reads) { /* the page has thrown it away because it is far off: go there again, once */
+        if (r.turn.isConnected || !r.key) continue; (r.unit.isConnected ? r.unit : list).scrollIntoView({ block: 'center', behavior: 'instant' }); let t = null; for (let i = 0; i < 12 && !t; i++) { await wait(Math.max(30, pace / 2)); t = turnsOf(site).find((x) => keyOf(x) === r.key); } if (!t) continue;
+        r.turn = t; r.unit = unitFor(t); await settled(r.unit, site, pace, ctx); if (!r.turn.isConnected) continue; const [x] = readAll([r.unit], site); if (fresh(r, x.was)) Object.assign(r, x);
       }
-      if (!n) break;
+      const here = reads.filter((r) => r.turn.isConnected), now = look(here.map((r) => r.unit), here.map((r) => outOf(r.unit, site))); here.forEach((r, i) => { if (pending(r.unit, site, ctx.given, ctx) || r.parts !== r.unit.getElementsByTagName('*').length || fresh(r, now[i])) again.push(r); });
+      if (!again.length && want && round < 3) { /* ChatGPT's own data has words that aren't on the page yet: a moment more, in case something still comes */
+        const at = holders(reads), away = new Set(reads.flatMap((r) => r.away)), thin = [...new Set(want.flatMap((x) => (at.has(x.id) && !away.has(x.id) && gaps(x, at.get(x.id), 'was').length ? at.get(x.id) : [])))].filter((r) => r.unit.isConnected), size = () => thin.map((r) => r.unit.textContent.length).join(), was = size();
+        if (thin.length) { thin[0].unit.scrollIntoView({ block: 'center', behavior: 'instant' }); if (await until(() => size() !== was, round ? 900 : 2500)) again.push(...thin); }
+      }
+      if (!again.length) break; const slow = Math.max(120, pace); if (stretched) await settled(list, site, slow, ctx); else for (const r of again) await settled(r.unit, site, slow, ctx);
+      const left = again.filter((r) => r.turn.isConnected && r.unit.isConnected), l = readAll(left.map((r) => r.unit), site); left.forEach((r, i) => Object.assign(r, l[i]));
     }
-    const late = ctx.late.filter((e) => e.isConnected && (e.localName === 'img' ? !e.complete : e.getClientRects().length && (e.getAttribute('aria-busy') === 'true' || e.getAttribute('role') === 'status'))).map((e) => reads.findIndex((r) => r.unit.contains(e)) + 1);
+    const late = ctx.late.filter((e) => e.isConnected && (e.localName === 'img' ? !e.complete : site.blank && e.matches(site.blank) ? empty(e) : e.getClientRects().length && (e.getAttribute('aria-busy') === 'true' || e.getAttribute('role') === 'status'))).map((e) => reads.findIndex((r) => r.unit.contains(e)) + 1);
     /* What stands above the first message: the date, the title. */
-    turns = turnsOf(site); const first = reads[0].unit, top = site.head.map((s) => $$(s).find((e) => shown(e) && !e.closest('[data-cp-root]') && !reads.some((r) => r.unit.contains(e)))).find(Boolean), head = top && first.isConnected ? { ...read(top, site), space: Math.min(56, Math.max(16, Math.round(first.getBoundingClientRect().top - top.getBoundingClientRect().bottom))), shift: Math.round(top.parentElement.getBoundingClientRect().left - list.getBoundingClientRect().left) } : null;
+    turns = turnsOf(site); const first = reads[0].unit, top = site.head.map((s) => $$(s).find((e) => shown(e) && !e.closest('[data-cp-root]') && !reads.some((r) => r.unit.contains(e)))).find(Boolean), head = top && first.isConnected ? { ...readAll([top], site)[0], space: Math.min(56, Math.max(16, Math.round(first.getBoundingClientRect().top - top.getBoundingClientRect().bottom))), shift: Math.round(top.parentElement.getBoundingClientRect().left - list.getBoundingClientRect().left) } : null;
     /* The paper: as wide as the chat plus its margins, in the shape of an A4 sheet, or one long sheet. */
-    const boxes = []; for (let x = list; x && x !== doc.body; x = x.parentElement) boxes.push(x); daylight(boxes); await freeze(); const own = ground(list);
+    const boxes = []; for (let x = list; x && x !== doc.body; x = x.parentElement) boxes.push(x); if (!keep) daylight(boxes); await freeze(); const own = ground(list);
     const margin = opts.margin || 76, pad = opts.pad || 40, base = doc.createElement('div'); base.setAttribute('data-cp-root', ''); const paper = sheet(PAPER(2400, 3000, pad, '#fff')), headBed = head && house(top.parentElement, base, true), bed = house(list, base); if (head) headBed.appendChild(head.twin); reads.forEach((r) => bed.appendChild(r.twin));
     doc.body.appendChild(base); doc.documentElement.setAttribute('data-cp', ''); undo.push(() => { base.remove(); doc.documentElement.removeAttribute('data-cp'); }); const all = head ? [head, ...reads] : reads; all[0].twin.style.setProperty('margin-top', '0px', 'important'); all.forEach((r) => r.todo.forEach((f) => f())); const frames = all.flatMap((r) => r.frames); undo.push(() => frames.forEach((m) => m.back())); frames.forEach((m) => m.go());
-    const colour = paperColour(bed, own), zero = bed.getBoundingClientRect().left, [l, r] = span(bed), by8 = (v) => Math.ceil(v / 8) * 8, need = Math.round(r - l), wide = Math.min(Math.max(need, 560), 1040), w = by8(wide + margin * 2), sheetH = by8(w * 297 / 210); /* 8 px are 25 dots of a printer: no rounding from page to page */
+    const ink = [...$$('*', bed)].filter((e) => !e.closest('.cp-air') && (/^(img|svg|canvas|video|iframe|input|select|textarea|table)$/.test(e.localName) || [...e.childNodes].some((c) => c.nodeType === 3 && /\S/.test(c.data)))).pop(); if (ink) $$('.cp-air', bed).forEach((g) => { if (ink.compareDocumentPosition(g) & 4) g.remove(); });
+    tuck(bed, 1040); const colour = paperColour(bed, own), zero = bed.getBoundingClientRect().left, [l, r] = span(bed), by8 = (v) => Math.ceil(v / 8) * 8, need = Math.round(r - l), wide = Math.min(Math.max(need, 560), 1040), w = by8(wide + margin * 2), sheetH = by8(w * 297 / 210); /* 8 px are 25 dots of a printer: no rounding from page to page */
     const left = Math.round((w - Math.min(need, wide)) / 2) - Math.floor(l - zero); bed.style.setProperty('margin-left', `${left}px`, 'important'); if (need > wide) bed.style.setProperty('zoom', String(wide / need), 'important');
     if (head) { headBed.style.setProperty('margin-left', `${left + head.shift}px`, 'important'); headBed.style.setProperty('margin-bottom', `${head.space}px`, 'important'); }
     paper.replaceSync(PAPER(w, sheetH, pad, colour)); fit(bed, wide);
-    await Promise.all($$('img', base).map((i) => Promise.race([i.decode().catch(() => {}).then(() => slim(i)), wait(12000)]))); if (doc.fonts) await doc.fonts.ready; await wait(60); level(bed);
-    const tall = by8(base.getBoundingClientRect().height + pad), h = opts.pages === 'long' ? Math.min(tall, 19000) : sheetH, count = paginate(base, h, pad); paper.replaceSync(PAPER(w, h, pad, colour, count));
+    await Promise.all($$('img', base).map((i) => Promise.race([i.decode().catch(() => {}).then(() => slim(i)), wait(12000)]))); if (doc.fonts) await Promise.race([doc.fonts.ready, wait(12000)]); await wait(60); level(bed);
+    const tall = by8(base.getBoundingClientRect().height + pad), h = opts.pages === 'long' ? Math.min(tall, 19000) : sheetH, began = clock(), count = await paginate(base, h, pad, (n) => { if (clock() - began > 1500) tell({ step: 'pages', done: n }); return breath(); }); paper.replaceSync(PAPER(w, h, pad, colour, count));
     /* And now the comparison, with both read by the browser. */
-    const total = { messages: 0, words: 0, pics: 0, tables: 0, rows: 0, links: 0, maths: 0, frames: 0, code: 0 }, problems = [];
-    all.forEach((x, i) => { const n = head ? i : i + 1; problems.push(...compare(x.was, seen(x.twin), n)); if (x.failed) problems.push({ turn: n, what: 'photo', page: x.failed, copy: '' }); if (x !== head) total.messages += x.said; total.words += (x.was.text.match(/\S+/g) || []).length; for (const k of ['tables', 'rows', 'maths', 'frames', 'code']) total[k] += x.was[k]; total.pics += x.was.pics.filter((s, j) => s && x.was.pics.indexOf(s) === j).length; total.links += x.was.links.length; });
-    late.filter((n) => n > 0).forEach((n) => problems.push({ turn: n, what: 'busy', page: '', copy: '' })); if (total.frames && !bed.moveBefore) problems.push({ turn: 0, what: 'browser', page: total.frames, copy: '' }); problems.push(...cut(base, w, h, count));
-    return { site: id, ok: !problems.length, problems, total, width: w, height: h, pages: count, dark: colour !== '#ffffff', left: [...new Set(all.flatMap((x) => x.left))], words: all.map((x) => x.drawn.words).join('\n'), extra: all.map((x) => x.drawn.extra).join('\n'), base };
+    let blind = 0, compared = 0; const total = { messages: 0, words: 0, pics: 0, tables: 0, rows: 0, links: 0, maths: 0, frames: 0, code: 0 }, problems = [];
+    for (const [i, x] of all.entries()) { await breath(); const n = head ? i : i + 1; x.now = seen(x.twin); problems.push(...compare(x.was, x.now, n)); if (x.failed) problems.push({ turn: n, what: 'photo', page: x.failed, copy: '' }); if (x !== head) total.messages += x.said; total.words += (x.was.text.match(/\S+/g) || []).length; for (const k of ['tables', 'rows', 'maths', 'frames', 'code']) total[k] += x.was[k]; total.pics += x.was.pics.filter((s, j) => s && x.was.pics.indexOf(s) === j).length; total.links += x.was.links.length; }
+    late.filter((n) => n > 0).forEach((n) => problems.push({ turn: n, what: 'busy', page: '', copy: '' })); if (ctx.short) problems.push({ turn: 0, what: 'older', page: '', copy: '' }); if (total.frames && !bed.moveBefore) problems.push({ turn: 0, what: 'browser', page: total.frames, copy: '' }); const z = base.getBoundingClientRect().top; if (h === sheetH || count < 2) for (const [i, x] of reads.entries()) { await breath(); const off = shifted(x.spots, spots(x.twin), x.twin.getBoundingClientRect().top - z, h, px(bed.style.zoom) || 1); if (off) problems.push({ turn: i + 1, what: 'place', page: short(off), copy: '' }); if (off === 0) blind++; } problems.push(...cut(base, w, h, count)); const foreign = /\btranslated-(ltr|rtl)\b/.test(doc.documentElement.className); if (foreign) problems.push({ turn: 0, what: 'translated', page: '', copy: '' }); else if (want) { const gone = lost(want, reads); if (gone) { compared = want.length; problems.push(...gone); if (!gone.some((p) => p.what === 'missing')) { const away = new Set(reads.flatMap((r) => r.away)); total.messages = want.filter((x) => !away.has(x.id)).length; } } } const grey = $$('iframe', base).filter((f) => f.offsetWidth > 20 && !voices.has(f)).length; /* small apps that Chrome will print without their colours */
+    return { site: id, ok: !problems.length, problems, total, source: compared, blind, grey, width: w, height: h, pages: count, dark: colour !== '#ffffff', left: [...new Set(all.flatMap((x) => x.left))], words: all.map((x) => x.drawn.words).join('\n'), extra: all.map((x) => x.drawn.extra).join('\n'), apps: $$('iframe', base).map((f) => voices.get(f) || null), base };
   }
   /* Makes the copy and checks it. Not the same? Then again from the start, slower, up to three times. */
-  async function build(opts = {}) {
+  async function work(opts) {
     const tries = opts.tries || PACE.length, before = [];
-    for (let i = Math.min(opts.from || 0, tries - 1); i < tries; i++) { restore(); if (i && opts.tell) opts.tell({ step: 'redo', time: i + 1 }); const s = await once(opts, i); s.time = i + 1; s.before = before.slice(); before.push(s.problems); state = s; if (s.ok || !s.problems.some((p) => (i < 1 && /^(photo|broken)$/.test(p.what)) || !/^(photo|broken|browser|side|edge|moved)$/.test(p.what))) break; } /* a page break is the same every time; a photo gets one more chance */
+    for (let i = Math.min(opts.from || 0, tries - 1); i < tries; i++) { putBack(); if (i && opts.tell) opts.tell({ step: 'redo', time: i + 1 }); const s = await once(opts, i); s.time = i + 1; s.before = before.slice(); before.push(s.problems); state = s; if (s.ok || !s.problems.some((p) => (i < 1 && /^(photo|broken)$/.test(p.what)) || !/^(photo|broken|browser|side|edge|moved|place|older|translated)$/.test(p.what))) break; } /* a page break is the same every time; a photo gets one more chance */
     return state;
   }
-  function restore() { const l = undo.reverse(); undo = []; l.forEach((f) => { try { f(); } catch (e) { /* the page has moved on */ } }); state = null; }
+  async function build(opts = {}) {
+    const mine = ++round; await stop(); if (mine !== round) throw stopped(); const job = work(opts); busy = job.then(() => {}, () => {}); const own = busy;
+    try { return await job; } catch (e) { putBack(); throw e; } finally { if (busy === own) busy = null; }
+  }
+  async function stop() { if (!busy) return; const last = busy; halt = true; [...quit].forEach((f) => f()); quit.clear(); await last; if (busy === last) busy = null; halt = false; }
+  /* Everything back as it was before. If the copy isn't finished yet, the work stops first. */
+  async function restore() { const mine = ++round; if (busy) { await stop(); if (mine !== round) return; } putBack(); }
+  function putBack() { const l = undo.reverse(); undo = []; l.forEach((f) => { try { f(); } catch (e) { /* the page has moved on */ } }); state = null; }
 
   /* ---------- The file ---------- */
   const clean = (id) => String(id || '').trim().replace(/[^\w.-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 80);
