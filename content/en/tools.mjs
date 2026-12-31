@@ -28,6 +28,11 @@ export default {
     example: 'Example chat', try: 'Click here to try it.', slip: 'Sneak a mistake into the first copy', again: 'Start again', made: 'Both chats are made up.', saved: 'On the real page, the save window opens now. File name:',
     task: 'Task ID', share: 'Share link from ChatGPT or Gemini', open: 'Open the chat', not: 'This isn’t a Share link from ChatGPT or Gemini.'
   },
+  rec: {
+    example: 'A made-up agent to try it on', tab: 'Pip, a made-up agent', try: 'Click here to try it.', you: 'You send:', wrong: 'A wrong prompt', prompt: 'The initial prompt', next: 'The next message', made: 'Pip is made up, and nothing is recorded here.', real: 'Practise in a real tab', saved: 'On the real page, the video is saved now. File name:',
+    allow: 'Allow {a} to see this tab?', allowText: 'The site will be able to see the contents of this tab', yes: 'Allow', no: 'Cancel',
+    task: { title: 'A task to practise', text: 'Everything here is made up. Go the whole way once, with a real recording.', copy: 'Copy', copied: 'Copied', then: 'Now click “{n}” in your bookmarks bar.' }
+  },
   splitter: {
     drop: 'Choose your screen recording', dropFor: 'Now the recording of {m}', opening: 'Opening the recording…', sub: 'MP4, MOV, WebM or MKV, any size.', choose: 'Choose the recording', orDrop: 'or drop it here',
     size: 'How big may a part be?', sizeHint: 'Not sure? Keep {n}.', why: ['Same quality', 'Clear names, in order', 'Stays on your device'],

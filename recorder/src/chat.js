@@ -21,10 +21,22 @@
   const NEVER = /(^|\.)(outlier\.ai|remotasks\.com|scale\.com)$/;
   let S = null;
   const where = () => root.location.hostname.replace(/^www\./, ''), path = () => root.location.pathname.replace(/^\/(corp\/)?u\/\d+(?=\/|$)/, '').replace(/\/+$/, '') || '/';
-  const find = () => (practice() ? { ...SITES[2], id: 'practice', tag: 'PRACTICE', name: 'Practice' } : SITES.find((s) => s.host.test(where())) || null);
-  const practice = () => !!$('meta[name="run-recorder-practice"]'); /* the hub's own page to try it on, with a made-up agent */
+  const find = () => { const n = practice(); return n ? { ...SITES[2], id: 'practice', tag: n.toUpperCase(), name: n } : SITES.find((s) => s.host.test(where())) || null; };
+  const practice = () => { const m = $('meta[name="run-recorder-practice"]'); return m ? m.content || 'Practice' : ''; }; /* the hub's own page to try it on, with a made-up agent */
   /* yes: the agent is open. no: something else is. unsure: the page doesn't say. */
   const mode = () => { if (NEVER.test(where())) return 'never'; if (!S) return 'where'; if (practice()) return 'yes'; const p = path(); try { return S.yes(p) ? 'yes' : S.no(p) ? 'no' : 'unsure'; } catch (e) { return 'unsure'; } };
+
+  /* Gemini: the word "Agent" is in the picture, in the sidebar or above the chat. A folded sidebar shows only its sign. */
+  const WORD = /^\s*(agent|agente|에이전트|エージェント)\s*(new|neu|beta)?\s*$/i;
+  const named = () => {
+    if (!S || S.id !== 'gemini') return true; const w = doc.createTreeWalker(doc.body, 4);
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      if (n.data.length > 40 || !WORD.test(n.data)) continue; let l = 0, t = 0, r = root.innerWidth, b = root.innerHeight;
+      for (let e = n.parentElement; e; e = e.parentElement) { const s = css(e); if (s.visibility === 'hidden' || s.opacity === '0') r = 0; if (e === n.parentElement || !/^visible/.test(s.overflowX) || !/^visible/.test(s.overflowY)) { const q = e.getBoundingClientRect(); l = Math.max(l, q.left); t = Math.max(t, q.top); r = Math.min(r, q.right); b = Math.min(b, q.bottom); } }
+      if (r - l > 12 && b - t > 8) return true;
+    }
+    return false;
+  };
 
   /* ---------- words ---------- */
   const clean = (s) => String(s || '').normalize('NFC').replace(/[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufe0e\ufe0f\ufeff]/g, '').replace(/\r\n?/g, '\n');
@@ -131,7 +143,7 @@
      bubble that came into the chat. So nothing is counted twice when a page redraws its messages, and nothing is missed when it
      doesn't mark them. */
   function watch(o) {
-    const turns = (o.turns || []).map((t) => ({ ...t, el: null, id: '' })), byEl = new WeakMap(), sends = [], fresh = new WeakMap(), waiting = new Map(), other = new Set(), extra = new WeakSet(); let over = false, rolled = 0, was = '', tried = null, typed = 0, moved = 0, last = 0, queued = 0, pass = 0, told = 0, lost = 0, order = 0;
+    const turns = (o.turns || []).map((t) => ({ ...t, el: null, id: '' })), byEl = new WeakMap(), sends = [], fresh = new WeakMap(), waiting = new Map(), other = new Set(), extra = new WeakSet(), dropped = new Set(), files = new Set(), firsts = new Map(); let over = false, rolled = 0, was = '', tried = null, typed = 0, moved = 0, last = 0, queued = 0, pass = 0, told = 0, lost = 0, order = 0;
     const tell = (what, more) => { try { o.on(what, more); } catch (e) { /* the window is gone */ } };
     /* Whatever stood there before the start isn't a turn of this run. */
     if (!turns.length) for (const e of own()) other.add(e);
@@ -140,16 +152,22 @@
     /* When something came into the page. */
     const born = (e) => { let t = -1; for (let p = e; p && p !== doc.body; p = p.parentElement) { const x = fresh.get(p); if (x !== undefined && x > t) t = x; } return t; };
 
+    /* Is this first message exactly the initial prompt? */
+    function judge(t) { if (t.how === 'hand' && !key(t.text)) { t.exact = null; return; } const c = compare(o.prompt || '', t.sent || t.text); t.exact = c.same || !t.sent && like(t.text, o.prompt || ''); t.diff = t.exact ? null : c; }
     function add(t) {
       const n = turns.length + 1, s = t.proof, turn = { n, text: clean(s && s.sure && key(s.text) ? s.text : t.text || s && s.text).trim(), at: o.time ? o.time() : 0, when: Date.now(), came: s && s.came !== undefined ? s.came : t.el ? born(t.el) : now(), how: t.how, el: t.el || null, id: t.el ? idOf(t.el) : '', order: ++order };
-      if (n === 1) { const sent = s && (s.sure || key(s.text) === key(turn.text)) ? s.text : '', c = compare(o.prompt || '', sent || turn.text); turn.exact = c.same || !sent && like(turn.text, o.prompt || ''); turn.diff = turn.exact ? null : c; }
-      if (s) s.used = true; turns.push(turn); if (t.el) { byEl.set(t.el, turn); if (!look || n === 1) { const w = s ? s.text : turn.text, b = part(t.el, w) || deepest(t.el, turn.text); if (b) learn(b, w); } } waiting.delete(t.el); tell('turn', turn); return turn;
+      turn.sent = s && (s.sure || key(s.text) === key(turn.text)) ? s.text : ''; if (n === 1) judge(turn);
+      if (s) s.used = true; turns.push(turn); if (t.el) { byEl.set(t.el, turn); if (!look || n === 1) { const w = s ? s.text : turn.text, b = part(t.el, w) || deepest(t.el, turn.text); if (b) learn(b, w); note(own().filter((e) => !other.has(e))); } } tell('turn', turn); return turn;
     }
     /* The smallest part of e that still holds all the words. */
     function deepest(e, words) { let d = e; for (;;) { const c = [...d.children].find((x) => !SKIP.test(x.tagName) && like(text(x), words)); if (!c) return d; d = c; } }
     /* The part of a bubble that holds exactly these words, next to file names or a time. */
     const part = (e, words) => { if (like(said(e), words)) return deepest(e, words); const l = $$('*', e); return l.length > 400 ? null : l.reverse().find((x) => !SKIP.test(x.tagName) && like(text(x), words)) || null; };
 
+    /* When each text came in for the first time, for the second time, and so on. A page that draws everything anew doesn't change that. The answer:
+       a name for each of these bubbles that also stays the same. */
+    const note = (list) => { const many = new Map(); return list.map((e) => { const w = key(said(e)), n = (many.get(w) || 0) + 1, l = firsts.get(w) || []; many.set(w, n); if (n > l.length) { l.push(born(e)); firsts.set(w, l); } return `${w}#${n}`; }); };
+    const beside = (e) => { extra.add(e); files.add(key(said(e))); };
     /* What left the message box. sure: right after Enter or a click on Send. Otherwise it was probably just deleted, and that alone proves nothing. */
     const left = (t, sure) => { sends.push({ text: t, at: now(), from: sure ? tried.at - 30 : now() - 400, sure, used: false }); if (sends.length > 30) sends.shift(); soon(); };
     function listen() {
@@ -176,6 +194,9 @@
       const l = outer(free), right = (e) => e.getBoundingClientRect().right, most = Math.max(...l.map(right)); return l.filter((e) => most - right(e) < 90).sort((a, b) => (a.compareDocumentPosition(b) & 4 ? -1 : 1))[0];
     }
 
+    /* The words themselves start in the right part of the chat, like one's own do. */
+    const rightish = (e) => { const c = column(), r = doc.createRange(); r.selectNodeContents(e); const l = [...r.getClientRects()].filter((q) => q.width > 1); return !!c && l.length > 0 && Math.min(...l.map((q) => q.left)) > c.l + 0.25 * c.w; };
+
     function scan() {
       queued = 0; last = now(); if (over) return; view(); listen();
       /* The colours can change (light, dark), and the width. The last known bubble tells how one's own messages look now. */
@@ -186,28 +207,31 @@
       /* A page may draw a message anew, or give it another number when it has arrived. It's still the same one if it stands in the same place with the same words. */
       const taken = new Set(hit.filter(Boolean)); list.forEach((e, i) => {
         if (hit[i]) return; let lo = -1, hi = turns.length; for (let k = i - 1; k >= 0; k--) if (hit[k]) { lo = turns.indexOf(hit[k]); break; } for (let k = i + 1; k < list.length; k++) if (hit[k]) { hi = turns.indexOf(hit[k]); break; }
-        const w = said(e), t = turns.slice(lo + 1, hi).find((x) => !taken.has(x) && !(x.el && x.el.isConnected && list.includes(x.el)) && (key(x.text) ? like(w, x.text) || part(e, x.text) : !key(w))); if (t) { hit[i] = t; taken.add(t); }
+        const w = said(e), t = turns.slice(lo + 1, hi).find((x) => !taken.has(x) && !(x.el && x.el.isConnected && list.includes(x.el)) && (x.how === 'hand' && !key(x.text) ? born(e) <= x.came : key(x.text) ? like(w, x.text) || part(e, x.text) : !key(w))); if (t) { hit[i] = t; taken.add(t); if (t.how === 'hand') { t.how = 'seen'; if (!key(t.text)) t.text = clean(w).trim(); if (t.n === 1) { judge(t); tell('turn', t); } } }
       });
       hit.forEach((t, i) => { if (t) { byEl.set(list[i], t); t.el = list[i]; t.id = idOf(list[i]); if (t.how === 'box') t.how = 'seen'; } });
       /* What's left after the last known one is new. It's counted in the order in which it stands there. */
-      let end = -1; hit.forEach((t, i) => { if (t) end = i; }); const all = new Set(list), marked1 = known().length > 0, facts = list.map((e, i) => (hit[i] ? null : proof(e))); let stop = false; facts.forEach((x, i) => { if (x && x.came === undefined) x.came = born(list[i]); });
+      let end = -1; hit.forEach((t, i) => { if (t) end = i; }); const marked1 = known().length > 0, facts = list.map((e, i) => (hit[i] ? null : proof(e))); let stop = false; facts.forEach((x, i) => { if (x && x.came === undefined) x.came = born(list[i]); });
+      const names = note(list);
       list.forEach((e, i) => {
-        if (hit[i]) return; const s = facts[i] && !facts[i].used ? facts[i] : proof(e), sure = s && s.sure; if (!waiting.has(e)) waiting.set(e, now()); const ms = now() - waiting.get(e), at = born(e), same = (t) => like(said(e), t.text) || part(e, t.text);
+        if (hit[i]) return; const s = facts[i] && !facts[i].used ? facts[i] : proof(e), sure = s && s.sure; if (!waiting.has(names[i])) waiting.set(names[i], now()); const ms = now() - waiting.get(names[i]), came = (t) => firsts.get(key(said(e))).some((x) => Math.abs(x - t) < 60), same = (t) => like(said(e), t.text) || part(e, t.text);
+        if (!s && files.has(key(said(e)))) { extra.add(e); return; }
         /* Files of a message can have a bubble of their own. It came in together with the words. */
-        if (!sure && !marked1 && [hit[i - 1], hit[i + 1]].some((t) => t && t.el && !same(t) && next(e, t.el) && Math.abs(at - t.came) < 60)) { if (ms > 600) extra.add(e); else soon(200); return; }
-        const under = facts[i + 1]; if (!s && !marked1 && under && under.sure && !hit[i + 1] && next(e, list[i + 1]) && Math.abs(at - under.came) < 60) { if (ms > 300) extra.add(e); else soon(150); return; }
+        if (!sure && !marked1 && [hit[i - 1], hit[i + 1]].some((t) => t && t.el && !same(t) && next(e, t.el) && came(t.came))) { if (ms > 600) beside(e); else soon(200); return; }
+        const under = facts[i + 1]; if (!s && !marked1 && under && under.sure && !hit[i + 1] && next(e, list[i + 1]) && came(under.came)) { if (ms > 300) beside(e); else soon(150); return; }
+        if (!sure && dropped.has(key(said(e)))) { other.add(e); return; } /* taken out by hand, and drawn anew by the page */
         if (i < end) { /* above a known one: it was there before, or it just loaded */ if (ms > 2500) { other.add(e); tell('older', clean(said(e)).trim().slice(0, 140)); } return; }
         /* Pages show a message twice for a moment, while it's on its way. Unless it was really sent again, that one waits until the first is gone. */
-        const twin = turns[turns.length - 1], doubled = !sure && twin && same(twin); if (stop && !doubled) return; const later = !doubled && facts.some((x, k) => k > i && x && x.sure && !x.used && x !== s);
+        const twin = turns[turns.length - 1], doubled = !sure && twin && same(twin) && (!twin.el || !twin.el.isConnected || next(e, twin.el)); if (stop && !doubled) return; const later = !doubled && facts.some((x, k) => k > i && x && x.sure && !x.used && x !== s);
         if (ms >= (sure || later ? 250 : doubled ? 6000 : s ? 700 : 1300)) { const w = said(e); hit[i] = add({ text: key(w) ? w : '', proof: s, el: e, how: 'seen' }); } else { soon(sure || later ? 130 : 420); if (!doubled) stop = true; }
       });
-      for (const e of [...waiting.keys()]) if (!all.has(e)) waiting.delete(e);
+      list.forEach((e, i) => { if (hit[i]) waiting.delete(names[i]); }); for (const n of [...waiting.keys()]) if (!names.includes(n)) waiting.delete(n);
       /* Words that were sent, but no bubble that the page marks or that looks like one's own: look for the words themselves. */
       for (const s of [...sends].sort((x, y) => y.sure - x.sure || x.at - y.at)) {
         const ms = now() - s.at; if (s.used || ms < (look ? 900 : 350)) { if (!s.used) soon(300); continue; } if (ms > 2e4) { s.used = true; continue; }
         const b = box(); if (b && !s.chip && typed < s.at && like(text(b), s.text)) { s.used = true; continue; } /* the page put it back into the box: not sent */
-        if (s.chip || !key(s.text) || !s.sure && (turns.length || key(s.text).length < 12 || sends.some((x) => x.sure && !x.chip))) continue; const marked = S && S.mine && marks && known().length > 0; if (marked && ms < 5000) { soon(600); continue; }
-        const e = place(s.text, s.from); if (!e) { soon(700); continue; } if (s.came === undefined) s.came = born(e); const el = bubble(e, s.text) || e; if (turns.some((t) => t.el && (t.el === el || t.el.contains(el))) || extra.has(el)) { s.used = true; continue; }
+        if (s.chip && (known().length || look && look.paint) || !key(s.text) || !s.sure && (turns.length || key(s.text).length < 12 || sends.some((x) => x.sure && !x.chip))) continue; const marked = S && S.mine && marks && known().length > 0; if (marked && ms < 5000) { soon(600); continue; }
+        const e = place(s.text, s.from); if (!e || s.chip && !rightish(e)) { soon(700); continue; } if (s.came === undefined) s.came = born(e); const el = bubble(e, s.text) || e; if (turns.some((t) => t.el && (t.el === el || t.el.contains(el))) || extra.has(el)) { s.used = true; continue; }
         /* It doesn't look like the others? Then it could be a quote, so the real one gets a few seconds more. */
         if (look && look.paint && ms < 4000 && !alike(true).includes(el)) { soon(500); continue; } if (marked) marks = false; add({ text: said(el), proof: s, el: marked ? null : el, how: 'box' });
       }
@@ -288,13 +312,15 @@
       /* Sends it anyway, once. */
       let: () => { pass = now() + 6e4; }, held: () => wrong(),
       /* A turn that wasn't one. */
-      forget: (n) => { const t = turns.findIndex((x) => x.n === n); if (t < 0) return; const [x] = turns.splice(t, 1); if (x.el) { other.add(x.el); } turns.forEach((y, i) => { y.n = i + 1; }); tell('turn', null); },
+      forget: (n) => { const t = turns.findIndex((x) => x.n === n); if (t < 0) return; const [x] = turns.splice(t, 1); if (x.el) { other.add(x.el); dropped.add(key(said(x.el))); } turns.forEach((y, i) => { y.n = i + 1; }); if (turns.length && turns[0].exact === undefined) judge(turns[0]); tell('turn', null); },
+      /* One that wasn't seen. If its bubble turns up after all, it's this one and isn't counted again. */
+      more: () => { if (turns.length < 9) add({ text: '', proof: sends.find((x) => x.sure && !x.chip && !x.used) || null, el: null, how: 'hand' }); },
       stop: () => { over = true; ob.disconnect(); root.clearInterval(beat); if (queued) root.clearTimeout(queued.id); evs.forEach(([n, f]) => root.removeEventListener(n, f, true)); }
     };
   }
 
   R.chat = {
-    SITES, find, mode, probe, watch, compare, like, key, clean, text, box, frame, column, own, known, guess, alike, practice, never: () => NEVER.test(where()), place: () => where() + path(),
+    SITES, find, mode, named, probe, watch, compare, like, key, clean, text, box, frame, column, own, known, guess, alike, practice, never: () => NEVER.test(where()), place: () => where() + path(),
     get site() { return S; }, use: (id) => { S = SITES.find((s) => s.id === id) || null; look = null; marks = true; met = false; boxWas = null; return S; }, begin: () => { S = find(); return S; }
   };
 })(window);

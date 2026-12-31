@@ -51,7 +51,7 @@ export default {
       picture: [{ mock: 'gemini', mode: 'agent', alt: 'Gemini on the Web: Agent is selected at the top of the sidebar', caption: 'A drawing: your screen may look a little different.' }, { shot: 'sidebar', alt: 'The real sidebar of Gemini on the Web, with Agent at the top', caption: 'Where to find it: Agent is the first entry in the sidebar.' }],
       clip: 'setup',
       more: ['A Gemini star or “Working on it” alone doesn’t prove that it was the Agent. Show the selected entry.', 'The phone pictures in the guidelines are only examples. Your task stays on the Web: show the real controls you see.', 'GPT’s Shopping Research rule is not for Dots.', 'Agent isn’t there, or you’re not sure it’s the right one? Contact the project team.'],
-      links: [{ label: 'How to open Gemini Agent', route: 'gemini-agent' }, { label: 'A model or mode is missing', route: 'not-available' }]
+      links: [{ label: 'Record these runs with one click', route: 'recorder' }, { label: 'How to open Gemini Agent', route: 'gemini-agent' }, { label: 'A model or mode is missing', route: 'not-available' }]
     },
     plan: {
       name: 'Conversation Links and Screen Recordings', short: 'Plan proof', title: 'Plan your proof before you start',

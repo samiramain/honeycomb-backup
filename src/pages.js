@@ -45,7 +45,7 @@
 
   /* The clips of the walkthrough that show what a page is about (content/walk.mjs: go), unless the page itself shows them. The
      task guide and the lists of answers and news have their own. */
-  const NO_WALK = new Set(['home', 'onboarding', 'start', 'videos', 'task', 'troubleshooting', 'updates', 'splitter', 'chat-pdf', 'rating-check', 'checklist', 'qm-team']);
+  const NO_WALK = new Set(['home', 'onboarding', 'start', 'videos', 'task', 'troubleshooting', 'updates', 'recorder', 'splitter', 'chat-pdf', 'rating-check', 'checklist', 'qm-team']);
   const walkFor = (id) => {
     if (NO_WALK.has(id)) return ''; const has = JSON.stringify(P(id).blocks || ''), l = HC.site.clipOrder.filter((c) => (HC.site.clips[c].go || []).some((r) => r.split('/')[0] === id) && has.indexOf(`"${c}"`) < 0);
     return l.length ? `<p class="wks">${l.map((c) => `<a class="wk" href="#videos/${esc(c)}">${I('play', 15)}<span>${esc(HC.clip(c).title)}</span><i>${HC.mmss(HC.site.clips[c].seconds)}</i></a>`).join('')}</p>` : '';
@@ -76,6 +76,11 @@
     const say = esc(P('home').hero.pdf), name = esc(HC.navName('chat-pdf'));
     return `<a class="btn vs-go glow ${cls}" href="#chat-pdf"${full ? '' : ` aria-label="${name}" title="${name}: ${say}"`}>${A.sheen()}${I('file', 19)}<span class="vs-go-t"><b>${full ? name : 'PDF'}</b>${full ? `<small>${say}</small>` : ''}</span></a>`;
   };
+  /* And the Screen recorder, in front of the two: first people record. */
+  HC.toRecorder = (cls, full) => {
+    const say = esc(P('home').hero.rec), name = esc(HC.navName('recorder'));
+    return `<a class="btn vs-go rec-go glow ${cls}" href="#recorder"${full ? '' : ` aria-label="${name}" title="${name}: ${say}"`}>${A.sheen()}${I('record', 19)}<span class="vs-go-t"><b>${full ? name : HC.te('recGo')}</b>${full ? `<small>${say}</small>` : ''}</span></a>`;
+  };
   const tourButton = (cls) => `<button type="button" class="btn${cls ? ' ' + cls : ''}" data-tour>${I('eye', 18)} ${HC.te('tour.start')} <i>${HC.te('tour.time')}</i></button>`;
 
   const clips = () => HC.site.clipOrder;
@@ -90,7 +95,7 @@
   HC.isNew = () => { const r = readCount(); return r.n < r.list.length; };
   R.home = (p) => {
     const r = readCount();
-    return `${HC.season()}<div class="hero"><div class="hero-c"><h1 tabindex="-1">${rich(p.hero.h)}</h1><p>${rich(p.hero.p)}</p><div class="row"><a class="btn pri big" href="#start">${esc(p.hero.go)} ${arrow(18)}</a><span class="starry"><button type="button" class="btn big glow stuck" data-spot>${A.sheen()}${I('sparkle', 18)} <span>${esc(p.hero.help)}</span></button>${A.sparks()}</span>${HC.toWarRoom('big', true)}${HC.toSplitter('big', true)}${HC.toPdf('big', true)}</div></div>${A.hero()}</div>
+    return `${HC.season()}<div class="hero"><div class="hero-c"><h1 tabindex="-1">${rich(p.hero.h)}</h1><p>${rich(p.hero.p)}</p><div class="row"><a class="btn pri big" href="#start">${esc(p.hero.go)} ${arrow(18)}</a><span class="starry"><button type="button" class="btn big glow stuck" data-spot>${A.sheen()}${I('sparkle', 18)} <span>${esc(p.hero.help)}</span></button>${A.sparks()}</span>${HC.toWarRoom('big', true)}${HC.toRecorder('big', true)}${HC.toSplitter('big', true)}${HC.toPdf('big', true)}</div></div>${A.hero()}</div>
       ${HC.isNew() ? `<section class="obh glow" aria-labelledby="obh-t">${A.sheen()}${A.bee()}<div><h2 id="obh-t">${rich(r.n ? p.ob.cont : p.ob.t)}</h2><p>${rich(r.n ? HC.fmt(P('onboarding').read, { a: r.n, n: r.list.length }) : p.ob.d)}</p></div><div class="row"><a class="btn pri" href="#${r.n ? r.list.filter((id) => !S.pos['read:' + id])[0] : 'onboarding'}">${esc(r.n ? P('onboarding').cont : p.ob.go)} ${arrow()}</a>${tourButton()}</div></section>` : ''}
       <section class="bk" aria-labelledby="back-t">${comb()}<div><h2 id="back-t">${rich(p.back.t)}</h2><p>${rich(p.back.d)}</p></div><div class="row"><a class="btn pri" href="#checklist">${esc(p.back.go)} ${arrow()}</a></div></section>
       <section class="blk"><h2>${rich(p.pick.h)}</h2><div class="pick">${['two', 'three'].map((k) => `<a href="#task" data-pick="${k}">${cluster(k === 'two' ? 2 : 3)}<span><b>${rich(p.pick[k].t)}</b><span class="d">${rich(p.pick[k].d)}</span></span>${arrow(20)}</a>`).join('')}</div></section>
@@ -205,12 +210,13 @@
     input.addEventListener('input', draw); draw();
   };
 
-  /* ---------- Rating check, Video splitter, Chat to PDF, Quick self-help ---------- */
+  /* ---------- Rating check, Screen recorder, Video splitter, Chat to PDF, Quick self-help ---------- */
   R['rating-check'] = () => `${head('rating-check')}<div class="rc-host"></div>`;
   M['rating-check'] = (host) => HC.ratingCheck(HC.$('.rc-host', host));
   R.splitter = () => `${head('splitter')}<div class="vsp"></div>`;
   M.splitter = (host) => HC.splitterPage(HC.$('.vsp', host));
   M['chat-pdf'] = (host) => HC.pdfPage(host);
+  M.recorder = (host) => HC.recPage(host);
   R.troubleshooting = (p) => `${head('troubleshooting')}<div class="faq-host"></div><section class="blk"><h2>${rich(p.fixes)}</h2><div class="cards c2">${HC.sectionOf('troubleshooting').pages.slice(1).concat('reset', 'record').map((id) => `<a class="card" href="#${id}"><span class="cd-ic">${A.hex(I(P(id).icon, 19), 'soft')}</span><span><b>${rich(P(id).title)}</b><small>${rich(P(id).summary)}</small></span></a>`).join('')}</div></section><p class="links"><a class="lk" href="#help">${HC.te('faq.still')} ${arrow(14)}</a></p>`;
   M.troubleshooting = (host, p, anchor) => { HC.anchor = anchor; const f = HC.selfHelp(HC.$('.faq-host', host)); if (HC.faqFocus) { HC.faqFocus = false; f.focus(); } };
 

@@ -28,6 +28,11 @@ export default {
     example: 'Beispielchat', try: 'Zum Ausprobieren hier klicken.', slip: 'Einen Fehler in die erste Kopie schmuggeln', again: 'Von vorn', made: 'Beide Chats sind erfunden.', saved: 'Auf der echten Seite öffnet sich jetzt das Fenster zum Speichern. Dateiname:',
     task: 'Aufgaben-ID', share: 'Freigabelink von ChatGPT oder Gemini', open: 'Chat öffnen', not: 'Das ist kein Freigabelink von ChatGPT oder Gemini.'
   },
+  rec: {
+    example: 'Ein erfundener Agent zum Ausprobieren', tab: 'Pip, ein erfundener Agent', try: 'Zum Ausprobieren hier klicken.', you: 'Du schickst:', wrong: 'Falscher Prompt', prompt: 'Erster Prompt', next: 'Nächste Nachricht', made: 'Pip ist erfunden, und hier wird nichts aufgenommen.', real: 'In einem echten Tab üben', saved: 'Auf der echten Seite wird das Video jetzt gespeichert. Dateiname:',
+    allow: 'Darf {a} diesen Tab abrufen?', allowText: 'Die Website kann den Inhalt dieses Tabs abrufen', yes: 'Zulassen', no: 'Abbrechen',
+    task: { title: 'Eine Aufgabe zum Üben', text: 'Alles hier ist erfunden. Geh einmal den ganzen Weg, mit einer echten Aufnahme.', copy: 'Kopieren', copied: 'Kopiert', then: 'Klick jetzt in deiner Lesezeichenleiste auf „{n}“.' }
+  },
   splitter: {
     drop: 'Wähle deine Bildschirmaufnahme', dropFor: 'Jetzt die Aufnahme von {m}', opening: 'Die Aufnahme wird geöffnet …', sub: 'MP4, MOV, WebM oder MKV, beliebig groß.', choose: 'Aufnahme auswählen', orDrop: 'oder hier ablegen',
     size: 'Wie groß darf ein Teil sein?', sizeHint: 'Unsicher? Bleib bei {n}.', why: ['Gleiche Qualität', 'Klare Namen, der Reihe nach', 'Bleibt auf deinem Gerät'],

@@ -5,7 +5,7 @@ export default {
   isNew: 'Neu hier?', pages: 'Seiten in diesem Bereich', hubSections: 'Bereiche', menu: 'Menü', close: 'Schließen', language: 'Sprache',
   themeDark: 'Zum dunklen Design wechseln', themeLight: 'Zum hellen Design wechseln',
   very: 'Sehr wichtig', inHub: 'Im Hub:',
-  selfHelp: 'Schnellhilfe', selfHelpTip: 'Problem eintippen, Antwort bekommen (Strg+F auf jeder Seite)', warRoomTip: 'Live-Hilfe auf Google Meet',
+  selfHelp: 'Schnellhilfe', selfHelpTip: 'Problem eintippen, Antwort bekommen (Strg+F auf jeder Seite)', warRoomTip: 'Live-Hilfe auf Google Meet', recGo: 'Recorder',
   tour: {
     start: 'Rundgang machen', time: '1 Min.', end: 'Rundgang beenden', stop: '{a} von {n}',
     hello: { t: 'Willkommen im Honeycomb Hub', d: 'Mach einen Rundgang von einer Minute. Er zeigt dir, wo alles ist.', go: 'Rundgang starten', no: 'Jetzt nicht' },

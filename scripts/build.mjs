@@ -13,6 +13,7 @@ import { Marked } from 'marked';
 import { CLIPS, GUIDES, STILLS, captions, secondsOf, sizeOf } from '../content/clips.mjs';
 import { WALK, WALK_STILLS, PHOTOS } from '../content/walk.mjs';
 import { CODE, example } from '../chat-to-pdf/kit.mjs';
+import { CODE as RECORDER, PRACTICE } from '../recorder/kit.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), at = (...p) => join(ROOT, ...p);
 const read = (p) => readFileSync(at(p), 'utf8');
@@ -102,6 +103,7 @@ export async function collect() {
     media.push(src); const [w, h] = sizeOfWebp(at(src)); return [name, { src, w, h, marks: s.marks || [], ...(s.corner ? { corner: s.corner } : {}) }]; /* corner: where the magnifier goes, if there's something to see at the bottom */
   }));
   site.pdf = { code: CODE, demo: { gpt: example('gpt'), gemini: example('gemini') } }; /* the program behind Chat to PDF, and its two made-up chats */
+  site.rec = { code: RECORDER, practice: PRACTICE }; /* the program behind the Screen recorder, and its made-up agent */
   for (const name of [...TEXTS, 'faq']) en[name] = await load('en', name);
 
   for (const [k, l] of LANGS.entries()) {
@@ -161,7 +163,7 @@ function check(site, lang) {
 }
 
 /* ---------- the page ---------- */
-const SCRIPTS = ['core', 'art', 'mocks', 'blocks', 'search', 'faq', 'check', 'hours', 'qm', 'mp4', 'splitter', 'pdf', 'pages', 'tour', 'notice', 'main'];
+const SCRIPTS = ['core', 'art', 'mocks', 'blocks', 'search', 'faq', 'check', 'hours', 'qm', 'mp4', 'splitter', 'pdf', 'recorder', 'pages', 'tour', 'notice', 'main'];
 const safe = (s) => s.replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--');
 export function page(variant, { data, media }) {
   /* One file, sent around: it can't be told when a problem is fixed, so every message stays out of it. And it has to stay small

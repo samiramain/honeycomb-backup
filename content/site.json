@@ -1,6 +1,6 @@
 {
   "name": "Honeycomb Hub",
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
   "url": "",
   "credit": "Taha H",
   "links": {
@@ -15,14 +15,14 @@
     { "id": "home", "icon": "home", "pages": ["home"] },
     { "id": "onboarding", "icon": "flag", "pages": ["onboarding", "dashboard", "community", "war-room", "qm-team", "accounts", "in-task", "questions", "first-task"] },
     { "id": "start", "icon": "rocket", "pages": ["start", "videos", "updates"] },
-    { "id": "task", "icon": "task", "pages": ["task", "gpt", "gemini-agent", "reset", "run", "record", "proof", "splitter", "chat-pdf"] },
+    { "id": "task", "icon": "task", "pages": ["task", "gpt", "gemini-agent", "reset", "run", "record", "proof", "recorder", "splitter", "chat-pdf"] },
     { "id": "rate", "icon": "star", "pages": ["compare", "outcome", "drivers", "comment"] },
     { "id": "quality", "icon": "check", "pages": ["rating-check", "mistakes", "checklist", "examples"] },
     { "id": "troubleshooting", "icon": "tool", "pages": ["troubleshooting", "not-available", "wrong-setup"] },
     { "id": "help", "icon": "help", "pages": ["help", "guidelines", "glossary"] }
   ],
   "moved": { "feedback": "help", "gpt/unsure": "gpt/ask", "no-share-link": "record", "checklist/nine": "checklist/reasons", "checklist/mode": "checklist/chat" },
-  "wide": ["home", "onboarding", "qm-team", "videos", "task", "rating-check", "chat-pdf"],
+  "wide": ["home", "onboarding", "qm-team", "videos", "task", "rating-check", "recorder", "chat-pdf"],
   "clips": ["w-hub", "w-setup", "w-chip", "w-rules", "w-accounts", "w-pause", "w-links", "w-scenario", "w-files", "w-gemini", "w-gpt", "w-regular", "w-upload", "w-rating", "w-comment"],
   "first": ["overview", "accounts", "evidence", "scenario", "files", "setup", "selection", "conversation", "link", "ratings"],
   "guides": ["gpt-astra", "gpt-chip", "gpt-regular", "pay-rate"],

@@ -113,7 +113,7 @@
   });
 
   /* ---------- small pieces ---------- */
-  const go = (l, cls) => { if (!l) return ''; const url = l.link ? HC.link(l.link) : ''; if (l.link) return url ? HC.ext(url, `${esc(l.label)} ${I('ext', 14)}`, cls) : `<span class="soon${cls ? ' ' + cls : ''}">${esc(l.label)} <small>${HC.te('soon')}</small></span>`; const tool = { splitter: 'scissors', 'chat-pdf': 'file' }[l.route]; if (tool) cls = 'btn sm vs-go glow'; /* where a tool helps, the way there catches the eye */ return `<a${cls ? ` class="${cls}"` : ''} href="#${esc(l.route)}">${tool ? HC.art.sheen() + I(tool, 17) : ''}${esc(l.label)} ${I('arrow', 14)}</a>`; };
+  const go = (l, cls) => { if (!l) return ''; const url = l.link ? HC.link(l.link) : ''; if (l.link) return url ? HC.ext(url, `${esc(l.label)} ${I('ext', 14)}`, cls) : `<span class="soon${cls ? ' ' + cls : ''}">${esc(l.label)} <small>${HC.te('soon')}</small></span>`; const tool = { recorder: 'record', splitter: 'scissors', 'chat-pdf': 'file' }[l.route]; if (tool) cls = `btn sm vs-go glow${tool === 'record' ? ' rec-go' : ''}`; /* where a tool helps, the way there catches the eye */ return `<a${cls ? ` class="${cls}"` : ''} href="#${esc(l.route)}">${tool ? HC.art.sheen() + I(tool, 17) : ''}${esc(l.label)} ${I('arrow', 14)}</a>`; };
   HC.go = go;
   HC.links = (list) => (list && list.length ? `<p class="links">${list.map((l) => go(l, 'lk')).join('')}</p>` : '');
   /* very: the words "Very important" above it, for the few rules nobody may break. items: short points under its text. */

@@ -40,7 +40,7 @@ export default {
       note: { text: 'Neon mit Task, Flash, Flash-Lite, Carbon, Hydrogen oder Auto ist nicht Gemini Agent. Fehlt das NEW-Schild, ist das in Ordnung.' },
       picture: [{ alt: 'Gemini im Web: Oben in der Seitenleiste ist Agent ausgewählt', caption: 'Eine Zeichnung: Bei dir kann es etwas anders aussehen.' }, { alt: 'Die echte Seitenleiste von Gemini im Web, mit Agent ganz oben', caption: 'Hier findest du ihn: Agent ist der erste Eintrag in der Seitenleiste.' }],
       more: ['Ein Gemini-Stern oder „Working on it“ allein beweist nicht, dass es der Agent war. Zeig den ausgewählten Eintrag.', 'Die Handybilder in den Richtlinien sind nur Beispiele. Deine Aufgabe bleibt im Web: Zeig die echten Bedienelemente, die du siehst.', 'Die Regel mit Shopping Research gilt nur für GPT, nicht für Dots.', 'Agent ist nicht da, oder du bist unsicher, ob es der richtige ist? Melde dich beim Projektteam.'],
-      links: [{ label: 'So öffnest du Gemini Agent' }, { label: 'Ein Modell oder Modus fehlt' }]
+      links: [{ label: 'Diese Durchläufe mit einem Klick aufnehmen' }, { label: 'So öffnest du Gemini Agent' }, { label: 'Ein Modell oder Modus fehlt' }]
     },
     plan: {
       short: 'Nachweis planen', title: 'Plane deine Nachweise, bevor du startest',

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- A made-up agent to try the recorder on: in the small browser on the hub's page, and in a tab of its own. The name tells the recorder that
+     this is no real agent. Everything here is invented, and nothing leaves the page. -->
+<meta name="run-recorder-practice" content="Pip">
+<title>Pip, a made-up agent</title>
+<style>
+  * { box-sizing: border-box; } html, body { height: 100%; } body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans KR", sans-serif; color: #1f1f1f; background: #fcfcfd; display: grid; grid-template-columns: 208px minmax(0, 1fr); overflow: hidden; }
+  aside { padding: 14px 12px; background: #f3f5f6; font-size: 14.5px; overflow: auto; } aside b { display: block; padding: 4px 10px 12px; font-size: 16px; } aside span { display: block; padding: 8px 10px; border-radius: 10px; color: #3f4447; } aside .on { background: #d9ece9; color: #0d3b37; font-weight: 650; }
+  main { display: flex; flex-direction: column; min-width: 0; min-height: 0; } .face { display: grid; justify-items: center; gap: 2px; padding: 12px 0 4px; font-size: 13.5px; font-weight: 640; } .face i { width: 42px; height: 42px; border-radius: 52% 48% 50% 50%; background: #6fc7bb radial-gradient(circle at 36% 44%, #123 2.6px, transparent 3.4px); position: relative; } .face i::after { content: ""; position: absolute; left: 25px; top: 16px; width: 5.4px; height: 5.4px; border-radius: 50%; background: #112233; }
+  .scroll { flex: 1; overflow: auto; padding: 8px 0; } .col { width: min(700px, calc(100% - 28px)); margin: 0 auto; display: grid; gap: 9px; } .r { display: flex; } .r.u { justify-content: flex-end; } .b { max-width: 82%; padding: 9px 15px; border-radius: 19px; background: #eceff0; white-space: pre-wrap; overflow-wrap: anywhere; } .u .b { background: #0f7f74; color: #fff; }
+  .dots i { display: inline-block; width: 7px; height: 7px; margin: 0 2px; border-radius: 50%; background: #7b8588; animation: d 1.1s infinite; } .dots i:nth-child(2) { animation-delay: .15s; } .dots i:nth-child(3) { animation-delay: .3s; } @keyframes d { 40% { transform: translateY(-5px); } }
+  form { width: min(714px, calc(100% - 20px)); margin: 6px auto 14px; display: flex; align-items: flex-end; gap: 6px; padding: 7px 8px; border-radius: 25px; background: #fff; box-shadow: 0 2px 14px rgba(20, 40, 50, .14); } .ed { flex: 1; min-width: 0; min-height: 38px; max-height: 130px; overflow: auto; padding: 7px 8px; outline: 0; white-space: pre-wrap; } .ed:empty::before { content: attr(data-ph); color: #6d7679; } form button { flex: none; width: 38px; height: 38px; border: 0; border-radius: 50%; background: #e7ebec; font-size: 17px; } form .go { background: #0f7f74; color: #fff; } [hidden] { display: none !important; }
+  .task { display: grid; align-content: start; gap: 13px; padding: 20px 18px; background: #fff8e8; border-right: 1px solid #ecd9a4; font-size: 15px; overflow: auto; } .task h1 { margin: 0; font-size: 19px; } .task p { margin: 0; color: #574c2f; } .task .then { font-weight: 650; color: #1f1f1f; } .task div { display: grid; gap: 6px; padding: 12px 13px; border-radius: 14px; background: #fff; border: 1px solid #ecd9a4; } .task div b { font-size: 14px; } .task code { font: 500 13.5px/1.5 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; } .task q { quotes: none; white-space: pre-wrap; } .task button { justify-self: start; min-height: 36px; padding: 5px 14px; border: 0; border-radius: 10px; background: #f5a800; font: 650 14.5px/1.2 inherit; font-family: inherit; cursor: pointer; }
+  /* In the small browser there's room on the right for the recorder's window, which really floats above everything. */
+  body.demo { grid-template-columns: minmax(0, 1fr) 328px; } .demo aside { order: 1; padding: 14px 20px; }
+  body.alone { grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); } @media (max-width: 620px) { body, body.demo { grid-template-columns: minmax(0, 1fr); } aside { display: none; } }
+</style>
+</head>
+<body>
+<script>
+(() => {
+  /* What the hub sends along: demo (true in the small browser), and the words of the task beside the chat. */
+  const P = window.PRACTICE || {}, W = P.words, wait = (ms) => new Promise((k) => setTimeout(k, ms)), h = (t, a, ...k) => { const e = document.createElement(t); for (const n in a || {}) if (a[n] != null) e.setAttribute(n, a[n]); e.append(...k); return e; };
+  const ID = '6771f0c2a94be1d35580ac17', PROMPT = 'Please plan a picnic for Saturday, for four people.\n\n1. Check my calendar first.\n2. Find a park with shade.\n3. Write a message to Ann, but don\u2019t send it.';
+  const SAY = ['Saturday is free from 11:00.\n\nRiverside Park has big old trees and tables, 15 minutes away by bus.\n\nI wrote a message to Ann. It isn\u2019t sent yet.', 'Rain is unlikely on Saturday. If it does rain, the caf\u00e9 next to the park has a roof and opens at 10:00.', 'Done. The picnic is in your calendar: Saturday, 11:30, Riverside Park.', 'Shorter: \u201cPicnic on Saturday, 11:30, Riverside Park? We bring the salad.\u201d', 'Everything once more: calendar checked, park found, message to Ann ready as a draft.'], ASK = ['What if it rains?', 'Put it into my calendar, please.', 'Make the message to Ann shorter.', 'Thanks! Show me everything once more.'];
+  const list = h('div', { class: 'col' }), scroll = h('div', { class: 'scroll' }, list), ed = h('div', { class: 'ed', contenteditable: 'true', role: 'textbox', 'aria-label': 'Message', 'data-ph': 'Message', translate: 'no' }), go = h('button', { class: 'go', 'aria-label': 'Send' }, '\u2191'), plus = h('button', { type: 'button', 'aria-label': 'Attach a file' }, '+'), bar = h('form', {}, plus, ed, go);
+  const copy = (t) => { const b = h('button', { type: 'button' }, W.copy); b.onclick = () => { navigator.clipboard.writeText(t).then(() => { b.textContent = W.copied; }, () => {}); }; return b; };
+  const left = W && !P.demo ? h('section', { class: 'task' }, h('h1', {}, W.title), h('p', {}, W.text), h('p', { class: 'then' }, W.then), h('div', {}, h('b', {}, W.id), h('code', {}, ID)), h('div', {}, h('b', {}, 'Initial prompt \u2014 native'), h('q', {}, PROMPT), copy(PROMPT))) : h('aside', {}, h('b', {}, 'Made-up'), h('span', {}, 'New chat'), h('span', { class: 'on' }, 'Pip'), h('span', {}, 'Library'));
+  document.body.classList.toggle('demo', !!P.demo); if (W && !P.demo) document.body.classList.add('alone'); document.body.append(left, h('main', {}, h('div', { class: 'face' }, h('i', {}), 'Pip'), scroll, bar));
+  const row = (me, t) => { const b = h('div', { class: 'b' }, t); list.append(h('div', { class: 'r' + (me ? ' u' : '') }, b)); scroll.scrollTop = 1e9; return b; }, size = () => { go.hidden = !ed.textContent.trim(); }; let sent = 0, busy = false;
+  async function send() {
+    const t = ed.innerText.trim().replace(/\n{3,}/g, '\n\n'); if (!t || busy) return; ed.replaceChildren(); size(); row(true, t); const n = sent++; busy = true; await wait(500); const d = row(false, ''); d.classList.add('dots'); d.append(h('i'), h('i'), h('i')); await wait(P.demo ? 700 : 1600); d.parentNode.remove();
+    const s = SAY[Math.min(n, SAY.length - 1)], b = row(false, ''); for (let i = 0; i <= s.length; i += 4) { b.textContent = s.slice(0, i); scroll.scrollTop = 1e9; await wait(16); } b.textContent = s; busy = false;
+  }
+  bar.addEventListener('submit', (e) => { e.preventDefault(); send(); }); ed.addEventListener('input', size); ed.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } }); ed.addEventListener('paste', (e) => { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain')); });
+  row(false, 'Hi! I\u2019m Pip, a made-up agent. I can spot ways to help before you ask.'); row(false, 'Want to give me a name?'); size();
+  /* For the example on the hub's page: puts words into the box and presses Enter, like a person. */
+  window.pip = { ID, PROMPT, ASK, get sent() { return sent; }, get busy() { return busy; }, async say(t) { while (busy) await wait(120); ed.textContent = t; size(); ed.dispatchEvent(new InputEvent('input', { bubbles: true })); await wait(650); ed.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); }, clear() { ed.replaceChildren(); size(); ed.dispatchEvent(new InputEvent('input', { bubbles: true })); } };
+})();
+</script>
+</body>
+</html>

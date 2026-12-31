@@ -39,7 +39,7 @@ export default {
       note: { text: 'Task를 켠 Neon, Flash, Flash-Lite, Carbon, Hydrogen, Auto는 Gemini Agent가 아닙니다. NEW 표시가 없어도 괜찮습니다.' },
       picture: [{ alt: '웹의 Gemini: 사이드바 맨 위의 Agent가 선택되어 있음', caption: '그림이라서 실제 화면과 조금 다를 수 있습니다.' }, { alt: '웹에 있는 실제 Gemini 사이드바. 맨 위에 Agent가 있음', caption: '찾는 위치: Agent는 사이드바의 첫 번째 항목입니다.' }],
       more: ['Gemini 별 모양이나 “Working on it”만으로는 Agent였다는 증거가 되지 않습니다. 선택된 항목을 보여 주세요.', '가이드라인의 휴대폰 그림은 예시일 뿐입니다. 작업은 웹에서 합니다. 실제로 보이는 버튼을 보여 주세요.', 'Shopping Research 규칙은 GPT에만 해당하고 Dots에는 해당하지 않습니다.', 'Agent가 없거나 맞는 것인지 확실하지 않나요? 프로젝트 팀에 연락하세요.'],
-      links: [{ label: 'Gemini Agent 여는 방법' }, { label: '모델이나 모드가 없어요' }]
+      links: [{ label: '클릭 한 번으로 녹화하기' }, { label: 'Gemini Agent 여는 방법' }, { label: '모델이나 모드가 없어요' }]
     },
     plan: {
       short: '증빙 계획', title: '시작하기 전에 증빙 계획하기',

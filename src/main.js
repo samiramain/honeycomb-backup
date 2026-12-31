@@ -2,6 +2,7 @@
    (#page or #page/part), the search box, languages, light and dark, and the keys / ? and Ctrl+F. */
 (function (root) {
   'use strict';
+  if (root.HC.recPractice()) return; /* the page to practise recording on: nothing of the hub starts there */
   const HC = root.HC, esc = HC.esc, I = HC.icon, doc = root.document, S = HC.state, A = HC.art, SECTIONS = HC.site.sections;
   const app = HC.$('#app'), $ = (s) => HC.$(s, app), smooth = () => (HC.reduced() ? 'auto' : 'smooth');
   const cls = (svg, c) => svg.replace('<svg ', `<svg class="${c}" `);
@@ -21,6 +22,7 @@
         <div class="find" role="search">${I('search', 20)}<input id="q" type="search" role="combobox" aria-expanded="false" aria-controls="find-r" aria-label="${HC.te('search')}" placeholder="${HC.te(root.matchMedia('(max-width: 560px)').matches ? 'searchShort' : 'searchPh')}" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120"><kbd>/</kbd><div class="find-r" id="find-r" role="listbox" aria-label="${HC.te('search')}" hidden></div></div>
         <button type="button" class="btn pri top-help" data-spot title="${HC.te('selfHelpTip')}">${I('sparkle', 18)} ${HC.te('selfHelp')}</button>
         ${HC.toWarRoom('top-wr')}
+        ${HC.toRecorder('top-rec')}
         ${HC.toSplitter('top-vs')}
         ${HC.toPdf('top-pdf')}
         <div class="seg" role="group" aria-label="${HC.te('language')}">${HC.LANGS.map(([l, b, n]) => `<button type="button" data-lang="${l}" lang="${l}" title="${n}" aria-label="${n}" aria-pressed="${l === HC.lang}">${b}</button>`).join('')}</div>
@@ -101,7 +103,7 @@
     Object.assign(at, r, { hash: (root.location.hash || '').replace(/^#\/?/, '') });
     const rail = $('.rail'); mark(rail, r.id);
     if (sec.id === 'onboarding') { if (!HC.isNew()) { HC.$$('.nav-s.new, .tabs .new', app).forEach((x) => x.classList.remove('new')); const em = HC.$('.nav-h em', rail); if (em) em.remove(); } const n = HC.$(`[data-page="${r.id}"]`, rail); if (n && S.pos['read:' + r.id]) n.classList.add('seen'); }
-    for (const [s, id] of [['.top-vs', 'splitter'], ['.top-pdf', 'chat-pdf']]) { const v = $(s), inIt = r.id === id; v.classList.toggle('glow', !inIt); if (inIt) v.setAttribute('aria-current', 'page'); else v.removeAttribute('aria-current'); } /* there, it rests */
+    for (const [s, id] of [['.top-rec', 'recorder'], ['.top-vs', 'splitter'], ['.top-pdf', 'chat-pdf']]) { const v = $(s), inIt = r.id === id; v.classList.toggle('glow', !inIt); if (inIt) v.setAttribute('aria-current', 'page'); else v.removeAttribute('aria-current'); } /* there, it rests */
     HC.$$('.tabs [data-tab]').forEach((t) => t.setAttribute('aria-current', String(t.getAttribute('data-tab') === (/^(home|onboarding|troubleshooting)$/.test(sec.id) ? sec.id : 'menu'))));
     const chips = $('.chips'); chips.hidden = sec.pages.length < 2;
     chips.innerHTML = sec.pages.length < 2 ? '' : sec.pages.map((id) => `<a href="#${id}"${id === r.id ? ' aria-current="page"' : ''}>${esc(HC.navName(id))}</a>`).join('');
