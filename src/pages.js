@@ -79,7 +79,7 @@
   /* And the Screen recorder, in front of the two: first people record. */
   HC.toRecorder = (cls, full) => {
     const say = esc(P('home').hero.rec), name = esc(HC.navName('recorder'));
-    return `<a class="btn vs-go rec-go glow ${cls}" href="#recorder"${full ? '' : ` aria-label="${name}" title="${name}: ${say}"`}>${A.sheen()}${I('record', 19)}<span class="vs-go-t"><b>${full ? name : HC.te('recGo')}</b>${full ? `<small>${say}</small>` : ''}</span></a>`;
+    return `<a class="btn vs-go glow rec-go ${cls}" href="#recorder"${full ? '' : ` aria-label="${name}" title="${name}: ${say}"`}>${A.sheen()}${I('record', 19)}<span class="vs-go-t"><b>${full ? name : HC.te('recGo')}</b>${full ? `<small>${say}</small>` : ''}</span></a>`;
   };
   const tourButton = (cls) => `<button type="button" class="btn${cls ? ' ' + cls : ''}" data-tour>${I('eye', 18)} ${HC.te('tour.start')} <i>${HC.te('tour.time')}</i></button>`;
 

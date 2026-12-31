@@ -88,16 +88,11 @@ b { font-weight: 680; }
 .seg button[aria-pressed="true"] { background: var(--seg); color: var(--text); box-shadow: 0 1px 3px rgba(72, 50, 0, .16); }
 .seg .hx { width: 23px; height: 25px; font-size: .76rem; } .seg [aria-pressed="true"] .hx > svg { fill: var(--honey-2); } .seg [aria-pressed="true"] .hx { color: var(--on-honey); }
 .lk, .links a { display: inline-flex; align-items: center; gap: 5px; font-weight: 620; text-decoration: none; } .lk:hover { text-decoration: underline; }
-/* ── Screen recorder: like Chat to PDF, with a made-up agent. The buttons under it send for you, so one sees the counter work ── */
-.rec .pdf-tabs span { flex: 0 1 216px; padding: 9px 14px 8px; border-radius: 11px 11px 0 0; background: #fff; font-size: 13.5px; font-weight: 640; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .rec-view { height: 590px; } .rec-do { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--honey); background: var(--soft); } .rec-do[hidden] { display: none; } .rec-do b { font-size: .95rem; margin-right: 4px; } .rec-do .btn:disabled { opacity: .45; }
-@media (hover: none) and (pointer: coarse) { .rec-real { display: none; } }
-.btn.rec-go > svg { color: #C6362C; } [data-theme="dark"] .btn.rec-go > svg { color: #FF8A7A; }
-
 .links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; }
 
 /* ── top bar ── */
 .top { position: sticky; top: 0; z-index: 40; height: var(--top); background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
-.top-in { height: 100%; max-width: 1280px; margin: 0 auto; padding: 0 22px; display: flex; align-items: center; gap: 9px; } .top-in > .btn { flex: none; padding-inline: 13px; gap: 7px; }
+.top-in { height: 100%; max-width: 1300px; margin: 0 auto; padding: 0 22px; display: flex; align-items: center; gap: 9px; } .top-in > .btn { flex: none; padding-inline: 13px; gap: 7px; }
 .brand { display: flex; align-items: center; gap: 9px; color: var(--text); text-decoration: none; font-weight: 750; letter-spacing: -.015em; font-size: 1.06rem; white-space: nowrap; margin-right: 8px; }
 .logo { width: 34px; height: 34px; } .logo .l1 { fill: var(--honey); stroke: var(--honey); } .logo .l2 { fill: none; stroke: var(--honey); } .logo .l3 { fill: color-mix(in srgb, var(--honey) 38%, transparent); stroke: var(--honey); }
 .brand:hover .logo path { animation: cellpop .5s var(--ease) backwards; } .brand:hover .l2 { animation-delay: .08s !important; } .brand:hover .l3 { animation-delay: .16s !important; }
@@ -278,6 +273,12 @@ b { font-weight: 680; }
 .pdf-f { display: grid; gap: 13px; padding: 20px 22px; border: 1px solid var(--line-2); border-radius: 20px; background: var(--surface); } .blk > .pdf-f { margin-top: 14px; } .pdf-f label { display: grid; gap: 5px; font-weight: 640; } .pdf-f input { width: 100%; height: 46px; padding: 0 13px; border-radius: 13px; border: 1px solid var(--line-2); background: var(--bg); font: 500 16px var(--mono); } .pdf-f input::placeholder { color: var(--muted); opacity: 1; } .pdf-f .row { justify-content: space-between; } .pdf-name { font: 620 15px var(--mono); overflow-wrap: anywhere; } .pdf-f .btn[aria-disabled="true"] { opacity: .5; pointer-events: none; }
 @container (max-width: 780px) { .pdf { grid-template-columns: minmax(0, 1fr); } .pdf-view { height: min(560px, 72vh); } }
 
+/* ── Screen recorder: like Chat to PDF, with a made-up agent. The buttons under it send for you, so one sees the counter work ── */
+.rec .pdf-tabs span { flex: 0 1 216px; padding: 9px 14px 8px; border-radius: 11px 11px 0 0; background: #fff; font-size: 13.5px; font-weight: 640; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .rec-view { height: 590px; } .rec-do { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--honey); background: var(--soft); } .rec-do[hidden] { display: none; } .rec-do b { font-size: .95rem; margin-right: 4px; } .rec-do .btn:disabled { opacity: .45; }
+@container (max-width: 780px) { .rec-view { height: 590px; } } @container (max-width: 560px) { .rec-view { height: 566px; } .rec .pdf-try { display: flex; flex-direction: column; } .rec .rec-do { order: -1; margin: 0 0 12px; } } /* on a phone the counter is at the top, so the buttons are, too */
+@media (hover: none) and (pointer: coarse) { .rec-real { display: none; } }
+.btn.rec-go > svg { color: #C6362C; } [data-theme="dark"] .btn.rec-go > svg { color: #FF8A7A; }
+
 /* ── quick self-help ── */
 .faq { display: grid; gap: 14px; } .faq-box { position: relative; scroll-margin-top: 80px; } .faq-box > svg { position: absolute; left: 17px; top: 18px; color: var(--link); } .faq-box input { width: 100%; height: 58px; border-radius: 18px; border: 1.5px solid var(--honey); background: var(--surface); padding: 0 52px 0 50px; font-size: 1.08rem; box-shadow: 0 0 0 5px color-mix(in srgb, var(--honey) 13%, transparent); } .faq-box input:focus { outline: none; box-shadow: 0 0 0 5px color-mix(in srgb, var(--honey) 30%, transparent); } .faq-box input::-webkit-search-cancel-button, .fd-in input::-webkit-search-cancel-button { display: none; } .faq-x { position: absolute; right: 9px; top: 9px; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; color: var(--muted); } .faq-x:hover { background: var(--soft); }
 .faq-bee { position: absolute; right: 20px; top: -26px; width: 40px; pointer-events: none; } .faq-topics, .faq-try { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; } .faq-try > b { font-size: .92rem; color: var(--muted); font-weight: 620; margin-right: 2px; } .faq-st { color: var(--muted); font-size: .92rem; min-height: 1.4em; } .faq-list { border-top: 1px solid var(--line); } .faq-list li { padding: 11px 12px; border-bottom: 1px solid var(--line); cursor: pointer; display: flex; justify-content: space-between; gap: 14px; align-items: baseline; } .faq-list li:hover { background: var(--soft); } .faq-list li[aria-selected="true"] { background: var(--soft); box-shadow: inset 3px 0 0 var(--honey); font-weight: 650; } .faq-list small { color: var(--muted); font-size: .82rem; white-space: nowrap; font-weight: 500; }
@@ -388,10 +389,10 @@ dialog.tour { position: fixed; inset: 0; width: 100%; height: 100%; max-width: n
 
 /* less room: first Chat to PDF keeps only its sign, then the Video splitter, the Screen recorder and the War Room, and at last the hub's name goes */
 @media (max-width: 1300px) { .top-pdf .vs-go-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
-@media (max-width: 1239px) { .top-vs .vs-go-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
-@media (max-width: 1130px) { .top-rec .vs-go-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (max-width: 1260px) { .top-vs .vs-go-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (max-width: 1160px) { .top-rec .vs-go-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 @media (max-width: 1080px) { .top-wr .vs-go-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
-@media (max-width: 980px) { .brand span { display: none; } }
+@media (max-width: 1000px) { .brand span { display: none; } }
 @media (max-width: 1080px) { .st-g, .rc { grid-template-columns: 1fr; } .rc-o { position: static; } .plist { grid-template-columns: 1fr; } .pl-l { max-height: none; } }
 @media (max-width: 920px) {
   :root { --foot: calc(62px + env(safe-area-inset-bottom)); --top: 58px; } .shell { display: block; } .rail { display: none; } .main { padding: 20px 18px calc(var(--foot) + 40px); }

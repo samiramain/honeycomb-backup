@@ -48,7 +48,7 @@
       <section class="pdf-try" aria-label="${T('example')}">
         <div class="pdf-win"><div class="pdf-tabs"><span>${T('tab')}</span></div>
           <p class="pdf-url">agent.example/pip</p><div class="pdf-marks"><button type="button" class="pdf-run go"><i></i>${esc(name())}</button><span>${T('try')}</span></div>
-          <iframe class="pdf-view rec-view" title="${T('example')}" sandbox="allow-scripts"></iframe><p class="pdf-msg" role="status" hidden></p></div>
+          <iframe class="pdf-view rec-view" title="${T('example')}" sandbox="allow-scripts" allow="focus-without-user-activation *"></iframe><p class="pdf-msg" role="status" hidden></p></div>
         <div class="rec-do" role="group" aria-label="${T('you')}" hidden><b>${T('you')}</b><button type="button" class="btn sm" data-say="wrong">${T('wrong')}</button><button type="button" class="btn sm" data-say="prompt">${T('prompt')}</button><button type="button" class="btn sm" data-say="next">${T('next')}</button></div>
         <div class="pdf-under"><button type="button" class="btn sm ghost" data-rec-again>${I('redo', 15)} ${P('again')}</button>${HC.variant === 'artifact' ? '' : `<button type="button" class="btn sm ghost rec-real" data-rec-real>${I('ext', 15)} ${T('real')}</button>`}<small>${T('made')}</small></div>
       </section></div></div>`;
