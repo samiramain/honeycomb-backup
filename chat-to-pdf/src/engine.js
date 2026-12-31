@@ -31,7 +31,8 @@
      blank: where an answer stands. ChatGPT's newest answers are small programs that run first; until then there is nothing in here.
      bar:   the bar above a piece of code. Its title comes, like the colours of the code, when it is in sight for the first time.
      more:  what stands above the first message as long as there are older ones: a circle that turns, or a button to try again.
-     theme: where the page looks up if it should be light or dark. */
+     theme: where the page looks up if it should be light or dark.
+     live:  an answer that is still being written. */
   const SITES = {
     GPT: {
       host: /(^|\.)(chatgpt\.com|chat\.openai\.com)$/, tall: true,
@@ -40,7 +41,7 @@
       head: ['[data-shared-content-original-timestamp]'],
       maybe: '[data-markdown-copy="exclude"]:not([role="separator"])', out: ['.turn-action-controls ~ [data-markdown-copy="exclude"]', '[data-message-actions]', '[data-assistant-message-actions]', '[data-user-message-actions]', '[data-message-content-controls]', '[data-block-actions]', '.turn-action-controls',
         '[data-testid$="turn-action-button"]', '[data-assistant-placeholder-slot]', '[data-message-attribution]', '[data-conversation-inline-beacon-slot]', '[data-conversation-ads-supplement]', '[data-code-copy-state]', '[data-testid="thread-disclaimer"]'],
-      open: '[data-user-message-bubble] button[aria-expanded="false"]', busy: ['[data-octane-hydrate-when="visible"]'], again: '[data-user-file-attachments] [role="group"] button', blank: '[data-response-body], [data-dil-source-message-id]', bar: '[data-code-block="true"] > [data-markdown-copy="exclude"]', more: '[data-loading-indicator], [role="status"] + button', theme: 'codex_appearance_theme',
+      open: '[data-user-message-bubble] button[aria-expanded="false"]', busy: ['[data-octane-hydrate-when="visible"]'], again: '[data-user-file-attachments] [role="group"] button', blank: '[data-response-body], [data-dil-source-message-id]', bar: '[data-code-block="true"] > [data-markdown-copy="exclude"]', more: '[data-loading-indicator], [role="status"] + button', theme: 'codex_appearance_theme', live: '[data-talvt-turn-state="in_progress"]',
       card: '[data-d-component="box"], [data-d-component="grid"], [data-w-component="card"], [data-testid*="widget"]'
     },
     GEMINI: {
@@ -50,7 +51,7 @@
       head: ['.share-title-section', '[data-chat-scrollport] article header'],
       maybe: '', out: ['.hide-on-print', 'message-actions', 'response-actions', '.response-container-footer', '.message-actions', 'copy-button', 'tts-control', 'tts-control-v2', '.tts', 'thumb-up-button', 'thumb-down-button', '.table-footer', '.luminous-toggle-container', '.luminous-actions-container',
         '[data-test-id="prompt-copy-button"]', '[data-test-id="copy-button"]', '[data-testid="user-turn-actions"]', '[data-testid="chat-response-action-bar"]', '[role="toolbar"]', 'user-profile-picture', '.user-icon', '.link-action-buttons', 'hallucination-disclaimer', '.edit-button-area', 'fact-check-button', '.menu-button-wrapper', 'gem-popover', '[data-orientation][data-id$="-scrollbar"]'],
-      open: 'button[data-test-id="luminous-expand-button"][aria-expanded="false"], [data-testid="user-prompt-bubble"] button[aria-expanded="false"]', busy: [], again: '', blank: '', bar: '', more: 'mat-progress-spinner, mat-spinner, [role="progressbar"]',
+      open: 'button[data-test-id="luminous-expand-button"][aria-expanded="false"], [data-testid="user-prompt-bubble"] button[aria-expanded="false"]', busy: [], again: '', blank: '', bar: '', more: 'mat-progress-spinner, mat-spinner, [role="progressbar"]', live: 'message-content [aria-busy="true"]',
       card: 'response-element, .attachment-container, immersive-entry-chip, [data-testid*="entity"], [data-testid*="card"]'
     }
   };
@@ -67,7 +68,7 @@
   const nap = async (ms) => { await new Promise((ok) => root.setTimeout(ok, ms)); while (doc.hidden) { await new Promise((ok) => doc.addEventListener('visibilitychange', ok, { once: true })); await new Promise((ok) => root.setTimeout(ok, 250)); } };
   const wait = async (ms) => { if (halt) throw stopped(); await new Promise((ok, no) => { const out = () => no(stopped()); quit.add(out); nap(ms).then(() => { quit.delete(out); ok(); }); }); };
   /* In long chats, now and then: the browser gets a moment for itself, so that it doesn't think the page has crashed. */
-  const breath = async () => { if (Date.now() - rested < 400) return; await new Promise((ok) => { const c = new root.MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(); }; c.port2.postMessage(0); }); if (doc.hidden || halt) await wait(0); rested = Date.now(); };
+  const breath = async () => { if (Date.now() - rested < 400) return; await new Promise((ok) => { const c = new root.MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(); }; c.port2.postMessage(0); root.setTimeout(ok, 1000); }); if (doc.hidden || halt) await wait(0); rested = Date.now(); };
 
   /* Puts a style attribute back as it was. Chrome leaves an empty one behind if it is removed without having been read first. */
   const styled = (e, was) => { if (was === null) { e.getAttribute('style'); e.removeAttribute('style'); } else e.setAttribute('style', was); };
@@ -118,16 +119,17 @@
   /* Something that is on its way from one state to another, not something that goes on for ever. */
   const moving = (turn) => !!turn.getAnimations && turn.getAnimations({ subtree: true }).some((a) => { const t = a.playState === 'running' && a.effect && a.effect.getComputedTiming(); return t && Number.isFinite(t.endTime) && t.endTime - (a.currentTime || 0) < 4000 && a.effect.target && a.effect.target.getClientRects().length; });
   async function settled(turn, site, pace, ctx) {
-    let last = '', same = 0, what = null, since = 0, tries = 0, moved = 0, restless = 0; const eye = new root.MutationObserver(() => { moved = clock(); }); eye.observe(turn, { subtree: true, childList: true, characterData: true, attributes: true });
-    try { for (const end = clock() + 90000; same < 2 && clock() < end;) {
+    let last = '', same = 0, what = null, since = 0, tries = 0, moved = 0, restless = 0, most = turn.textContent.length, grown = 0, end = clock() + 90000; const states = new Map(), eye = new root.MutationObserver(() => { moved = clock(); }); eye.observe(turn, { subtree: true, childList: true, characterData: true, attributes: true });
+    try { while (same < 2 && clock() < end) {
+      const len = turn.textContent.length; if (len > most) { most = len; grown = clock(); restless = 0; end = grown + 90000; } /* an answer that is still being written: as long as words are coming, and a moment longer */
       const p = pending(turn, site, ctx.given, ctx);
       if (p) {
         if (p !== what) { what = p; since = clock(); } same = 0; const r = p.getBoundingClientRect(); if (r.bottom < 0 || r.top > root.innerHeight) p.scrollIntoView({ block: 'center', behavior: 'instant' });
         if (clock() - since > ctx.patience) { ctx.given.add(p); if (p.localName === 'img' || p.getAttribute('aria-busy') === 'true' || p.getAttribute('role') === 'status' || (site.blank && p.matches(site.blank))) ctx.late.push(p); ctx.patience = 2500; } await wait(Math.max(50, pace)); continue;
       }
       const f = failed(turn, site); if (f.length && tries < 3) { tries++; f.forEach((b) => b.click()); same = 0; await wait(700 * tries); continue; }
-      if (clock() - moved < 130 || moving(turn)) { restless = restless || clock(); if (clock() - restless < 3500) { same = 0; await wait(40); continue; } } /* cards that fade in, charts that grow */
-      const now = `${turn.isConnected} ${Math.round(turn.getBoundingClientRect().height)} ${turn.textContent.length} ${$$('img, iframe', turn).length}`; same = now === last ? same + 1 : 0; last = now; await wait(pace);
+      if (clock() - moved < 130 || (grown && clock() - grown < 1200) || moving(turn) || (doc.fonts && doc.fonts.status === 'loading')) { restless = restless || clock(); if (clock() - restless < 3500) { same = 0; await wait(40); continue; } } /* cards that fade in, charts that grow, signs whose font is still on its way */
+      const now = `${turn.isConnected} ${Math.round(turn.getBoundingClientRect().height)} ${len} ${$$('img, iframe', turn).length}`, times = (states.get(now) || 0) + (now === last ? 0 : 1); states.set(now, times); same = now === last ? same + 1 : times > 6 ? 2 : 0; /* something that goes back and forth never stands still */ last = now; await wait(pace);
     } } finally { eye.disconnect(); }
     await Promise.all($$('img', turn).filter((i) => i.complete && i.naturalWidth).map((i) => Promise.race([i.decode().catch(() => {}), wait(1500)])));
   }
@@ -182,15 +184,16 @@
   const older = (site, box = scroller(turnsOf(site)[0] || doc.body)) => { const l = box === doc.scrollingElement || box === doc.documentElement ? [] : turnsOf(site); return (l.length && $$(site.more, box).find((e) => e.getClientRects().length && l[0].compareDocumentPosition(e) & 2 && !e.contains(l[0]) && !e.closest(site.turns.join(', ')))) || null; };
   async function unroll(site, want, ctx) {
     await null; const box = ctx.box || scroller(turnsOf(site)[0]); if (box === doc.body || box === doc.documentElement || box === doc.scrollingElement) return false; ctx.box = box;
-    const was = box.getAttribute('style'), top = box.scrollTop; undo.push(() => { styled(box, was); box.scrollTop = top; }); let h = box.clientHeight, last = '', since = clock(), what = null, held = 0, clicks = 0, paged = 0, pressed = 0, head = ''; const start = since, given = new WeakSet();
+    const was = box.getAttribute('style'), top = box.scrollTop; undo.push(() => { styled(box, was); box.scrollTop = top; }); let h = box.clientHeight, last = '', since = clock(), what = null, held = 0, clicks = 0, paged = 0, pressed = 0, head = '', follows = 0, before = [0, 0]; const start = since, given = new WeakSet(), states = new Map();
     while (clock() - start < (paged ? 1200000 : 90000)) {
       const l = turnsOf(site), all = [...l, ...$$('[data-virtualized-turns-below]', box)].map((e) => e.getBoundingClientRect()), need = Math.max(box.scrollHeight > box.clientHeight + 2 ? box.scrollHeight : 0, all.length ? Math.max(...all.map((b) => b.bottom)) - Math.min(...all.map((b) => b.top)) : 0);
       const open = hollowed(box, site, given, want), want1 = Math.ceil(need * 1.25 + 4000); if (open) { if (open !== what) { what = open; held = clock(); } else if (clock() - held > 15000) given.add(open); }
-      if (h < need + 1500 && !open) { h = ctx.whole ? want1 : Math.min(want1, Math.max(h * 1.6, h + 7000)); for (const [k, v] of [['height', `${h}px`], ['max-height', 'none'], ['min-height', '0px'], ['flex', 'none']]) box.style.setProperty(k, v, 'important'); }
+      if (h < need + 1500 && !open && follows < 3) { /* an empty space at the end that is always as high as the window would let it grow for ever */
+        const more = h - before[1]; follows = before[1] && Math.abs(need - before[0] - more) < more * 0.05 + 20 ? follows + 1 : 0; before = [need, h]; h = ctx.whole ? want1 : Math.min(want1, Math.max(h * 1.6, h + 7000)); for (const [k, v] of [['height', `${h}px`], ['max-height', 'none'], ['min-height', '0px'], ['flex', 'none']]) box.style.setProperty(k, v, 'important'); }
       /* The older messages of a long chat come bit by bit, each time the first one is in sight. */
       const more = older(site, box), key = l[0] ? keyOf(l[0]) : ''; if (key !== head) { head = key; clicks = 0; }
       if (more) { paged = clock(); ctx.tell({ step: 'load', done: l.length }); if (more.localName === 'button' && clicks < 4 && paged - pressed > 700 * (clicks + 1)) { pressed = paged; clicks++; more.click(); } }
-      const have = new Set(l.flatMap(idsOf)), gone = !!want && have.size > 0 && want.some((x) => !have.has(x.id)), now = `${l.length} ${Math.round(need)} ${key} ${gone} ${h} ${!!open} ${!!more} ${clicks}`; if (now !== last) { last = now; since = clock(); }
+      const have = new Set(l.flatMap(idsOf)), gone = !!want && have.size > 0 && want.some((x) => !have.has(x.id)), now = `${l.length} ${Math.round(need)} ${key} ${gone} ${h} ${!!open} ${!!more} ${clicks}`; if (now !== last) { last = now; since = clock(); states.set(now, (states.get(now) || 0) + 1); if (states.get(now) > 6 && l.length && !open && !more) break; }
       const calm = clock() - since; if (l.length && !open && calm > (more ? (clicks > 3 ? 4000 : 45000) : want ? (gone ? 6000 : 300) : paged || ctx.whole ? 900 : 2500)) break; await wait(50);
     }
     ctx.short = !!older(site, box);
@@ -225,7 +228,7 @@
   async function source(id) {
     const m = id === 'GPT' && /^\/share\/(?:e\/)?([\w-]{20,60})\/?$/.exec(root.location.pathname); if (!m) return null;
     try {
-      const a = await Promise.race([root.fetch(`/backend-api/share/${m[1]}`, { headers: { accept: 'application/json' } }), wait(15000)]); if (!a || !a.ok) return null; const l = (await a.json()).linear_conversation; if (!Array.isArray(l)) return null;
+      const got = await Promise.race([root.fetch(`/backend-api/share/${m[1]}`, { headers: { accept: 'application/json' } }).then((a) => (a.ok ? a.json() : null)), wait(15000)]), l = got && got.linear_conversation; if (!Array.isArray(l)) return null;
       const all = l.map((n) => n && n.message).filter((x) => x && x.author && /^(user|assistant)$/.test(x.author.role) && x.content && /^(text|multimodal_text)$/.test(x.content.content_type) && x.recipient === 'all' && (!x.channel || x.channel === 'final') && !(x.metadata || {}).is_visually_hidden_from_conversation)
         .map((x) => ({ id: x.id, role: x.author.role, text: worded(x), code: (x.metadata || {}).model_dil_v2 || null, any: (x.content.parts || []).some((p) => p && (typeof p !== 'string' || /\S/.test(p))), apps: ((x.metadata || {}).content_references || []).filter((c) => c && c.category === 'app_block').length })), want = all.filter((x) => x.any); want.none = new Set(all.filter((x) => !x.any).map((x) => x.id)); return want;
     } catch (e) { return null; }
@@ -234,7 +237,7 @@
   /* ---------- The copy of one message ---------- */
   let serial = 0, surface = '', night = false;
   /* Many at once. The browser works out the layout anew after every change, so first comes everything that only looks, then the marks. */
-  function readAll(units, site) { const outs = units.map((u) => outOf(u, site)), l = units.map((u, i) => read(u, site, outs[i])), was = look(units, outs); l.forEach((x, i) => { x.was = was[i]; x.parts = units[i].getElementsByTagName('*').length; }); return l; }
+  function readAll(units, site) { const outs = units.map((u) => outOf(u, site)), l = units.map((u, i) => read(u, site, outs[i])), was = look(units, outs); l.forEach((x, i) => { x.was = was[i]; x.parts = units[i].getElementsByTagName('*').length; x.tall = units[i].getBoundingClientRect().height; x.length = units[i].textContent.length; }); return l; }
   function look(units, outs) { outs.forEach((o) => o.forEach((x) => x.setAttribute('data-cp-out', ''))); const l = units.map(seen); outs.forEach((o) => o.forEach((x) => x.removeAttribute('data-cp-out'))); return l; }
   function read(unit, site, out) {
     const twin = unit.cloneNode(true), drop = [], air = [], todo = [], frames = [], n = ++serial;
@@ -293,10 +296,10 @@
     if (s.animationName !== 'none' && (/infinite/.test(s.animationIterationCount) || (s.animationTimeline && s.animationTimeline !== 'auto'))) set('animation', 'none'); /* what moves without end or with the scroll bar stands still */
     if (s.contentVisibility !== 'visible' || s.containIntrinsicSize !== 'none') { set('content-visibility', 'visible'); set('contain-intrinsic-size', 'none'); }
     const scrolls = (v) => /auto|scroll/.test(v), taller = o.scrollHeight - o.clientHeight > 3, wider = o.scrollWidth - o.clientWidth > 3, clamp = s.webkitLineClamp && s.webkitLineClamp !== 'none', plain = () => { set('mask-image', 'none'); set('-webkit-mask-image', 'none'); };
-    if (o.clientHeight && taller && (scrolls(s.overflowY) || (o.closest(ASKED) && (clamp || /hidden|clip/.test(s.overflowY))))) { c.dataset.cpOpen = ''; set('max-height', 'none'); set('height', 'auto'); set('overflow-y', 'visible'); plain(); if (clamp) { set('-webkit-line-clamp', 'none'); set('display', 'block'); } }
+    if (o.clientHeight && taller && (scrolls(s.overflowY) || (o.closest(ASKED) && o.clientWidth > 150 && (clamp || /hidden|clip/.test(s.overflowY))))) { /* a long question; a label on a small card that is shortened after two lines stays like that */ c.dataset.cpOpen = ''; set('max-height', 'none'); set('height', 'auto'); set('overflow-y', 'visible'); plain(); if (clamp) { set('-webkit-line-clamp', 'none'); set('display', 'block'); } }
     if (/^inline-(block|flex|grid)$/.test(s.display) && o.offsetHeight > 60 && o.querySelector('table, pre, [data-horizontal-scroll]')) { const was = around(o); todo.push(() => surround(c, was)); }
     if (o.clientWidth && wider && scrolls(s.overflowX)) { c.dataset.cpWide = ''; set('overflow-x', 'visible'); }
-    if (scrolls(s.overflowX) || scrolls(s.overflowY)) { plain(); if (!wider && !taller) set('overflow', 'visible'); }
+    if (scrolls(s.overflowX) || scrolls(s.overflowY)) { plain(); if (!wider && !taller) set('overflow', 'visible'); if (s.display === 'block') set('display', 'flow-root'); /* otherwise the margins in it would merge with those around it */ }
   }
   /* A part that can't be copied, only moved: a small app in a frame. It goes onto the paper as it is, without loading again, and back
      to its place afterwards. */
@@ -637,7 +640,8 @@
       if (k === 0 || l[k].top <= start + soft + 4 || (l[k].node && l[k].node === sent.node && sent.page === pages - 1)) { /* it stands at the top of the page already, or was moved here from the last one: moving it on would never end */ if (!force) return 'before'; if (x.node && ATOM.test(x.node.localName)) { shrink(x.node); if (!l[k + 1]) return tail(); gapBefore(l[k + 1], soft, x); return 'cut'; } return x.node && !whole(x) ? split(x.node, soft) : 'cut'; }
       gapBefore(l[k], soft, l[k - 1]); return 'cut';
     };
-    for (; pages < 1500; pages++) { await turnPage(pages);
+    const most = Math.min(1500, Math.ceil(ends() / area) * 3 + 30); /* never without an end; what is cut then is reported */
+    for (; pages < most; pages++) { await turnPage(pages);
       limit = pages * H - pad; next = pages * H + pad; start = (pages - 1) * H + pad; early = made.length; over = 0; if (ends() <= limit + 0.5) break; force = false;
       let how = 'tail'; for (let i = 0, was = -1; i < 24 && was !== moves; i++) { /* a card that moves takes others along, so once more until nothing hangs over */
         was = moves; force = false; let h1 = split(base, 0); if (h1 === 'before') { force = true; h1 = split(base, 0); } /* something bigger than a page stands right at its beginning */ if (h1 !== 'tail') how = h1;
@@ -728,6 +732,7 @@
     const id = opts.site || here(), site = SITES[id], pace = PACE[Math.min(time, 2)], tell = opts.tell || (() => {}), ctx = { given: new WeakSet(), late: [], tell, patience: 15000 + time * 10000 }; if (!site) throw new Error('no-chat');
     const slow = /\/(share|c|s|app|gemini)\/[\w/-]{6,}/.test(root.location.pathname) ? 15000 : 0; /* the address of a chat: on a slow connection it may still be on its way */
     for (const end = clock() + Math.max(opts.wait || 3000, slow); !turnsOf(site).length;) { if (clock() > end) throw new Error('no-chat'); await wait(100); }
+    if ($$(site.live).some(shown)) { tell({ step: 'live' }); await until(() => !$$(site.live).some(shown), 600000); await wait(400); }
     const start = scroller(turnsOf(site)[0]), home = start === doc.scrollingElement ? -1 : start.scrollTop; undo.push(() => { if (home >= 0) for (const ms of [30, 150, 500]) root.setTimeout(() => { const t = !doc.querySelector('[data-cp-root]') && turnsOf(site)[0], b = t && scroller(t); if (b && b !== doc.scrollingElement && Math.abs(b.scrollTop - home) > 2) b.scrollTop = home; }, ms); });
     sheet(READ); listen(); const asked = source(id); if (gloomy()) await sunrise(site); const dark = !!site.tall && gloomy(), keep = dark && turnsOf(site).some((t) => t.querySelector('iframe')); /* small apps that stay dark can't be read on white paper: then all of it stays as it is */ if (site.tall && deaf(site).length) await renew(site); const want = await asked; if (!turnsOf(site).length) throw new Error('no-chat');
     ctx.none = want && want.none; const rolled = []; for (let x = turnsOf(site)[0]; x; x = x.parentElement) rolled.push([x, x.scrollTop, x.scrollLeft]); undo.push(() => rolled.forEach(([x, t, l]) => { if (x.scrollTop !== t) x.scrollTop = t; if (x.scrollLeft !== l) x.scrollLeft = l; }));
@@ -766,7 +771,7 @@
         if (r.turn.isConnected || !r.key) continue; (r.unit.isConnected ? r.unit : list).scrollIntoView({ block: 'center', behavior: 'instant' }); let t = null; for (let i = 0; i < 12 && !t; i++) { await wait(Math.max(30, pace / 2)); t = turnsOf(site).find((x) => keyOf(x) === r.key); } if (!t) continue;
         r.turn = t; r.unit = unitFor(t); await settled(r.unit, site, pace, ctx); if (!r.turn.isConnected) continue; const [x] = readAll([r.unit], site); if (fresh(r, x.was)) Object.assign(r, x);
       }
-      const here = reads.filter((r) => r.turn.isConnected), now = look(here.map((r) => r.unit), here.map((r) => outOf(r.unit, site))); here.forEach((r, i) => { if (pending(r.unit, site, ctx.given, ctx) || r.parts !== r.unit.getElementsByTagName('*').length || fresh(r, now[i])) again.push(r); });
+      const here = reads.filter((r) => r.turn.isConnected), now = look(here.map((r) => r.unit), here.map((r) => outOf(r.unit, site))); here.forEach((r, i) => { if (pending(r.unit, site, ctx.given, ctx) || r.parts !== r.unit.getElementsByTagName('*').length || Math.abs(r.tall - r.unit.getBoundingClientRect().height) > 1 || fresh(r, now[i])) again.push(r); });
       if (!again.length && want && round < 3) { /* ChatGPT's own data has words that aren't on the page yet: a moment more, in case something still comes */
         const at = holders(reads), away = new Set(reads.flatMap((r) => r.away)), thin = [...new Set(want.flatMap((x) => (at.has(x.id) && !away.has(x.id) && gaps(x, at.get(x.id), 'was').length ? at.get(x.id) : [])))].filter((r) => r.unit.isConnected), size = () => thin.map((r) => r.unit.textContent.length).join(), was = size();
         if (thin.length) { thin[0].unit.scrollIntoView({ block: 'center', behavior: 'instant' }); if (await until(() => size() !== was, round ? 900 : 2500)) again.push(...thin); }
@@ -791,7 +796,8 @@
     /* And now the comparison, with both read by the browser. */
     let blind = 0, compared = 0; const total = { messages: 0, words: 0, pics: 0, tables: 0, rows: 0, links: 0, maths: 0, frames: 0, code: 0 }, problems = [];
     for (const [i, x] of all.entries()) { await breath(); const n = head ? i : i + 1; x.now = seen(x.twin); problems.push(...compare(x.was, x.now, n)); if (x.failed) problems.push({ turn: n, what: 'photo', page: x.failed, copy: '' }); if (x !== head) total.messages += x.said; total.words += (x.was.text.match(/\S+/g) || []).length; for (const k of ['tables', 'rows', 'maths', 'frames', 'code']) total[k] += x.was[k]; total.pics += x.was.pics.filter((s, j) => s && x.was.pics.indexOf(s) === j).length; total.links += x.was.links.length; }
-    late.filter((n) => n > 0).forEach((n) => problems.push({ turn: n, what: 'busy', page: '', copy: '' })); if (ctx.short) problems.push({ turn: 0, what: 'older', page: '', copy: '' }); if (total.frames && !bed.moveBefore) problems.push({ turn: 0, what: 'browser', page: total.frames, copy: '' }); const z = base.getBoundingClientRect().top; if (h === sheetH || count < 2) for (const [i, x] of reads.entries()) { await breath(); const off = shifted(x.spots, spots(x.twin), x.twin.getBoundingClientRect().top - z, h, px(bed.style.zoom) || 1); if (off) problems.push({ turn: i + 1, what: 'place', page: short(off), copy: '' }); if (off === 0) blind++; } problems.push(...cut(base, w, h, count)); const foreign = /\btranslated-(ltr|rtl)\b/.test(doc.documentElement.className); if (foreign) problems.push({ turn: 0, what: 'translated', page: '', copy: '' }); else if (want) { const gone = lost(want, reads); if (gone) { compared = want.length; problems.push(...gone); if (!gone.some((p) => p.what === 'missing')) { const away = new Set(reads.flatMap((r) => r.away)); total.messages = want.filter((x) => !away.has(x.id)).length; } } } const grey = $$('iframe', base).filter((f) => f.offsetWidth > 20 && !voices.has(f)).length; /* small apps that Chrome will print without their colours */
+    reads.forEach((r, i) => { if (r.unit.isConnected && r.unit.textContent.length > r.length + 2) late.push(i + 1); }); /* it has gone on in the meantime */
+    [...new Set(late)].filter((n) => n > 0).forEach((n) => problems.push({ turn: n, what: 'busy', page: '', copy: '' })); if (ctx.short) problems.push({ turn: 0, what: 'older', page: '', copy: '' }); if (total.frames && !bed.moveBefore) problems.push({ turn: 0, what: 'browser', page: total.frames, copy: '' }); const z = base.getBoundingClientRect().top; if (h === sheetH || count < 2) for (const [i, x] of reads.entries()) { await breath(); const off = shifted(x.spots, spots(x.twin), x.twin.getBoundingClientRect().top - z, h, px(bed.style.zoom) || 1); if (off) problems.push({ turn: i + 1, what: 'place', page: short(off), copy: '' }); if (off === 0) blind++; } problems.push(...cut(base, w, h, count)); const foreign = /\btranslated-(ltr|rtl)\b/.test(doc.documentElement.className); if (foreign) problems.push({ turn: 0, what: 'translated', page: '', copy: '' }); else if (want) { const gone = lost(want, reads); if (gone) { compared = want.length; problems.push(...gone); if (!gone.some((p) => p.what === 'missing')) { const away = new Set(reads.flatMap((r) => r.away)); total.messages = want.filter((x) => !away.has(x.id)).length; } } } const grey = $$('iframe', base).filter((f) => f.offsetWidth > 20 && !voices.has(f)).length; /* small apps that Chrome will print without their colours */
     return { site: id, ok: !problems.length, problems, total, source: compared, blind, grey, width: w, height: h, pages: count, dark: colour !== '#ffffff', left: [...new Set(all.flatMap((x) => x.left))], words: all.map((x) => x.drawn.words).join('\n'), extra: all.map((x) => x.drawn.extra).join('\n'), apps: $$('iframe', base).map((f) => voices.get(f) || null), base };
   }
   /* Makes the copy and checks it. Not the same? Then again from the start, slower, up to three times. */
