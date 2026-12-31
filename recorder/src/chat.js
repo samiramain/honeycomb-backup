@@ -194,6 +194,12 @@
       const l = outer(free), right = (e) => e.getBoundingClientRect().right, most = Math.max(...l.map(right)); return l.filter((e) => most - right(e) < 90).sort((a, b) => (a.compareDocumentPosition(b) & 4 ? -1 : 1))[0];
     }
 
+    /* Does something stand right below this bubble that was there before it? */
+    const inserted = (e) => {
+      const f = frame(), c = column(), t = born(e), w = doc.createTreeWalker(scroller(e) || doc.body, 4); let last = e; while (last.lastChild) last = last.lastChild; w.currentNode = last;
+      for (let n = w.nextNode(), k = 0; n && k < 80; n = w.nextNode()) { const p = n.parentElement; if (!n.data.trim() || !p || SKIP.test(p.tagName) || p.closest('button, [role="button"], ' + MINE)) continue; k++; if (f && (f.contains(p) || f.compareDocumentPosition(p) & 4)) return false; if (inChat(p, c, f) && seen(p)) return born(p) < t - 30; }
+      return false;
+    };
     /* The words themselves start in the right part of the chat, like one's own do. */
     const rightish = (e) => { const c = column(), r = doc.createRange(); r.selectNodeContents(e); const l = [...r.getClientRects()].filter((q) => q.width > 1); return !!c && l.length > 0 && Math.min(...l.map((q) => q.left)) > c.l + 0.25 * c.w; };
 
@@ -221,9 +227,9 @@
       list.forEach((e, i) => {
         if (hit[i]) return; const q = facts[i] && !facts[i].used ? facts[i] : proof(e), copy = !!q && whose.has(q) && whose.get(q) !== i, s = copy ? null : q, sure = s && s.sure; if (!waiting.has(names[i])) waiting.set(names[i], now()); const ms = now() - waiting.get(names[i]), along = (t) => firsts.get(key(said(e))).some((x) => x > (t.from === undefined ? t.came : t.from) - 60 && x < t.came + 400), same = (t) => like(said(e), t.text) || part(e, t.text);
         if (!s && files.has(key(said(e)))) { beside(e); return; }
-        /* Files of a message can have bubbles of their own, one for all of them or one for each. They came in together with the words: between the moment
-           these were sent and the one they stood there. */
-        const by = !sure && [beyond(e, -1), beyond(e, 1)].find((t) => t && !same(t) && along(t)); if (by) { if (ms > (by.n ? 600 : 300)) beside(e); else soon(200); return; }
+        /* Files of a message can have bubbles of their own, one for all of them or one for each. They came in together with the words, between the moment
+           these were sent and the one they stood there. Or later, but then they were put in between: a new message always comes at the end. */
+        const by = !sure && [beyond(e, -1), beyond(e, 1)].find((t) => t && !same(t) && (along(t) || i < end || inserted(e))); if (by) { if (ms > (by.n ? 600 : 300)) beside(e); else soon(200); return; }
         if (!sure && dropped.has(key(said(e)))) { other.add(e); return; } /* taken out by hand, and drawn anew by the page */
         if (i < end) { /* above a known one: it was there before, or it just loaded */ if (ms > 2500) { other.add(e); tell('older', clean(said(e)).trim().slice(0, 140)); } return; }
         /* Pages show a message twice for a moment, while it's on its way. Unless it was really sent again, that one waits until the first is gone. */
