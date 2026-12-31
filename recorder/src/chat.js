@@ -85,10 +85,11 @@
   function bubble(el, words) { let e = el, best = paint(el) ? el : null; for (let i = 0; i < 7 && !best && e.parentElement && e.parentElement !== doc.body; i++) { e = e.parentElement; if (key(text(e)).length > key(words).length + 60) break; if (paint(e)) best = e; } return best; }
   const sign = (e) => { const out = []; for (let i = 0; i < 3 && e && e !== doc.body; i++, e = e.parentElement) out.push(e.tagName + '.' + [...e.classList].sort().join('.')); return out.join('<'); };
   function learn(el, words) { const c = column(), b = bubble(el, words); if (!c) return; const e = b || el, r = e.getBoundingClientRect(); look = { tag: e.tagName, paint: b ? paint(b) : '', inset: c.r - r.right, right: r.left - c.l > c.w * 0.04 && r.left - c.l > (c.r - r.right) * 1.2, sign: sign(e) }; return e; }
-  function alike() {
-    if (!look) return []; const c = column(), f = frame(), out = []; if (!c) return [];
+  let alikeAt = -1e9, alikeWas = [];
+  function alike(soon) {
+    if (!look) return []; if (!soon && now() - alikeAt < 350 && alikeWas.every((e) => e.isConnected)) return alikeWas; alikeAt = now(); const c = column(), f = frame(), out = []; if (!c) return [];
     for (const e of $$(look.tag)) { const r = e.getBoundingClientRect(); if (!r.width || r.height < 8 || r.width > c.w + 40) continue; if (look.paint && look.right) { if (Math.abs(c.r - r.right - look.inset) > 16 || r.left - c.l < c.w * 0.03 || paint(e) !== look.paint) continue; } else if (sign(e) !== look.sign) continue; if (inChat(e, c, f) && !e.closest('button, a, [role="button"]')) out.push(e); }
-    return outer(out);
+    return (alikeWas = outer(out));
   }
   /* Before anything was learned: bubbles that stand on the right, like one's own messages do everywhere. */
   function guess() {
@@ -100,9 +101,9 @@
     return outer(out);
   }
   /* Your own messages, in the order they stand on the page. */
-  let marks = true; /* whether this page's own markers can be relied on */
+  let marks = true, met = false; /* whether this page's own markers can be relied on, and whether there were any yet */
   const known = () => (S && S.mine && marks ? outer($$(S.mine).filter((e) => !e.closest(MINE) && seen(e))) : []);
-  const own = () => { const k = known(); return k.length || !look ? k : alike(); };
+  const own = () => { const k = known(); if (k.length) met = true; return k.length || !look || met && marks ? k : alike(); };
   const said = (e) => { const p = S && S.said ? $$(S.said, e) : [], t = p.length ? outer(p).map(text).join('\n') : ''; return key(t) ? t : text(e); };
   const idOf = (e) => e.getAttribute('data-message-id') || e.getAttribute('data-turn-id') || (e.id || '');
 
@@ -130,7 +131,7 @@
      bubble that came into the chat. So nothing is counted twice when a page redraws its messages, and nothing is missed when it
      doesn't mark them. */
   function watch(o) {
-    const turns = (o.turns || []).map((t) => ({ ...t, el: null, id: '' })), byEl = new WeakMap(), sends = [], fresh = new WeakMap(), waiting = new Map(), other = new Set(), extra = new WeakSet(); let over = false, rolled = 0, was = '', wasAt = 0, moved = 0, last = 0, queued = 0, pass = 0, told = 0, lost = 0, mute = 0, order = 0;
+    const turns = (o.turns || []).map((t) => ({ ...t, el: null, id: '' })), byEl = new WeakMap(), sends = [], fresh = new WeakMap(), waiting = new Map(), other = new Set(), extra = new WeakSet(); let over = false, rolled = 0, was = '', tried = null, typed = 0, moved = 0, last = 0, queued = 0, pass = 0, told = 0, lost = 0, order = 0;
     const tell = (what, more) => { try { o.on(what, more); } catch (e) { /* the window is gone */ } };
     /* Whatever stood there before the start isn't a turn of this run. */
     if (!turns.length) for (const e of own()) other.add(e);
@@ -140,18 +141,27 @@
     const born = (e) => { let t = -1; for (let p = e; p && p !== doc.body; p = p.parentElement) { const x = fresh.get(p); if (x !== undefined && x > t) t = x; } return t; };
 
     function add(t) {
-      const n = turns.length + 1, turn = { n, text: clean(t.text).trim(), at: o.time ? o.time() : 0, when: Date.now(), came: now(), how: t.how, el: t.el || null, id: t.el ? idOf(t.el) : '', order: ++order }; if (n === 1) { const c = compare(o.prompt || '', t.sent || t.text); turn.exact = c.same || !t.sent && like(t.text, o.prompt || ''); turn.diff = turn.exact ? null : c; }
-      turns.push(turn); if (t.el) { byEl.set(t.el, turn); if (!look || n === 1) { const b = deepest(t.el, turn.text); if (b) learn(b, turn.text); } } waiting.clear(); tell('turn', turn); return turn;
+      const n = turns.length + 1, s = t.proof, turn = { n, text: clean(s && s.sure && key(s.text) ? s.text : t.text || s && s.text).trim(), at: o.time ? o.time() : 0, when: Date.now(), came: s && s.came !== undefined ? s.came : t.el ? born(t.el) : now(), how: t.how, el: t.el || null, id: t.el ? idOf(t.el) : '', order: ++order };
+      if (n === 1) { const sent = s && (s.sure || key(s.text) === key(turn.text)) ? s.text : '', c = compare(o.prompt || '', sent || turn.text); turn.exact = c.same || !sent && like(turn.text, o.prompt || ''); turn.diff = turn.exact ? null : c; }
+      if (s) s.used = true; turns.push(turn); if (t.el) { byEl.set(t.el, turn); if (!look || n === 1) { const w = s ? s.text : turn.text, b = part(t.el, w) || deepest(t.el, turn.text); if (b) learn(b, w); } } waiting.delete(t.el); tell('turn', turn); return turn;
     }
     /* The smallest part of e that still holds all the words. */
     function deepest(e, words) { let d = e; for (;;) { const c = [...d.children].find((x) => !SKIP.test(x.tagName) && like(text(x), words)); if (!c) return d; d = c; } }
+    /* The part of a bubble that holds exactly these words, next to file names or a time. */
+    const part = (e, words) => { if (like(said(e), words)) return deepest(e, words); const l = $$('*', e); return l.length > 400 ? null : l.reverse().find((x) => !SKIP.test(x.tagName) && like(text(x), words)) || null; };
 
-    /* The words of the message box. Emptied means: sent, or deleted. Which of the two, the chat decides. */
+    /* What left the message box. sure: right after Enter or a click on Send. Otherwise it was probably just deleted, and that alone proves nothing. */
+    const left = (t, sure) => { sends.push({ text: t, at: now(), from: sure ? tried.at - 30 : now() - 400, sure, used: false }); if (sends.length > 30) sends.shift(); soon(); };
     function listen() {
-      const b = box(), t = b ? text(b) : '', k = key(t); if (k) { was = t; wasAt = now(); } else if (key(was) && now() - mute > 50) { sends.push({ text: was, at: now(), used: false }); was = ''; if (sends.length > 30) sends.shift(); soon(); }
-      if (k && turns.length === 0) state(t); else if (!k && turns.length === 0) state('');
+      const b = box(), t = b ? text(b) : '', k = key(t); if (tried && now() - tried.at > 5000) tried = null;
+      if (tried && !k.includes(key(tried.text))) { left(tried.text, true); tried = null; was = ''; } else if (!k && key(was)) { left(was, false); was = ''; } if (k) was = t;
+      if (turns.length === 0) state(k ? t : '');
     }
     let live = null; const state = (t) => { const c = !key(t) ? 'empty' : compare(o.prompt || '', t).same ? 'same' : 'other'; if (c !== live) { live = c; tell('box', c); } };
+    /* Which of the texts that left the box this bubble shows: sent ones before deleted ones, equal ones before similar ones, then the oldest. */
+    function proof(e) {
+      let best = null, most = -1; const w = key(said(e)); for (const x of sends) { if (x.used || now() - x.at > 25000 || born(e) < x.from) continue; const same = w === key(x.text); if (!same && !(key(x.text) ? part(e, x.text) : !w)) continue; const v = (x.sure ? 2 : 0) + (same ? 1 : 0); if (v > most) { most = v; best = x; } } return best;
+    }
 
     /* Where a message stands whose words are known, for pages without markers: the smallest part of the chat that holds exactly these words
        and came in after they had left the box. */
@@ -162,39 +172,44 @@
         for (let i = 0; i < 12 && e && e !== doc.body; i++, e = e.parentElement) { const t = text(e); if (like(t, words)) { hits.add(e); break; } if (key(t).length > want * 1.3 + 80) break; }
       }
       const free = [...hits].filter((e) => inChat(e, c, f) && born(e) >= since && !turns.some((u) => u.el && (u.el.contains(e) || e.contains(u.el)))); if (!free.length) return null;
-      /* Words can also stand in a quote or a heading. Your own message is the one furthest to the right. */
-      return outer(free).sort((a, b) => b.getBoundingClientRect().right - a.getBoundingClientRect().right)[0];
+      /* Words can also stand in a quote or a heading. Your own message stands furthest to the right, and of several there the first is meant. */
+      const l = outer(free), right = (e) => e.getBoundingClientRect().right, most = Math.max(...l.map(right)); return l.filter((e) => most - right(e) < 90).sort((a, b) => (a.compareDocumentPosition(b) & 4 ? -1 : 1))[0];
     }
 
     function scan() {
-      queued = 0; last = now(); if (over) return; view(); listen(); const list = own().filter((e) => !other.has(e) && !extra.has(e)), hit = new Array(list.length).fill(null);
+      queued = 0; last = now(); if (over) return; view(); listen();
+      /* The colours can change (light, dark), and the width. The last known bubble tells how one's own messages look now. */
+      if (look && look.paint) { const t = [...turns].reverse().find((x) => x.el && x.el.isConnected && x.el.tagName === look.tag && paint(x.el)); if (t) { const p = paint(t.el), c = column(), r = t.el.getBoundingClientRect(); if (p !== look.paint) look.paint = p; if (c && r.width && Math.abs(c.r - r.right - look.inset) > 3) look.inset = c.r - r.right; } }
+      const list = own().filter((e) => !other.has(e) && !extra.has(e)), hit = new Array(list.length).fill(null);
       /* The same bubble, or the same number that the page gave it. */
       list.forEach((e, i) => { const id = idOf(e); hit[i] = byEl.get(e) || id && turns.find((t) => t.id === id && (!t.el || !t.el.isConnected || t.el === e)) || null; });
       /* A page may draw a message anew, or give it another number when it has arrived. It's still the same one if it stands in the same place with the same words. */
       const taken = new Set(hit.filter(Boolean)); list.forEach((e, i) => {
         if (hit[i]) return; let lo = -1, hi = turns.length; for (let k = i - 1; k >= 0; k--) if (hit[k]) { lo = turns.indexOf(hit[k]); break; } for (let k = i + 1; k < list.length; k++) if (hit[k]) { hi = turns.indexOf(hit[k]); break; }
-        const w = said(e), t = turns.slice(lo + 1, hi).find((x) => !taken.has(x) && !(x.el && x.el.isConnected && list.includes(x.el)) && (like(w, x.text) || !key(w) && !key(x.text))); if (t) { hit[i] = t; taken.add(t); }
+        const w = said(e), t = turns.slice(lo + 1, hi).find((x) => !taken.has(x) && !(x.el && x.el.isConnected && list.includes(x.el)) && (key(x.text) ? like(w, x.text) || part(e, x.text) : !key(w))); if (t) { hit[i] = t; taken.add(t); }
       });
       hit.forEach((t, i) => { if (t) { byEl.set(list[i], t); t.el = list[i]; t.id = idOf(list[i]); if (t.how === 'box') t.how = 'seen'; } });
-      /* What's left after the last known one is new. */
-      let end = -1; hit.forEach((t, i) => { if (t) end = i; }); const all = new Set(list);
+      /* What's left after the last known one is new. It's counted in the order in which it stands there. */
+      let end = -1; hit.forEach((t, i) => { if (t) end = i; }); const all = new Set(list), marked1 = known().length > 0, facts = list.map((e, i) => (hit[i] ? null : proof(e))); let stop = false; facts.forEach((x, i) => { if (x && x.came === undefined) x.came = born(list[i]); });
       list.forEach((e, i) => {
-        if (hit[i]) return;
-        const w = said(e), s = sends.find((x) => !x.used && (like(w, x.text) || !key(w) && !key(x.text)));
-        /* Files of a message can have a bubble of their own. They came together with it. */
-        if (!s && !known().length && [hit[i - 1], hit[i + 1]].some((t) => t && t.el && Math.abs(born(e) - t.came) < 4000 && next(e, t.el))) { extra.add(e); return; }
-        const since = waiting.get(e); if (i < end && !s) { /* above a known one: it was there before, or it just loaded */ if (since === undefined) waiting.set(e, now()); else if (now() - since > 2500) { other.add(e); tell('older', clean(w).trim().slice(0, 140)); } return; }
-        if (since === undefined) { waiting.set(e, now()); if (!s) { soon(700); return; } }
-        const twin = turns[turns.length - 1], doubled = twin && like(w, twin.text) && !s, ms = now() - (since === undefined ? now() : since);
-        if (s ? ms >= 250 : ms >= (doubled ? 6000 : 1300)) { if (s) s.used = true; const t = add({ text: key(w) ? w : '', sent: s ? s.text : '', el: e, how: 'seen' }); hit[i] = t; } else soon(260);
+        if (hit[i]) return; const s = facts[i] && !facts[i].used ? facts[i] : proof(e), sure = s && s.sure; if (!waiting.has(e)) waiting.set(e, now()); const ms = now() - waiting.get(e), at = born(e), same = (t) => like(said(e), t.text) || part(e, t.text);
+        /* Files of a message can have a bubble of their own. It came in together with the words. */
+        if (!sure && !marked1 && [hit[i - 1], hit[i + 1]].some((t) => t && t.el && !same(t) && next(e, t.el) && Math.abs(at - t.came) < 60)) { if (ms > 600) extra.add(e); else soon(200); return; }
+        const under = facts[i + 1]; if (!s && !marked1 && under && under.sure && !hit[i + 1] && next(e, list[i + 1]) && Math.abs(at - under.came) < 60) { if (ms > 300) extra.add(e); else soon(150); return; }
+        if (i < end) { /* above a known one: it was there before, or it just loaded */ if (ms > 2500) { other.add(e); tell('older', clean(said(e)).trim().slice(0, 140)); } return; }
+        /* Pages show a message twice for a moment, while it's on its way. Unless it was really sent again, that one waits until the first is gone. */
+        const twin = turns[turns.length - 1], doubled = !sure && twin && same(twin); if (stop && !doubled) return; const later = !doubled && facts.some((x, k) => k > i && x && x.sure && !x.used && x !== s);
+        if (ms >= (sure || later ? 250 : doubled ? 6000 : s ? 700 : 1300)) { const w = said(e); hit[i] = add({ text: key(w) ? w : '', proof: s, el: e, how: 'seen' }); } else { soon(sure || later ? 130 : 420); if (!doubled) stop = true; }
       });
       for (const e of [...waiting.keys()]) if (!all.has(e)) waiting.delete(e);
-      /* Words that left the box, but no bubble that the page marks: look for the words themselves. */
-      for (const s of sends) {
-        if (s.used || now() - s.at < 350) { if (!s.used) soon(300); continue; } if (now() - s.at > 2e4) { s.used = true; continue; }
-        const b = box(); if (b && like(text(b), s.text)) { s.used = true; continue; } /* it came back into the box: not sent */
-        const marked = S && S.mine && marks && known().length > 0; if (marked && now() - s.at < 5000) { soon(600); continue; }
-        const e = key(s.text) ? place(s.text, s.at - 1500) : null; if (e) { s.used = true; const same = [...turns].reverse().find((t) => t.el && (t.el === e || t.el.contains(e))); if (same) continue; if (marked) marks = false; add({ text: s.text, sent: s.text, el: marked ? null : bubble(e, s.text) || e, how: 'box' }); } else soon(700);
+      /* Words that were sent, but no bubble that the page marks or that looks like one's own: look for the words themselves. */
+      for (const s of [...sends].sort((x, y) => y.sure - x.sure || x.at - y.at)) {
+        const ms = now() - s.at; if (s.used || ms < (look ? 900 : 350)) { if (!s.used) soon(300); continue; } if (ms > 2e4) { s.used = true; continue; }
+        const b = box(); if (b && !s.chip && typed < s.at && like(text(b), s.text)) { s.used = true; continue; } /* the page put it back into the box: not sent */
+        if (s.chip || !key(s.text) || !s.sure && (turns.length || key(s.text).length < 12 || sends.some((x) => x.sure && !x.chip))) continue; const marked = S && S.mine && marks && known().length > 0; if (marked && ms < 5000) { soon(600); continue; }
+        const e = place(s.text, s.from); if (!e) { soon(700); continue; } if (s.came === undefined) s.came = born(e); const el = bubble(e, s.text) || e; if (turns.some((t) => t.el && (t.el === el || t.el.contains(el))) || extra.has(el)) { s.used = true; continue; }
+        /* It doesn't look like the others? Then it could be a quote, so the real one gets a few seconds more. */
+        if (look && look.paint && ms < 4000 && !alike(true).includes(el)) { soon(500); continue; } if (marked) marks = false; add({ text: said(el), proof: s, el: marked ? null : el, how: 'box' });
       }
       /* The run's own chat should stay open. */
       const gone = turns.length > 0 && mode() === 'no'; if (gone) { if (!lost) lost = now(); else if (now() - lost > 1500 && told !== 1) { told = 1; tell('away', true); } } else { lost = 0; if (told) { told = 0; tell('away', false); } }
@@ -202,23 +217,27 @@
     /* ---------- was all of it in the picture? ---------- */
     /* Every piece of text from the first message on, and which stretch of its height has been on screen while it was recorded. Text that is still
        being written only grows at its end, so what was seen stays seen. */
-    let blocks = [], listed = -1, area = null; const views = new WeakMap();
-    function view() {
-      if (!turns.length || over) return; const t = now(), first = turns[0].el && turns[0].el.isConnected ? turns[0].el : own()[0]; if (!first) return;
-      if (listed < moved || t - listed > 5000 || listed < 0) {
-        listed = t; const set = new Set(), c = column(), f = frame(); area = scroller(first); const walk = doc.createTreeWalker(area && area !== doc.scrollingElement ? area : doc.body, 4);
-        for (let n = walk.nextNode(); n; n = walk.nextNode()) { if (!n.data.trim()) continue; let e = n.parentElement; if (!e || SKIP.test(e.tagName) || !(first.contains(e) || first.compareDocumentPosition(e) & 4)) continue; for (let i = 0; i < 6 && e.parentElement && /^(inline|contents)/.test(css(e).display); i++) e = e.parentElement; set.add(e); if (set.size > 3000) break; }
-        blocks = [...set].filter((e) => inChat(e, c, f) && !e.closest('button, [role="button"], [role="status"]'));
+    let blocks = [], todo = [], listed = -1, looked = -1e9, area = null; const views = new WeakMap();
+    function pieces(first) {
+      listed = now(); const set = new Set(), c = column(), f = frame(); area = scroller(first); const walk = doc.createTreeWalker(area && area !== doc.scrollingElement ? area : doc.body, 4);
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        if (!n.data.trim()) continue; let e = n.parentElement; if (!e || set.has(e) || SKIP.test(e.tagName)) continue; if (views.has(e)) { set.add(e); continue; }
+        if (!(first.contains(e) || first.compareDocumentPosition(e) & 4)) continue; for (let i = 0; i < 6 && e.parentElement && /^(inline|contents)/.test(css(e).display); i++) e = e.parentElement; if (views.has(e) || inChat(e, c, f) && !e.closest('button, [role="button"], [role="status"]')) set.add(e); if (set.size > 4000) break;
       }
+      blocks = [...set]; todo = blocks.filter((e) => { const v = views.get(e); return !v || !v.full || v.len !== e.textContent.length; });
+    }
+    function view(again) {
+      if (!turns.length || over) return; const t = now(); if (!again && t - looked < 250) return; looked = t; const first = turns[0].el && turns[0].el.isConnected ? turns[0].el : own()[0]; if (!first) return;
+      if (again || listed < 0 || listed < moved && t - listed > 1200 || t - listed > 8000) pieces(first); if (!todo.length) return;
       const f = frame(), a = area && area !== doc.scrollingElement ? area.getBoundingClientRect() : { top: 0, bottom: root.innerHeight }, fr = f ? f.getBoundingClientRect() : null, top = Math.max(0, a.top), low = Math.min(root.innerHeight, a.bottom, fr && fr.top > top + 80 ? fr.top : 1e9);
-      for (const e of blocks) {
-        const r = e.getBoundingClientRect(); if (r.width < 8 || r.height < 8) continue; const len = e.textContent.length; let v = views.get(e); if (v && v.full && v.len === len) continue; if (!v || Math.abs(v.w - r.width) > 3) views.set(e, (v = { w: r.width, got: [], len, full: false })); v.len = len; v.h = r.height;
+      for (const e of todo) {
+        const r = e.getBoundingClientRect(); if (r.width < 8 || r.height < 8 || r.bottom < top || r.top > low) continue; const len = e.textContent.length; let v = views.get(e); if (v && v.full && v.len === len) continue; if (!v || Math.abs(v.w - r.width) > 3) views.set(e, (v = { w: r.width, got: [], len, full: false })); v.len = len;
         const x = Math.max(r.top, top) - r.top, y = Math.min(r.bottom, low) - r.top; if (y - x < 4) continue; const l = []; let from = x, to = y; for (const [p, q] of v.got) if (q < from - 3 || p > to + 3) l.push([p, q]); else { from = Math.min(from, p); to = Math.max(to, q); } l.push([from, to]); v.got = l; v.full = l.some(([p, q]) => p < 4 && q > r.height - 5);
       }
     }
     /* What was never in the picture, if it's more than a line or so. */
     function missed() {
-      view(); let px = 0, words = ''; for (const e of blocks) { if (!e.isConnected || !seen(e)) continue; const v = views.get(e), r = e.getBoundingClientRect(); if (r.width < 8 || r.height < 8 || v && v.full) continue; const open = r.height - (v ? v.got.reduce((n, [p, q]) => n + q - p, 0) : 0); if (open > 7) { px += open; if (!words) words = clean(e.textContent).trim().slice(0, 60); } }
+      view(true); let px = 0, words = ''; for (const e of blocks) { if (!e.isConnected || !seen(e)) continue; const v = views.get(e), r = e.getBoundingClientRect(); if (r.width < 8 || r.height < 8 || v && v.full) continue; const open = r.height - (v ? v.got.reduce((n, [p, q]) => n + q - p, 0) : 0); if (open > 7) { px += open; if (!words) words = clean(e.textContent).trim().slice(0, 60); } }
       return px > 30 ? { px, words } : null;
     }
     /* Pages fold long messages: only the first lines show, with a small arrow or "Show more". Such a message has to be open once, or nobody can
@@ -229,12 +248,13 @@
     function answered() {
       const t = turns[turns.length - 1]; if (!t || !t.el || !t.el.isConnected) return true; const f = frame(), box = scroller(t.el) || doc.body; try { const r = doc.createRange(); r.setStartAfter(t.el); r.setEnd(box, box.childNodes.length); if (f && box.contains(f) && t.el.compareDocumentPosition(f) & 4) r.setEndBefore(f); return key(r.toString()).length > 3 || [...(r.cloneContents().querySelectorAll('img, video, canvas, iframe') || [])].length > 0; } catch (e) { return true; }
     }
-    const soon = (ms = 120) => { if (over) return; const t = now() + ms; if (queued && queued.t <= t) return; if (queued) root.clearTimeout(queued.id); queued = { t, id: root.setTimeout(scan, Math.max(0, Math.max(ms, 120 - (now() - last)))) }; };
+    const after = () => { const t = text(box()); if (key(t)) tried = { text: t, at: now() }; for (const ms of [0, 25, 70, 160]) root.setTimeout(() => { if (!over) listen(); }, ms); };
+    const soon = (ms = 120) => { if (over) return; const t = now() + ms; if (queued && queued.t <= t) return; if (queued) root.clearTimeout(queued.id); const rest = sends.some((s) => s.sure && !s.used && now() - s.at < 6000) || waiting.size ? 120 : 260; queued = { t, id: root.setTimeout(scan, Math.max(0, Math.max(ms, rest - (now() - last)))) }; };
 
     /* ---------- holding back ---------- */
     /* What would be wrong with sending now? */
     function wrong() {
-      if (pass > now()) return null; if (turns.length >= o.limit) return { why: 'limit' }; if (!turns.length && sends.some((s) => !s.used && now() - s.at < 4000 && key(s.text))) return null;
+      if (pass > now()) return null; const way = sends.filter((x) => x.sure && !x.chip && !x.used && now() - x.at < 5000).length; if (turns.length + way >= o.limit) return { why: 'limit' }; if (!turns.length && way) return null;
       const t = text(box()), c = compare(o.prompt || '', t); if (!turns.length) return c.same ? null : { why: 'first', diff: c };
       return turns.length === 1 && turns[0].exact && c.same ? { why: 'twice' } : /^\s*(https?:\/\/|www\.)\S+\s*$/i.test(t) ? { why: 'link' } : null;
     }
@@ -242,15 +262,17 @@
     const name = (b) => [b.getAttribute('aria-label'), b.title, b.getAttribute('data-testid'), b.getAttribute('data-test-id'), b.id, b.name, text(b).slice(0, 30)].filter(Boolean).join(' ');
     function isSend(b) {
       if (!b || b.closest(MINE)) return false; if (S && S.send && b.matches(S.send)) return !/stop/i.test(name(b)); const f = frame(); if (!f || !f.contains(b)) return false; const n = name(b); if (GO.test(n)) return true; if (NOT.test(n)) return false; if (b.type === 'submit' && b.closest('form')) return true;
-      if (b.getAttribute('aria-haspopup') || b.getAttribute('aria-expanded')) return false; const r = b.getBoundingClientRect(); return !$$('button, [role="button"]', f).some((x) => x !== b && seen(x) && x.getBoundingClientRect().left > r.left + 4); /* the last one on the right */
+      if (b.getAttribute('aria-haspopup') || b.getAttribute('aria-expanded')) return false; const r = b.getBoundingClientRect(); return !$$('button, [role="button"]', f).some((x) => x !== b && seen(x) && !NOT.test(name(x)) && x.getBoundingClientRect().left > r.left + 4); /* the last one on the right, next to Stop and the like */
     }
     function hold(e, w) { e.preventDefault(); e.stopImmediatePropagation(); if (now() - hold.at > 500) { hold.at = now(); tell('held', w); } } hold.at = -1e9;
     const typing = (e) => { const b = box(); return b && (e.target === b || b.contains(e.target) || e.composedPath && e.composedPath().includes(b)); };
-    const onKey = (e) => { if (typing(e)) { const t = text(box()); if (key(t)) { was = t; wasAt = now(); } if (e.key === 'Enter' && !e.shiftKey && !e.altKey && !e.isComposing && e.keyCode !== 229 && (key(t) || turns.length >= o.limit)) { const w = wrong(); if (w) hold(e, w); } } soon(60); };
-    const onPress = (e) => { const t = e.target && e.target.closest ? e.target.closest('button, [role="button"], input[type="submit"]') : null; listen(); if (t && isSend(t) && !t.disabled && t.getAttribute('aria-disabled') !== 'true') { const w = wrong(); if (w) hold(e, w); } if (e.type === 'click') soon(60); };
+    const onKey = (e) => { if (typing(e)) { if (e.key !== 'Enter') { typed = now(); if (/^(Backspace|Delete)$/.test(e.key) || (e.ctrlKey || e.metaKey) && /^[xa]$/i.test(e.key)) tried = null; } const t = text(box()); if (key(t)) was = t; if (e.key === 'Enter' && !e.shiftKey && !e.altKey && !e.isComposing && e.keyCode !== 229 && (key(t) || turns.length >= o.limit)) { const w = wrong(); if (w) hold(e, w); else after(); } } soon(60); };
+    const onPress = (e) => { const t = e.target && e.target.closest ? e.target.closest('button, [role="button"], input[type="submit"]') : null; listen(); if (t && isSend(t) && !t.disabled && t.getAttribute('aria-disabled') !== 'true') { const w = wrong(); if (w) hold(e, w); else after(); } if (e.type !== 'click') return; soon(60);
+      /* A button in the chat, like a suggested reply: if a bubble with its words comes in now, that button sent it. */
+      const f = frame(), w = t && !(f && f.contains(t)) && !t.closest(OUT) ? clean(text(t)).trim() : ''; if (key(w) && w.length < 200) { sends.push({ text: w, at: now(), from: now() - 30, sure: true, chip: true, used: false }); if (sends.length > 30) sends.shift(); } };
     const onSubmit = (e) => { const b = box(); if (b && e.target.contains && e.target.contains(b)) { listen(); const w = wrong(); if (w) hold(e, w); } };
     const onInput = () => { listen(); soon(200); };
-    const evs = [['keydown', onKey], ['pointerdown', onPress], ['mousedown', onPress], ['click', onPress], ['submit', onSubmit], ['input', onInput], ['paste', () => soon(80)], ['compositionend', onInput], ['scroll', () => { if (now() - rolled > 140) { rolled = now(); view(); } }]]; evs.forEach(([n, f]) => root.addEventListener(n, f, true));
+    const evs = [['keydown', onKey], ['pointerdown', onPress], ['mousedown', onPress], ['click', onPress], ['submit', onSubmit], ['input', onInput], ['paste', () => { typed = now(); soon(80); }], ['compositionend', onInput], ['scroll', () => { if (now() - rolled > 140) { rolled = now(); view(); } }]]; evs.forEach(([n, f]) => root.addEventListener(n, f, true));
 
     const ob = new root.MutationObserver((list) => {
       const t = now(); let real = false, wrote = false; for (const m of list) { const at = m.target.nodeType === 1 ? m.target : m.target.parentElement; if (!at || at.closest(MINE)) continue; real = true; if (m.type === 'characterData') fresh.set(at, t); for (const n of m.addedNodes) { if (n.nodeType === 1) { if (!n.matches(MINE)) fresh.set(n, t); } else if (n.nodeType === 3) fresh.set(at, t); } if (!wrote && (m.type === 'characterData' || m.addedNodes.length)) { const f = frame(); if (!(f && f.contains(at)) && !at.closest(OUT)) wrote = true; } }
@@ -260,9 +282,9 @@
     const beat = root.setInterval(() => soon(0), 300); scan();
 
     return {
-      turns, scan, missed, answered, folded, get state() { return live; }, get exact() { return turns.length ? turns[0].exact : null; },
+      turns, scan, missed, answered, folded, sends: () => sends.map((x) => [x.text.slice(0, 12), Math.round(x.at), x.sure, x.used]), get state() { return live; }, get exact() { return turns.length ? turns[0].exact : null; },
       /* Is the agent still writing? A sign of the page, or words that came in the last moments. */
-      busy: () => (S && S.busy && $$(S.busy).some((e) => seen(e) && !e.closest(MINE)) || $$('button, [role="button"]', frame() || doc.createElement('i')).some((b) => seen(b) && !b.disabled && /\bstop\b|anhalten|stoppen|\uc911\uc9c0/i.test([b.getAttribute('aria-label'), b.title, b.getAttribute('data-testid'), b.getAttribute('data-test-id')].join(' '))) || turns.length > 0 && now() - moved < 2500 || turns.length > 0 && sends.some((s) => !s.used && now() - s.at < 3000)),
+      busy: () => (S && S.busy && $$(S.busy).some((e) => seen(e) && !e.closest(MINE)) || $$('button, [role="button"]', frame() || doc.createElement('i')).some((b) => seen(b) && !b.disabled && /\bstop\b|anhalten|stoppen|\uc911\uc9c0/i.test([b.getAttribute('aria-label'), b.title, b.getAttribute('data-testid'), b.getAttribute('data-test-id')].join(' '))) || turns.length > 0 && now() - moved < 2500 || turns.length > 0 && sends.some((s) => s.sure && !s.chip && !s.used && now() - s.at < 6000)),
       /* Sends it anyway, once. */
       let: () => { pass = now() + 6e4; }, held: () => wrong(),
       /* A turn that wasn't one. */
@@ -273,6 +295,6 @@
 
   R.chat = {
     SITES, find, mode, probe, watch, compare, like, key, clean, text, box, frame, column, own, known, guess, alike, practice, never: () => NEVER.test(where()), place: () => where() + path(),
-    get site() { return S; }, use: (id) => { S = SITES.find((s) => s.id === id) || null; look = null; marks = true; boxWas = null; return S; }, begin: () => { S = find(); return S; }
+    get site() { return S; }, use: (id) => { S = SITES.find((s) => s.id === id) || null; look = null; marks = true; met = false; boxWas = null; return S; }, begin: () => { S = find(); return S; }
   };
 })(window);
