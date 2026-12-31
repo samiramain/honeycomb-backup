@@ -201,7 +201,7 @@
       queued = 0; last = now(); if (over) return; view(); listen();
       /* The colours can change (light, dark), and the width. The last known bubble tells how one's own messages look now. */
       if (look && look.paint) { const t = [...turns].reverse().find((x) => x.el && x.el.isConnected && x.el.tagName === look.tag && paint(x.el)); if (t) { const p = paint(t.el), c = column(), r = t.el.getBoundingClientRect(); if (p !== look.paint) look.paint = p; if (c && r.width && Math.abs(c.r - r.right - look.inset) > 3) look.inset = c.r - r.right; } }
-      const list = own().filter((e) => !other.has(e) && !extra.has(e)), hit = new Array(list.length).fill(null);
+      const raw = own().filter((e) => !other.has(e)), list = raw.filter((e) => !extra.has(e)), hit = new Array(list.length).fill(null);
       /* The same bubble, or the same number that the page gave it. */
       list.forEach((e, i) => { const id = idOf(e); hit[i] = byEl.get(e) || id && turns.find((t) => t.id === id && (!t.el || !t.el.isConnected || t.el === e)) || null; });
       /* A page may draw a message anew, or give it another number when it has arrived. It's still the same one if it stands in the same place with the same words. */
@@ -211,14 +211,17 @@
       });
       hit.forEach((t, i) => { if (t) { byEl.set(list[i], t); t.el = list[i]; t.id = idOf(list[i]); if (t.how === 'box') t.how = 'seen'; } });
       /* What's left after the last known one is new. It's counted in the order in which it stands there. */
-      let end = -1; hit.forEach((t, i) => { if (t) end = i; }); const marked1 = known().length > 0, facts = list.map((e, i) => (hit[i] ? null : proof(e))); let stop = false; facts.forEach((x, i) => { if (x && x.came === undefined) x.came = born(list[i]); });
+      let end = -1; hit.forEach((t, i) => { if (t) end = i; }); const facts = list.map((e, i) => (hit[i] ? null : proof(e))); let stop = false; facts.forEach((x, i) => { if (x && x.came === undefined) x.came = born(list[i]); });
       const names = note(list);
+      /* The message right beside a bubble in one direction: a counted one, or one that is just being counted. Its files and a second copy of it, as some
+         pages show it for a moment, may stand between the two, but nothing else may be said there. */
+      const beyond = (e, d) => { let p = e; for (let k = raw.indexOf(e) + d; k >= 0 && k < raw.length && next(raw[k], p); p = raw[k], k += d) { const i = list.indexOf(raw[k]); if (i >= 0 && hit[i]) return hit[i]; if (i >= 0 && facts[i] && facts[i].sure && !facts[i].used) return facts[i]; } return null; };
       list.forEach((e, i) => {
         if (hit[i]) return; const s = facts[i] && !facts[i].used ? facts[i] : proof(e), sure = s && s.sure; if (!waiting.has(names[i])) waiting.set(names[i], now()); const ms = now() - waiting.get(names[i]), along = (t) => firsts.get(key(said(e))).some((x) => x > (t.from === undefined ? t.came : t.from) - 60 && x < t.came + 400), same = (t) => like(said(e), t.text) || part(e, t.text);
         if (!s && files.has(key(said(e)))) { extra.add(e); return; }
-        /* Files of a message can have a bubble of their own. It came in together with the words: between the moment they were sent and the one they stood there. */
-        if (!sure && !marked1 && [hit[i - 1], hit[i + 1]].some((t) => t && t.el && !same(t) && next(e, t.el) && along(t))) { if (ms > 600) beside(e); else soon(200); return; }
-        const under = facts[i + 1]; if (!s && !marked1 && under && under.sure && !hit[i + 1] && next(e, list[i + 1]) && along(under)) { if (ms > 300) beside(e); else soon(150); return; }
+        /* Files of a message can have bubbles of their own, one for all of them or one for each. They came in together with the words: between the moment
+           these were sent and the one they stood there. */
+        const by = !sure && [beyond(e, -1), beyond(e, 1)].find((t) => t && !same(t) && along(t)); if (by) { if (ms > (by.n ? 600 : 300)) beside(e); else soon(200); return; }
         if (!sure && dropped.has(key(said(e)))) { other.add(e); return; } /* taken out by hand, and drawn anew by the page */
         if (i < end) { /* above a known one: it was there before, or it just loaded */ if (ms > 2500) { other.add(e); tell('older', clean(said(e)).trim().slice(0, 140)); } return; }
         /* Pages show a message twice for a moment, while it's on its way. Unless it was really sent again, that one waits until the first is gone. */

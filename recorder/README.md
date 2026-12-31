@@ -56,7 +56,7 @@ bash tests/all.sh
 node tests/wild.cjs 60 1
 ```
 
-The first runs the fixed cases. The second lets 60 people do random things on random pages, starting with number 1; the same number always does the same. `LOG=1` shows what happened when something is wrong.
+The first runs the fixed cases. The second lets 60 people do random things on random pages, starting with number 1; the same number always does the same. `LOG=1` shows what happened when something is wrong, and `WITH=filebubble,manyfiles` puts these properties into every run.
 
 ## Good to know
 
