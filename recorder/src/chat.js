@@ -178,7 +178,7 @@
     let live = null; const state = (t) => { const c = !key(t) ? 'empty' : compare(o.prompt || '', t).same ? 'same' : 'other'; if (c !== live) { live = c; tell('box', c); } };
     /* Which of the texts that left the box this bubble shows: sent ones before deleted ones, equal ones before similar ones, then the oldest. */
     function proof(e) {
-      let best = null, most = -1; const w = key(said(e)); for (const x of sends) { if (x.used || now() - x.at > 25000 || born(e) < x.from) continue; const same = w === key(x.text); if (!same && !(key(x.text) ? part(e, x.text) : !w)) continue; const v = (x.sure ? 2 : 0) + (same ? 1 : 0); if (v > most) { most = v; best = x; } } return best;
+      let best = null, most = -1; const w = key(said(e)); for (const x of sends) { if (x.used || now() - x.at > 25000 || born(e) < x.from) continue; const same = w === key(x.text); if (!same && !(x.bare || (key(x.text) ? part(e, x.text) : !w))) continue; const v = (x.sure ? 2 : 0) + (same ? 1 : 0); if (v > most) { most = v; best = x; } } return best;
     }
 
     /* Where a message stands whose words are known, for pages without markers: the smallest part of the chat that holds exactly these words
@@ -225,10 +225,11 @@
       /* The same words sent twice in a row: of several bubbles, the one that came in first after they were sent is theirs. The others are copies. */
       const whose = new Map(); facts.forEach((x, i) => { if (x && (!whose.has(x) || born(list[i]) < born(list[whose.get(x)]))) whose.set(x, i); });
       list.forEach((e, i) => {
-        if (hit[i]) return; const q = facts[i] && !facts[i].used ? facts[i] : proof(e), copy = !!q && whose.has(q) && whose.get(q) !== i, s = copy ? null : q, sure = s && s.sure; if (!waiting.has(names[i])) waiting.set(names[i], now()); const ms = now() - waiting.get(names[i]), along = (t) => firsts.get(key(said(e))).some((x) => x > (t.from === undefined ? t.came : t.from) - 60 && x < t.came + 400), same = (t) => like(said(e), t.text) || part(e, t.text);
+        if (hit[i]) return; const q = facts[i] && !facts[i].used ? facts[i] : proof(e), copy = !!q && whose.has(q) && whose.get(q) !== i, s = copy ? null : q, sure = s && s.sure; if (!waiting.has(names[i])) waiting.set(names[i], now()); const ms = now() - waiting.get(names[i]), along = (t) => firsts.get(key(said(e))).some((x) => x > (t.from === undefined ? t.came : t.from) - 60 && x < t.came + 8000), same = (t) => like(said(e), t.text) || part(e, t.text);
         if (!s && files.has(key(said(e)))) { beside(e); return; }
-        /* Files of a message can have bubbles of their own, one for all of them or one for each. They came in together with the words, between the moment
-           these were sent and the one they stood there. Or later, but then they were put in between: a new message always comes at the end. */
+        /* Files of a message can have bubbles of their own, one for all of them or one for each. They came in after the words were sent, and nothing was
+           said in between. A message of its own would have left a trace: Enter, a click on Send, or a button in the chat. Much later they are still put in
+           between, and a new message always comes at the end. */
         const by = !sure && [beyond(e, -1), beyond(e, 1)].find((t) => t && !same(t) && (along(t) || i < end || inserted(e))); if (by) { if (ms > (by.n ? 600 : 300)) beside(e); else soon(200); return; }
         if (!sure && dropped.has(key(said(e)))) { other.add(e); return; } /* taken out by hand, and drawn anew by the page */
         if (i < end) { /* above a known one: it was there before, or it just loaded */ if (ms > 2500) { other.add(e); tell('older', clean(said(e)).trim().slice(0, 140)); } return; }
@@ -302,7 +303,7 @@
     function hold(e, w) { e.preventDefault(); e.stopImmediatePropagation(); if (now() - hold.at > 500) { hold.at = now(); tell('held', w); } } hold.at = -1e9;
     const typing = (e) => { const b = box(); return b && (e.target === b || b.contains(e.target) || e.composedPath && e.composedPath().includes(b)); };
     const onKey = (e) => { if (typing(e)) { if (e.key !== 'Enter') { typed = now(); if (/^(Backspace|Delete)$/.test(e.key) || (e.ctrlKey || e.metaKey) && /^[xa]$/i.test(e.key)) tried = null; } const t = text(box()); if (key(t)) was = t; if (e.key === 'Enter' && !e.shiftKey && !e.altKey && !e.isComposing && e.keyCode !== 229 && (key(t) || turns.length >= o.limit)) { const w = wrong(); if (w) hold(e, w); else after(); } } soon(60); };
-    const onPress = (e) => { const t = e.target && e.target.closest ? e.target.closest('button, [role="button"], input[type="submit"]') : null; listen(); if (t && isSend(t) && !t.disabled && t.getAttribute('aria-disabled') !== 'true') { const w = wrong(); if (w) hold(e, w); else after(); } if (e.type !== 'click') return; soon(60);
+    const onPress = (e) => { const t = e.target && e.target.closest ? e.target.closest('button, [role="button"], input[type="submit"]') : null; listen(); if (t && isSend(t) && !t.disabled && t.getAttribute('aria-disabled') !== 'true') { const w = wrong(); if (w) hold(e, w); else if (key(text(box()))) after(); else if (e.type === 'click') { sends.push({ text: '', at: now(), from: now() - 30, sure: true, bare: true, used: false }); if (sends.length > 30) sends.shift(); } } if (e.type !== 'click') return; soon(60);
       /* A button in the chat, like a suggested reply: if a bubble with its words comes in now, that button sent it. */
       const f = frame(), w = t && !(f && f.contains(t)) && !t.closest(OUT) ? clean(text(t)).trim() : ''; if (key(w) && w.length < 200) { sends.push({ text: w, at: now(), from: now() - 30, sure: true, chip: true, used: false }); if (sends.length > 30) sends.shift(); } };
     const onSubmit = (e) => { const b = box(); if (b && e.target.contains && e.target.contains(b)) { listen(); const w = wrong(); if (w) hold(e, w); } };
