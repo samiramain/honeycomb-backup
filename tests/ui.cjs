@@ -470,6 +470,7 @@ check('glow: "I’m stuck" and Onboarding catch the eye, and stand still for peo
   const q = await visit('home', { still: true }); assert.deepEqual(await run(q), []); assert.ok(await q.isVisible('.starry .sparks i')); await q.done();
 });
 for (const [what, id, bar, W, where] of [
+  ['the Screen recorder', 'recorder', '.top-rec', { en: ['Screen recorder', /For Gemini Agent, Dots and Muse/], de: ['Screenrecorder', /Für Gemini Agent, Dots und Muse/], ko: ['화면 녹화기', /Gemini Agent, Dots, Muse용/] }, ['record', 'task/agent']],
   ['the Video splitter', 'splitter', '.top-vs', { en: ['Video splitter', /too big\?.*10\sMB/], de: ['Video-Teiler', /zu groß\?.*10\sMB/], ko: ['영상 나누기', /너무 큰가요\?.*10\sMB/] }, ['task/evidence', 'record']],
   ['Chat to PDF', 'chat-pdf', '.top-pdf', { en: ['Chat to PDF', /exact copy.*Share link/], de: ['Chat als PDF', /genaue Kopie.*Freigabelink/], ko: ['대화를 PDF로', /공유 링크.*정확한 복사본/] }, ['proof']]
 ]) check(`glow: ${what} is one click away on every page, says what it is for, and rests once you are there`, async () => {
@@ -482,7 +483,7 @@ for (const [what, id, bar, W, where] of [
     for (const r of where) { await p.evaluate((x) => HC.go2(x), r); await on(p, r.split('/')[0]); assert.equal(await p.locator(`#view .vs-go.glow${at}`).count(), 1, r); } await p.done();
   }
 });
-check('War Room: its button stands between self-help and the Video splitter on every page, and opens the call in a new tab', async () => {
+check('War Room: its button stands between self-help and the tools on every page, and opens the call in a new tab', async () => {
   const WHAT = { en: 'Live help on Google Meet', de: 'Live-Hilfe auf Google Meet', ko: 'Google Meet 실시간 도움' }, url = site.links.warRoom.url; assert.match(url, /^https:\/\/meet\.google\.com\//);
   for (const l of LANGS) {
     const p = await visit('home', { lang: l, still: true }), at = (s) => p.$eval(s, (x) => [x.href, x.target, x.rel, x.querySelector('b').textContent, (x.previousElementSibling || { className: '' }).className, (x.nextElementSibling || { className: '' }).className]);
@@ -491,14 +492,44 @@ check('War Room: its button stands between self-help and the Video splitter on e
       await p.click('.tabs [data-tab="menu"]'); const m = await at('.sheet .wr-go'); assert.deepEqual(m.slice(0, 4), [url, '_blank', 'noopener noreferrer', 'War Room']); assert.match(m[5], /vs-go/); assert.ok(await p.isVisible('.sheet .wr-go'));
     } else {
       assert.equal(await p.isVisible('.hero .wr-go'), false, 'once is enough'); for (const id of ['home', 'proof', 'troubleshooting', 'splitter']) { await go(p, id); assert.ok(await p.isVisible('.top .wr-go b'), id); }
-      const t = await at('.top .wr-go'); assert.deepEqual(t.slice(0, 4), [url, '_blank', 'noopener noreferrer', 'War Room']); assert.match(t[4], /top-help/); assert.match(t[5], /top-vs/); assert.equal(await p.getAttribute('.top .wr-go', 'title'), WHAT[l]);
+      const t = await at('.top .wr-go'); assert.deepEqual(t.slice(0, 4), [url, '_blank', 'noopener noreferrer', 'War Room']); assert.match(t[4], /top-help/); assert.match(t[5], /top-rec/); assert.equal(await p.getAttribute('.top .wr-go', 'title'), WHAT[l]);
     }
     await p.done();
   }
 });
 check('top bar: everything fits at every width, and a button without words still has its name', async () => {
-  for (const l of LANGS) { const p = await visit('home', { lang: l, still: true, phone: false }); for (const width of [921, 980, 981, 1080, 1081, 1130, 1131, 1239, 1240, 1320, 1321, 1366, 1920]) { await p.setViewportSize({ width, height: 800 }); const r = await p.evaluate(() => { const t = document.querySelector('.top-in'), k = [...t.children].filter((x) => x.getClientRects().length).map((x) => x.getBoundingClientRect()); return { over: t.scrollWidth - t.clientWidth, overlap: k.some((b, i) => i && b.left < k[i - 1].right - 1), search: document.querySelector('.find').offsetWidth, name: document.querySelector('.top-vs').textContent.trim(), room: document.querySelector('.top-wr').textContent.trim(), pdf: document.querySelector('.top-pdf').getAttribute('aria-label') }; }); assert.ok(r.over <= 0 && !r.overlap && r.search >= 200 && r.name.length > 4 && /^War Room/.test(r.room) && /PDF/.test(r.pdf), `${l} ${width}: ${JSON.stringify(r)}`); } await p.done(); }
+  for (const l of LANGS) { const p = await visit('home', { lang: l, still: true, phone: false }); for (const width of [921, 980, 981, 1080, 1081, 1130, 1131, 1239, 1240, 1300, 1301, 1366, 1920]) { await p.setViewportSize({ width, height: 800 }); const r = await p.evaluate(() => { const t = document.querySelector('.top-in'), k = [...t.children].filter((x) => x.getClientRects().length).map((x) => x.getBoundingClientRect()); return { over: t.scrollWidth - t.clientWidth, overlap: k.some((b, i) => i && b.left < k[i - 1].right - 1), search: document.querySelector('.find').offsetWidth, name: document.querySelector('.top-vs').textContent.trim(), room: document.querySelector('.top-wr').textContent.trim(), pdf: document.querySelector('.top-pdf').getAttribute('aria-label'), rec: document.querySelector('.top-rec').getAttribute('aria-label') }; }); assert.ok(r.over <= 0 && !r.overlap && r.search >= 185 && r.name.length > 4 && /recorder|녹화기/i.test(r.rec) && /^War Room/.test(r.room) && /PDF/.test(r.pdf), `${l} ${width}: ${JSON.stringify(r)}`); } await p.done(); }
 }, 'computer');
+
+/* ---------- Screen recorder ---------- */
+const REC = (p) => p.frameLocator('.rec-view');
+check('Screen recorder: the button carries the whole program in the language on screen, says what to do with it, and its code can be copied', async () => {
+  const { CODE } = await import('../recorder/kit.mjs'); for (const [l, name, dont] of [['en', 'Screen recorder', /Drag it into the bookmarks bar/], ['de', 'Screenrecorder', /Zieh ihn in die Lesezeichenleiste/], ['ko', '화면 녹화기', /북마크바로 끌어다 놓으세요/]]) {
+    const p = await visit('recorder', { lang: l }), want = `(()=>{window.RunRecorderLang='${l}';${CODE}})()`; await p.evaluate(() => { window.said = []; navigator.clipboard.writeText = (t) => { window.said.push(t); return Promise.resolve(); }; }); const g = await p.$eval('.pdf-grab', (a) => [a.getAttribute('href'), a.textContent, a.draggable]); assert.ok(g[0].startsWith('javascript:') && !/[\s"#]/.test(g[0]) && g[0].length < 120000); assert.equal(decodeURIComponent(g[0].slice(11)), want); assert.deepEqual(g.slice(1), [name, true]);
+    if (p.phone) { assert.equal(await p.isVisible('.pdf-grab'), false, 'a phone has no bookmarks bar'); assert.match(await text(p, '.pdf-phone'), /Chrome/); assert.equal(await p.isVisible('.rec-real'), false); }
+    else { await p.click('.pdf-grab'); assert.match(await text(p, '.pdf-get .pdf-tip'), dont); assert.equal(await hash(p), 'recorder'); await p.click('.pdf-alt summary'); assert.ok((await text(p, '.pdf-alt')).includes(name)); await p.click('[data-rec-code]'); await p.waitForFunction(() => window.said.length === 1); assert.equal(await p.evaluate(() => window.said[0]), g[0]); }
+    await p.done();
+  }
+});
+check('Screen recorder: the example in every language. It starts only when every point is right, holds a wrong prompt back, counts to five and no further, and names the video', async () => {
+  const W = { en: ['Paste the task ID', 'Not sent: this isn’t your initial prompt', 'exactly the initial prompt', 'Turn 5 of 5', 'Not sent: 5 messages', 'Saved'], de: ['Füg die Aufgaben-ID ein', 'Nicht gesendet: Das ist nicht dein erster Prompt', 'genau der erste Prompt', 'Nachricht 5 von 5', 'Nicht gesendet: Mehr als 5', 'Gespeichert'], ko: ['작업 ID를 붙여넣으세요', '보내지 않았습니다: 첫 프롬프트와 다릅니다', '첫 프롬프트와 똑같습니다', '메시지 5 / 5', '보내지 않았습니다: 메시지는 최대 5개', '저장됨'] };
+  await Promise.all(LANGS.map(async (l) => {
+    const p = await visit('recorder', { lang: l }), b = REC(p), say = (w) => p.click(`[data-say="${w}"]`), seen = (t) => b.getByText(t).first().waitFor({ timeout: 15000 }); assert.equal(await p.isVisible('.rec-do'), false); await p.click('.pdf-run'); await seen(W[l][0]); assert.equal(await b.locator('.go').first().isDisabled(), true); await p.waitForTimeout(200);
+    const go = b.locator('dialog .go'); for (let i = 0; i < 60 && await go.isDisabled(); i++) await p.waitForTimeout(150); assert.equal(await b.locator('li.ok').count(), 4); await go.click(); await b.locator('.cq .y').click(); await p.waitForSelector('.rec-do:not([hidden])'); assert.equal(await p.isDisabled('[data-say="next"]'), true);
+    await say('wrong'); await seen(W[l][1]); assert.equal(await b.locator('.r.u').count(), 0, 'nothing was sent'); await say('prompt'); await seen(W[l][2]); for (let i = 2; i <= 5; i++) { await say('next'); await b.locator('.c i.on').nth(i - 1).waitFor({ timeout: 15000 }); } await seen(W[l][3]); await say('next'); await seen(W[l][4]); assert.equal(await b.locator('.r.u').count(), 5);
+    await b.locator('.demo .red').click(); await seen(W[l][5]); await p.waitForSelector('.pdf-msg:not([hidden])'); assert.match(await text(p, '.pdf-msg'), /6771f0c2a94be1d35580ac17_PIP\.mp4$/); await b.locator('dialog .pri').click(); await p.waitForSelector('.rec-do[hidden]', { state: 'attached' }); await p.click('[data-rec-again]'); await p.waitForSelector('.pdf-run.go'); assert.equal(await p.isVisible('.pdf-msg'), false); assert.deepEqual(p.out, []); await p.done();
+  }));
+});
+check('Screen recorder: a page of its own to practise on, with a made-up task, and nothing of the hub around it', async () => {
+  for (const [l, take, open] of [['en', 'Take it from the task', 'Pip is open'], ['de', 'Aus der Aufgabe übernehmen', 'Pip ist offen'], ['ko', '작업에서 가져오기', 'Pip 열려 있음']]) {
+    const p = await visit('recorder', { lang: l, phone: false }), code = await p.getAttribute('.pdf-grab', 'href'), [q] = await Promise.all([p.context().waitForEvent('page'), p.click('[data-rec-real]')]), errs = []; q.on('pageerror', (e) => errs.push(e.message)); await q.waitForFunction(() => window.pip); assert.match(q.url(), new RegExp(`\\?practice&lang=${l}$`)); assert.equal(await q.locator('#app, .top, dialog').count(), 0); assert.ok((await q.innerText('.task')).includes('6771f0c2a94be1d35580ac17')); assert.ok((await q.innerText('.task .then')).includes(await p.textContent('.pdf-grab span')));
+    /* The button from the hub's page, clicked on that page. */
+    await q.evaluate((m) => { const s = document.createElement('script'); s.textContent = decodeURIComponent(m.slice(11)); document.body.append(s); }, code); const d = q.locator('[data-rr] dialog'); await d.getByText(open).waitFor(); await d.getByRole('button', { name: take }).first().click(); await d.getByRole('button', { name: take }).nth(1).click(); for (let i = 0; i < 40 && await d.locator('.go').isDisabled(); i++) await q.waitForTimeout(150); assert.equal(await d.locator('.go').isEnabled(), true); assert.equal(await d.locator('li.ok').count(), 4); assert.match(await d.locator('input').inputValue(), /^6771f0c2a94be1d35580ac17$/); await d.locator('.x').click(); assert.equal(await q.locator('[data-rr]').count(), 0); assert.deepEqual(errs, []); await q.close(); await p.done();
+  }
+}, 'computer');
+check('Screen recorder: found by the search and the self-help', async () => {
+  const p = await visit('home'); await p.fill('#q', 'recorder'); await p.waitForSelector('#find-r:not([hidden]) a'); const l = await p.$$eval('#find-r a', (x) => x.map((a) => a.getAttribute('href'))); assert.ok(l.includes('#troubleshooting/recorder') && l.includes('#recorder'), l.join()); await p.click('#find-r a[href="#troubleshooting/recorder"]'); await on(p, 'troubleshooting'); await p.click('#view a[href="#recorder"]'); await on(p, 'recorder'); await p.done();
+});
 
 /* ---------- Chat to PDF ---------- */
 const PDF = (p) => p.frameLocator('.pdf-view').locator('[data-cp-panel]');

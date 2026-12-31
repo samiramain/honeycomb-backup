@@ -155,7 +155,7 @@
     /* Is this first message exactly the initial prompt? */
     function judge(t) { if (t.how === 'hand' && !key(t.text)) { t.exact = null; return; } const c = compare(o.prompt || '', t.sent || t.text); t.exact = c.same || !t.sent && like(t.text, o.prompt || ''); t.diff = t.exact ? null : c; }
     function add(t) {
-      const n = turns.length + 1, s = t.proof, turn = { n, text: clean(s && s.sure && key(s.text) ? s.text : t.text || s && s.text).trim(), at: o.time ? o.time() : 0, when: Date.now(), came: s && s.came !== undefined ? s.came : t.el ? born(t.el) : now(), how: t.how, el: t.el || null, id: t.el ? idOf(t.el) : '', order: ++order };
+      const n = turns.length + 1, s = t.proof, turn = { n, text: clean(s && s.sure && key(s.text) ? s.text : t.text || s && s.text).trim(), at: o.time ? o.time() : 0, when: Date.now(), came: s && s.came !== undefined ? s.came : t.el ? born(t.el) : now(), from: s ? s.from : undefined, how: t.how, el: t.el || null, id: t.el ? idOf(t.el) : '', order: ++order };
       turn.sent = s && (s.sure || key(s.text) === key(turn.text)) ? s.text : ''; if (n === 1) judge(turn);
       if (s) s.used = true; turns.push(turn); if (t.el) { byEl.set(t.el, turn); if (!look || n === 1) { const w = s ? s.text : turn.text, b = part(t.el, w) || deepest(t.el, turn.text); if (b) learn(b, w); note(own().filter((e) => !other.has(e))); } } tell('turn', turn); return turn;
     }
@@ -214,11 +214,11 @@
       let end = -1; hit.forEach((t, i) => { if (t) end = i; }); const marked1 = known().length > 0, facts = list.map((e, i) => (hit[i] ? null : proof(e))); let stop = false; facts.forEach((x, i) => { if (x && x.came === undefined) x.came = born(list[i]); });
       const names = note(list);
       list.forEach((e, i) => {
-        if (hit[i]) return; const s = facts[i] && !facts[i].used ? facts[i] : proof(e), sure = s && s.sure; if (!waiting.has(names[i])) waiting.set(names[i], now()); const ms = now() - waiting.get(names[i]), came = (t) => firsts.get(key(said(e))).some((x) => Math.abs(x - t) < 60), same = (t) => like(said(e), t.text) || part(e, t.text);
+        if (hit[i]) return; const s = facts[i] && !facts[i].used ? facts[i] : proof(e), sure = s && s.sure; if (!waiting.has(names[i])) waiting.set(names[i], now()); const ms = now() - waiting.get(names[i]), along = (t) => firsts.get(key(said(e))).some((x) => x > (t.from === undefined ? t.came : t.from) - 60 && x < t.came + 400), same = (t) => like(said(e), t.text) || part(e, t.text);
         if (!s && files.has(key(said(e)))) { extra.add(e); return; }
-        /* Files of a message can have a bubble of their own. It came in together with the words. */
-        if (!sure && !marked1 && [hit[i - 1], hit[i + 1]].some((t) => t && t.el && !same(t) && next(e, t.el) && came(t.came))) { if (ms > 600) beside(e); else soon(200); return; }
-        const under = facts[i + 1]; if (!s && !marked1 && under && under.sure && !hit[i + 1] && next(e, list[i + 1]) && came(under.came)) { if (ms > 300) beside(e); else soon(150); return; }
+        /* Files of a message can have a bubble of their own. It came in together with the words: between the moment they were sent and the one they stood there. */
+        if (!sure && !marked1 && [hit[i - 1], hit[i + 1]].some((t) => t && t.el && !same(t) && next(e, t.el) && along(t))) { if (ms > 600) beside(e); else soon(200); return; }
+        const under = facts[i + 1]; if (!s && !marked1 && under && under.sure && !hit[i + 1] && next(e, list[i + 1]) && along(under)) { if (ms > 300) beside(e); else soon(150); return; }
         if (!sure && dropped.has(key(said(e)))) { other.add(e); return; } /* taken out by hand, and drawn anew by the page */
         if (i < end) { /* above a known one: it was there before, or it just loaded */ if (ms > 2500) { other.add(e); tell('older', clean(said(e)).trim().slice(0, 140)); } return; }
         /* Pages show a message twice for a moment, while it's on its way. Unless it was really sent again, that one waits until the first is gone. */

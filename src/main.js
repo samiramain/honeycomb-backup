@@ -57,7 +57,7 @@
       if (e.target === sheet || e.target.closest('[data-x], [data-tour], a[href^="#"]')) sheet.close();
     }); }
     sheet.setAttribute('aria-label', HC.t('menu'));
-    sheet.innerHTML = `<header role="presentation"><b>${HC.te('menu')}</b><button type="button" class="ib" data-x aria-label="${HC.te('close')}">${I('x', 20)}</button></header><nav aria-label="${HC.te('hubSections')}">${HC.toWarRoom('nav-v', true)}${HC.toSplitter('nav-v', true)}${HC.toPdf('nav-v', true)}${tree(true)}</nav>`;
+    sheet.innerHTML = `<header role="presentation"><b>${HC.te('menu')}</b><button type="button" class="ib" data-x aria-label="${HC.te('close')}">${I('x', 20)}</button></header><nav aria-label="${HC.te('hubSections')}">${HC.toWarRoom('nav-v', true)}${HC.toRecorder('nav-v', true)}${HC.toSplitter('nav-v', true)}${HC.toPdf('nav-v', true)}${tree(true)}</nav>`;
     mark(sheet, at.id); sheet.showModal();
     const c = HC.$('[aria-current="page"]', sheet); if (c) c.scrollIntoView({ block: 'nearest' });
   };
